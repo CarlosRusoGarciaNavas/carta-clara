@@ -49,6 +49,16 @@ uv run python -m fastapi dev src/carta_clara/web/app.py        # desde la issue 
 uv run python -m uvicorn carta_clara.web.app:app --reload       # alternativa a la anterior
 ```
 
+## Claude Code en este repo
+Configuración compartida en `.claude/` (los ajustes personales van en `.claude/settings.local.json`, ignorado). Comandos, subagentes y hooks se cargan al **iniciar sesión**; tras cambiarlos, abre una sesión nueva (o revisa los hooks con `/hooks`).
+
+- **`/issue <n>`** (`.claude/commands/issue.md`): lee la issue con `gh`, crea o reutiliza la rama `issue-<n>-<slug>` desde `origin/main` y entra en plan mode para proponer un plan ceñido a los criterios de aceptación. Se para si hay cambios sin commitear.
+- **Subagente `reviewer`** (`.claude/agents/reviewer.md`): pídele "usa el subagente reviewer sobre la PR #<n>" (o sin número, sobre la rama actual). Revisa el diff contra los criterios de aceptación de la issue y las reglas de producto, y devuelve un informe con veredicto `aprobar` / `cambios necesarios`. Solo lee.
+- **Hooks** (`.claude/settings.json` → `.claude/hooks/run.sh` → `python_checks.py`):
+  - Tras editar un `.py`: `ruff check` y `ruff format --check` sobre ese fichero; si fallan, Claude recibe el error y debe corregirlo.
+  - Al terminar la tarea (Stop), si hay `.py` modificados: ruff sobre todo el repo y `pytest`. Si algo falla, **bloquea** el cierre. Si tras un reintento sigue fallando, informa y deja terminar (evita bucles).
+  - Necesitan `uv` en el PATH o en `~/.local/bin`, y `bash` (Git Bash en Windows).
+
 ## Convenciones
 - Código, identificadores, nombres de ficheros, docstrings y comentarios en **inglés**; documentación, prompts de producto y textos de la interfaz en **español**.
 - Tipado en todo el código; modelos de datos con Pydantic (`schemas.py`).

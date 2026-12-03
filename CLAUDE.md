@@ -28,18 +28,29 @@ Explica en lenguaje claro cartas administrativas españolas (v1: **sanciones de 
 - Las cartas sintéticas llevan `synthetic: true` en su gold y sus métricas se reportan aparte.
 
 ## Stack y comandos
-Python 3.12 + FastAPI + Jinja/HTMX, `uv` para dependencias. Los comandos exactos se fijan en la issue #1 y se actualizan aquí:
+Python 3.12 + FastAPI + Jinja/HTMX, `uv` para dependencias (Python fijado en `.python-version`, versiones en `uv.lock`).
 
 ```bash
-uv sync                          # instalar dependencias
+uv sync                          # instalar dependencias (incluye el grupo dev)
+uv run pre-commit install        # activar el hook de ruff (una vez por clon)
 uv run pytest                    # tests deterministas
 uv run ruff check . && uv run ruff format --check .
-uv run python evals/run_evals.py # evals (usa la API del LLM: cuesta dinero)
-uv run fastapi dev src/carta_clara/web/app.py
+uv run python evals/run_evals.py # evals (usa la API del LLM: cuesta dinero) — disponible desde la issue #13
+uv run fastapi dev src/carta_clara/web/app.py  # web — disponible desde la issue #16
+```
+
+**Windows con Smart App Control:** bloquea los `.exe` sin firmar que `uv` genera en `.venv\Scripts` (error "os error 4551"), así que `uv run pytest` o `uv run pre-commit` fallan. Ejecuta las herramientas como módulos con el `python.exe` firmado (`uv run ruff` sí funciona):
+
+```bash
+uv run python -m pytest
+uv run python -m pre_commit install
+uv run python -m pre_commit run --all-files
+uv run python -m fastapi dev src/carta_clara/web/app.py        # desde la issue #16
+uv run python -m uvicorn carta_clara.web.app:app --reload       # alternativa a la anterior
 ```
 
 ## Convenciones
-- Código, identificadores y nombres de ficheros en **inglés**; documentación, prompts de producto y textos de la interfaz en **español**.
+- Código, identificadores, nombres de ficheros, docstrings y comentarios en **inglés**; documentación, prompts de producto y textos de la interfaz en **español**.
 - Tipado en todo el código; modelos de datos con Pydantic (`schemas.py`).
 - Las llamadas al LLM siempre pasan por `LLMClient`; en tests se usa un cliente falso, nunca la API real.
 - Prompts versionados en `src/carta_clara/prompts/`, uno por fichero.

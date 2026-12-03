@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Crea etiquetas, el milestone v1 y las issues de planning/v1-issues/ en un repo de GitHub.
+# Crea etiquetas, el milestone v1 y las issues de planning/v1-issues/ en un repo de GitHub
+# usando la API REST (gh api).
 # Uso: scripts/bootstrap_github.sh <usuario>/carta-clara [--dry-run]
-# Requiere: gh autenticado (gh auth login). Ejecutar en un repo recién creado para que
-# las issues queden numeradas #1..#19 y coincidan las referencias "Depende de".
+# Requiere: gh autenticado. Ejecutar en un repo sin issues para que queden numeradas
+# #1..#19 y coincidan las referencias "Depende de".
 set -euo pipefail
 
 REPO="${1:?Uso: scripts/bootstrap_github.sh <usuario>/carta-clara [--dry-run]}"
@@ -24,20 +25,37 @@ labels=(
   "docs|D4C5F9|Documentación"
   "v2|EDEDED|Fuera de la v1: no se toca hasta publicar la v1"
 )
+existing_labels=""
+if [[ "$DRY_RUN" != "--dry-run" ]]; then
+  existing_labels="$(gh api "repos/$REPO/labels?per_page=100" --jq '.[].name')"
+fi
 for l in "${labels[@]}"; do
   IFS='|' read -r name color desc <<<"$l"
-  run gh label create "$name" --color "$color" --description "$desc" --repo "$REPO" --force
+  if grep -qx "$name" <<<"$existing_labels"; then
+    run gh api -X PATCH "repos/$REPO/labels/$name" -f color="$color" -f description="$desc" --silent
+  else
+    run gh api "repos/$REPO/labels" -f name="$name" -f color="$color" -f description="$desc" --silent
+  fi
 done
 
-if [[ "$DRY_RUN" == "--dry-run" ]] || ! gh api "repos/$REPO/milestones?state=all" --jq '.[].title' | grep -qx 'v1'; then
-  run gh api "repos/$REPO/milestones" -f title=v1 -f description="Primera versión publicable de Carta Clara (ver docs/01-prd.md)"
+if [[ "$DRY_RUN" == "--dry-run" ]]; then
+  milestone=1
+else
+  milestone="$(gh api "repos/$REPO/milestones?state=all" --jq '.[] | select(.title=="v1") | .number')"
+  if [[ -z "$milestone" ]]; then
+    milestone="$(gh api "repos/$REPO/milestones" -f title=v1 \
+      -f description="Primera versión publicable de Carta Clara (ver docs/01-prd.md)" --jq .number)"
+  fi
 fi
 
 for f in "$DIR"/*.md; do
   title="$(sed -n '1s/^# //p' "$f")"
-  labels_csv="$(sed -n 's/^Labels: //p' "$f" | head -1 | tr -d ' ')"
+  label_args=()
+  IFS=',' read -ra ls <<<"$(sed -n 's/^Labels: //p' "$f" | head -1 | tr -d ' ')"
+  for l in "${ls[@]}"; do label_args+=(-f "labels[]=$l"); done
   body="$(sed '1,/^---$/d' "$f")"
-  run gh issue create --repo "$REPO" --title "$title" --label "$labels_csv" --milestone v1 --body "$body"
+  run gh api "repos/$REPO/issues" -f title="$title" -f body="$body" -F milestone="$milestone" \
+    "${label_args[@]}" --jq '"#\(.number) \(.title)"'
 done
 
 echo "Listo. Puedes borrar planning/ cuando las issues estén creadas."

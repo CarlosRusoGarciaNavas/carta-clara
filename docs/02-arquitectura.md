@@ -42,6 +42,27 @@ Presentación: veredicto primero, después el detalle con citas
 - Se sustituye por marcadores (`[NOMBRE_1]`). No se rehidrata: la explicación no necesita los datos personales.
 - **Control final**: si tras anonimizar alguna regla vuelve a detectar un identificador, no se llama al modelo.
 
+#### Reglas y casos dudosos
+Implementado en `anonymize.py` (`redact_identifiers`, `assert_clean`). Marcadores: `DNI`, `NIE`, `MATRICULA`, `IBAN`, `EMAIL`, `TELEFONO`, `CP`, `EXPEDIENTE`, `CSV`, `USUARIO`, `CONTRASENA`. El mismo valor recibe siempre el mismo marcador en una carta.
+
+- **Propagación:** cuando una regla detecta un valor (por su formato o por su etiqueta), se anonimizan también todas sus demás apariciones en la carta, aunque no lleven etiqueta y aunque cambien espacios, puntos o guiones ("Nº DE EXPEDIENTE: 52731964" → también "denuncia-52731964"). No se propagan los valores de menos de 4 caracteres ("PIN: 12"), para no borrar números corrientes.
+- **DNI/NIE enmascarado** como en las notificaciones oficiales (`***5137**`, `****7413*K`, `X***6402*R`): se anonimiza como `DNI` si tiene al menos dos asteriscos y tres cifras visibles. El control final usa exactamente las mismas reglas, y su error solo indica categorías y número, nunca los valores.
+
+Se **conservan** los datos del organismo cuando se pueden distinguir:
+- Teléfonos de servicio (900/901/902; los cortos como 060 o 012 no tienen formato de teléfono personal) y teléfonos en una **misma frase** que dice "atención al ciudadano", "información" o "teléfono de atención". Mencionar al organismo ("Ayuntamiento", "Policía Local" o su nombre) **no** basta: el teléfono del ciudadano suele aparecer junto a él.
+- Emails con dominio institucional (`gob.es`, `dgt.es`, `gva.es`…) o con buzón de rol (`registro@`, `info@`, `atencion@`…) fuera de webmail gratuito (Gmail, Hotmail…).
+
+Casos dudosos (ante la duda se anonimiza):
+- El **código postal de la sede** se anonimiza siempre: no se distingue del CP del ciudadano.
+- El **teléfono del organismo** sin una de esas frases (p. ej. "Policía Local: 96 251 00 01") se anonimiza: se pierde un dato útil, pero no se arriesga una fuga.
+- Un **teléfono del ciudadano** en la misma frase que "información" o "atención al ciudadano" se conservaría por error. Es poco probable en estas cartas; se medirá con la métrica de fugas de las evals.
+- La frase se delimita por `.`, `;`, `!`, `?`, `·`, `|` o salto de línea. Una abreviatura ("Tel. de atención") puede cortarla antes de tiempo; el efecto es anonimizar de más, nunca de menos. Por eso los valores de usuario y contraseña no incluyen la puntuación de cierre: si se la comieran, dos frases se unirían.
+- Se conservan todos los **emails de dominio institucional**, también los nominales (p. ej. el de un instructor). No son del ciudadano, pero son datos personales; queda para revisar con las evals.
+- **Matrículas antiguas** (`V-1234-AB`) solo se detectan en mayúsculas, para no confundir con texto normal; las anteriores a 1971 (solo dígitos) y las actuales con separadores con espacios (`1234 - BCD`) no se detectan.
+- **Falsos positivos** aceptados (anonimizar de más): números de 5 dígitos entre 01000 y 52999 sin `€` → `CP`; año seguido de una sigla de 3 consonantes ("Resolución 2026 DGT") → `MATRICULA`; 7–8 cifras seguidas de una letra suelta ("pagó 20000000 a") → `DNI`.
+- **Nº de expediente, CSV y credenciales** solo se detectan detrás de una etiqueta ("Expediente", "Denuncia nº", "CSV", "Usuario"…); sin ella no se detectan. "Denuncia" y "Boletín" solo cuentan como etiqueta con "nº" o con dos puntos, porque son palabras habituales de la carta. Las credenciales sin `:` solo se detectan si el valor contiene una cifra.
+- No se valida la letra de control del DNI/NIE: una errata no debe dejar pasar el dato. Un DNI sin letra solo se detecta con su etiqueta (`DNI`, `NIF`).
+
 ### 3. Clasificación (LLM pequeño y barato)
 - Salida: `soportado` (bool), `tipo_documento` (denuncia, resolución sancionadora, resolución estimatoria/archivo, requerimiento de identificación, otro), `emisor`, `confianza`.
 - No soportado → se responde sin pasar al paso 4.

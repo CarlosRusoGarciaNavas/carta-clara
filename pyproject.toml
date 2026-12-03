@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Explica en lenguaje claro cartas administrativas españolas."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.9",
+]
 
 [dependency-groups]
 dev = [

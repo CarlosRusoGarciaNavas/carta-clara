@@ -6,6 +6,7 @@ from pdf_factory import (
     make_ocr_scan_pdf,
     make_text_pdf,
     make_text_pdf_with_logo,
+    make_text_pdf_with_rotated_margin,
     make_text_then_scan_pdf,
 )
 
@@ -132,6 +133,27 @@ def test_small_logo_image_does_not_make_the_pdf_scanned() -> None:
     document = from_pdf(make_text_pdf_with_logo(PAGE_2))
 
     assert "Puede presentar alegaciones en el plazo de veinte dias." in document.text
+
+
+# Fictional verification band, as printed vertically along the margin by electronic offices.
+MARGIN_BAND = [
+    "Codigo Validacion: ABCD1234EFGH5678 | Verificacion: https://sede.ejemplo.es/",
+    "Documento firmado electronicamente desde la plataforma de ejemplo",
+]
+
+
+def test_rotated_margin_text_is_discarded() -> None:
+    text = from_pdf(make_text_pdf_with_rotated_margin(PAGE_2, MARGIN_BAND)).text
+
+    for fragment in ("ABCD1234EFGH5678", "Validacion", "noicadilaV", "firmado", "odamrif"):
+        assert fragment not in text
+    assert "Puede presentar alegaciones en el plazo de veinte dias." in text
+
+
+def test_rotated_margin_does_not_change_horizontal_text() -> None:
+    with_band = from_pdf(make_text_pdf_with_rotated_margin(PAGE_1, MARGIN_BAND)).text
+
+    assert with_band == from_pdf(make_text_pdf([PAGE_1])).text
 
 
 def test_pdf_larger_than_limit_is_rejected() -> None:

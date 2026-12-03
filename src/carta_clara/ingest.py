@@ -7,6 +7,7 @@ import io
 import re
 import unicodedata
 from dataclasses import dataclass
+from typing import Any
 
 import pdfplumber
 from pdfminer.pdfparser import PDFSyntaxError
@@ -104,8 +105,11 @@ def from_text(text: str) -> Document:
 def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
     """Extract and normalize the text layer of a PDF.
 
+    Vertical or rotated text (margin bands with the verification code or the electronic
+    signature) is discarded: it comes out reversed, so anonymization could not see it.
+
     Raises `FileTooLarge` (checked before parsing), `InvalidPdf`, `TooManyPages` or
-    `ScannedPdfNotSupported` when no page has extractable text.
+    `ScannedPdfNotSupported` when no page has extractable horizontal text.
     """
     if len(data) > limits.max_bytes:
         raise FileTooLarge(len(data), limits.max_bytes)
@@ -116,13 +120,23 @@ def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
                 raise TooManyPages(page_count, limits.max_pages)
             if any(_is_scanned(page) for page in pdf.pages):
                 raise ScannedPdfNotSupported()
-            pages = [page.extract_text() or "" for page in pdf.pages]
+            pages = [_horizontal_text(page) for page in pdf.pages]
     except (PdfminerException, PDFSyntaxError) as exc:
         raise InvalidPdf() from exc
     text = normalize("\n\n".join(_strip_repeated_lines(pages)))
     if not text:
         raise ScannedPdfNotSupported()
     return Document(text=text, source=SourceKind.PDF, page_count=page_count)
+
+
+def _is_upright(obj: dict[str, Any]) -> bool:
+    """Keep every object except characters that are not upright (rotated text)."""
+    return obj.get("object_type") != "char" or bool(obj.get("upright", True))
+
+
+def _horizontal_text(page: Page) -> str:
+    """Text of the page without its vertical or rotated characters."""
+    return page.filter(_is_upright).extract_text() or ""
 
 
 def _is_scanned(page: Page) -> bool:

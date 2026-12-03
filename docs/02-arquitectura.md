@@ -32,6 +32,7 @@ Presentación: veredicto primero, después el detalle con citas
 
 ### 1. Ingesta
 - PDF → texto con `pdfplumber`. Si el PDF no tiene capa de texto (escaneado) → mensaje "PDF escaneado no soportado en v1".
+- Se descarta el texto vertical o girado (bandas del margen con el CSV o la firma electrónica): `pdfplumber` lo extrae invertido y la anonimización no podría reconocerlo.
 - Texto pegado → directo.
 - Normalización: espacios, saltos de línea, guiones de fin de línea. Se guarda el texto normalizado **anonimizado** como referencia para verificar citas.
 - Límites: tamaño máximo y nº de páginas (control de coste).

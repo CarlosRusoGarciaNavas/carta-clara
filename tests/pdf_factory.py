@@ -64,6 +64,22 @@ def make_text_pdf(pages: list[list[str]]) -> bytes:
     return _document(bodies)
 
 
+def make_text_pdf_with_rotated_margin(lines: list[str], margin_lines: list[str]) -> bytes:
+    """A one-page PDF with horizontal text and a band rotated 90° in the left margin.
+
+    Like the verification band that electronic offices print along the page edge.
+    """
+    content = b"BT /F1 11 Tf 14 TL 50 800 Td\n"
+    content += b"".join(b"(%s) Tj T*\n" % _escape(line) for line in lines)
+    content += b"ET\n"
+    for offset, line in enumerate(margin_lines):
+        content += b"BT /F1 8 Tf 0 1 -1 0 %d 100 Tm (%s) Tj ET\n" % (
+            20 + 10 * offset,
+            _escape(line),
+        )
+    return _document([(b"<< /Font << /F1 3 0 R >> >>", content)])
+
+
 _FULL_PAGE_IMAGE = b"q 595 0 0 842 0 0 cm /Im1 Do Q\n"
 _LOGO_IMAGE = b"q 60 0 0 60 50 760 cm /Im1 Do Q\n"
 _FONT_AND_IMAGE = b"<< /Font << /F1 3 0 R >> /XObject << /Im1 4 0 R >> >>"

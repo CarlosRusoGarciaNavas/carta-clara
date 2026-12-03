@@ -1,1 +1,164 @@
-"""Step 1: ingest PDF or pasted text and normalize it."""
+"""Step 1: ingest PDF or pasted text and normalize it.
+
+Error messages never include text from the letter (no letter text in logs).
+"""
+
+import io
+import re
+import unicodedata
+from dataclasses import dataclass
+
+import pdfplumber
+from pdfminer.pdfparser import PDFSyntaxError
+from pdfplumber.page import Page
+from pdfplumber.utils.exceptions import PdfminerException
+
+from carta_clara.schemas import Document, SourceKind
+
+
+class IngestError(Exception):
+    """Base class for ingestion errors."""
+
+
+class ScannedPdfNotSupported(IngestError):
+    """The PDF has no text layer (e.g. a scanned image); OCR is out of scope for v1."""
+
+    def __init__(self) -> None:
+        super().__init__("El PDF no tiene capa de texto (escaneado): no soportado en v1.")
+
+
+class FileTooLarge(IngestError):
+    """The file exceeds the configured size limit."""
+
+    def __init__(self, size: int, max_bytes: int) -> None:
+        self.size = size
+        self.max_bytes = max_bytes
+        super().__init__(f"El fichero ocupa {size} bytes; el máximo es {max_bytes}.")
+
+
+class TooManyPages(IngestError):
+    """The PDF exceeds the configured page limit."""
+
+    def __init__(self, pages: int, max_pages: int) -> None:
+        self.pages = pages
+        self.max_pages = max_pages
+        super().__init__(f"El PDF tiene {pages} páginas; el máximo es {max_pages}.")
+
+
+class InvalidPdf(IngestError):
+    """The bytes are not a readable PDF."""
+
+    def __init__(self) -> None:
+        super().__init__("El fichero no es un PDF válido.")
+
+
+@dataclass(frozen=True)
+class IngestLimits:
+    """Cost-control limits for uploaded PDFs."""
+
+    max_bytes: int = 5 * 1024 * 1024
+    max_pages: int = 10
+
+
+DEFAULT_LIMITS = IngestLimits()
+
+SCANNED_IMAGE_COVERAGE = 0.8
+"""A page is treated as scanned when a single image covers at least this share of its area."""
+
+_LINE_BREAK = re.compile(r"\r\n?")
+_HORIZONTAL_SPACE = re.compile(r"[^\S\n]+")
+_SPACE_AROUND_NEWLINE = re.compile(r" ?\n ?")
+_HYPHEN_LINE_BREAK = re.compile(r"(?<=[^\W\d_])-\n(?=([^\W\d_]))")
+_EXTRA_BLANK_LINES = re.compile(r"\n{3,}")
+_PAGE_NUMBER = re.compile(
+    r"\b(?:p[aá]gina|p[aá]g\.?|hoja)\s*\d+(?:\s*(?:de|/)\s*\d+)?|^\d+(?:\s*(?:de|/)\s*\d+)?$",
+    re.IGNORECASE,
+)
+
+
+def normalize(text: str) -> str:
+    """Normalize letter text for display and anonymization; deterministic and idempotent.
+
+    Unifies line breaks and horizontal whitespace, trims lines, joins words hyphenated across
+    a line break when the next line starts in lowercase, and keeps at most one blank line
+    between paragraphs. Case and accents are preserved.
+    """
+    text = unicodedata.normalize("NFC", text)
+    text = _LINE_BREAK.sub("\n", text).replace("­", "")  # soft hyphen
+    text = _HORIZONTAL_SPACE.sub(" ", text)
+    text = _SPACE_AROUND_NEWLINE.sub("\n", text)
+    text = _HYPHEN_LINE_BREAK.sub(_join_hyphenated, text)
+    text = _EXTRA_BLANK_LINES.sub("\n\n", text)
+    return text.strip()
+
+
+def _join_hyphenated(match: re.Match[str]) -> str:
+    return "" if match.group(1).islower() else match.group(0)
+
+
+def from_text(text: str) -> Document:
+    """Build a document from pasted text."""
+    return Document(text=normalize(text), source=SourceKind.TEXT)
+
+
+def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
+    """Extract and normalize the text layer of a PDF.
+
+    Raises `FileTooLarge` (checked before parsing), `InvalidPdf`, `TooManyPages` or
+    `ScannedPdfNotSupported` when no page has extractable text.
+    """
+    if len(data) > limits.max_bytes:
+        raise FileTooLarge(len(data), limits.max_bytes)
+    try:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            page_count = len(pdf.pages)
+            if page_count > limits.max_pages:
+                raise TooManyPages(page_count, limits.max_pages)
+            if any(_is_scanned(page) for page in pdf.pages):
+                raise ScannedPdfNotSupported()
+            pages = [page.extract_text() or "" for page in pdf.pages]
+    except (PdfminerException, PDFSyntaxError) as exc:
+        raise InvalidPdf() from exc
+    text = normalize("\n\n".join(_strip_repeated_lines(pages)))
+    if not text:
+        raise ScannedPdfNotSupported()
+    return Document(text=text, source=SourceKind.PDF, page_count=page_count)
+
+
+def _is_scanned(page: Page) -> bool:
+    """True if one image covers most of the page, even with text on top.
+
+    Scanner apps (Adobe Scan and similar) put an invisible OCR text layer over the page image;
+    that text is not reliable enough to quote, so the page counts as scanned.
+    """
+    page_area = float(page.width * page.height)
+    if page_area <= 0:
+        return False
+    for image in page.images:
+        width = min(image["x1"], page.bbox[2]) - max(image["x0"], page.bbox[0])
+        height = min(image["bottom"], page.bbox[3]) - max(image["top"], page.bbox[1])
+        if width > 0 and height > 0 and width * height / page_area >= SCANNED_IMAGE_COVERAGE:
+            return True
+    return False
+
+
+def _strip_repeated_lines(pages: list[str]) -> list[str]:
+    """Remove a header or footer line repeated on every page, keeping it on the first page.
+
+    Page numbering is treated as equivalent ("Página 1 de 3" matches "Página 2 de 3"); any
+    other difference, including other numbers such as amounts, keeps the line.
+    """
+    lines = [[line for line in page.splitlines() if line.strip()] for page in pages]
+    if len(lines) < 2 or any(not page for page in lines):
+        return pages
+    repeated = [index for index in (0, -1) if len({_line_key(page[index]) for page in lines}) == 1]
+    for index in repeated:
+        for page in lines[1:]:
+            if page:
+                page.pop(index)
+    return ["\n".join(page) for page in lines]
+
+
+def _line_key(line: str) -> str:
+    """Comparison key: only page numbering is masked, so other numbers (amounts) must match."""
+    return _PAGE_NUMBER.sub("#", line.strip())

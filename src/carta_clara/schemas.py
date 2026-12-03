@@ -159,6 +159,49 @@ class Explanation(_Model):
         return schema
 
 
+# --- Step 5: quote verification ------------------------------------------------------------
+
+
+class VerifiedVerdict(_Model):
+    """Verdict after verification; `quote` is None when its quote was dropped."""
+
+    action: VerdictAction
+    sentence: str
+    quote: str | None
+
+
+class DropReason(StrEnum):
+    """Why an item was dropped during verification."""
+
+    QUOTE_NOT_FOUND = "cita_no_encontrada"
+    VALUE_NOT_IN_QUOTE = "valor_fuera_de_cita"
+
+
+class DroppedItem(_Model):
+    """An item removed because it could not be verified against the letter.
+
+    Kept in memory only (for the response trace and evals); never logged.
+    """
+
+    field: str = Field(description="Path of the dropped item, e.g. 'options[1]' or 'verdict'.")
+    quote: str = Field(repr=False)
+    reason: DropReason
+
+
+class VerifiedExplanation(_Model):
+    """Explanation where every remaining quote exists in the letter."""
+
+    verdict: VerifiedVerdict
+    what_it_is: str
+    options: list[Option] = Field(default_factory=list)
+    amount: QuotedValue | None = None
+    points: QuotedValue | None = None
+    where: list[Channel] = Field(default_factory=list)
+    appeals: list[Appeal] = Field(default_factory=list)
+    not_stated: list[str] = Field(default_factory=list)
+    dropped_items: list[DroppedItem] = Field(default_factory=list)
+
+
 _SCHEMA_DESCRIPTIONS: dict[str, str] = {
     "Explanation": "Explicación en lenguaje claro de una carta soportada.",
     "Verdict": "Respuesta a «¿tengo que hacer algo?».",

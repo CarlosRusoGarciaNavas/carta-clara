@@ -60,7 +60,7 @@ no_indicado: [ str ]          # "la carta no indica…"
 - Instrucción clave del prompt: plazos **tal como los dice la carta**; los recursos contra una resolución favorable son opcionales; si un dato no aparece, va a `no_indicado`.
 
 ### 5. Verificación de citas (código)
-- Cada `cita` se busca en el texto anonimizado normalizado: coincidencia exacta y, si falla, coincidencia aproximada muy estricta (tolerancia a saltos de línea y espacios).
+- Cada `cita` se busca en el texto anonimizado: coincidencia **exacta** tras normalizar ambos textos (NFKC, comillas y guiones unificados, palabras partidas a final de línea unidas, espacios colapsados, sin mayúsculas ni tildes). Sin coincidencia aproximada: un "20" por un "30" o un "NO" que falta cambian el significado (ADR 006).
 - Dato sin cita verificada → **se descarta** y se registra.
 - Si se descarta la cita del veredicto → el veredicto pasa a `revisar` ("puede haber algo que hacer; revisa la carta o consulta al organismo").
 
@@ -90,7 +90,7 @@ evals/
 | Frontend | Plantillas Jinja + HTMX (sin build de frontend) | 001 |
 | LLM | Claude vía API: modelo pequeño para clasificar, intermedio para extraer; salida estructurada | 002 |
 | Anonimización | Presidio + spaCy (es) + regex propias | 003 |
-| Verificación de citas | Código propio + `rapidfuzz` | 004 |
+| Verificación de citas | Código propio (coincidencia exacta tras normalizar) | 004, 006 |
 | PDF | `pdfplumber` | — |
 | Validación | Pydantic | — |
 | Tooling | `uv`, `ruff`, `pytest`, pre-commit | — |

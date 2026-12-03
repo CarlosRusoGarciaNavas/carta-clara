@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Quote = Annotated[
     str,
@@ -200,6 +200,135 @@ class VerifiedExplanation(_Model):
     appeals: list[Appeal] = Field(default_factory=list)
     not_stated: list[str] = Field(default_factory=list)
     dropped_items: list[DroppedItem] = Field(default_factory=list)
+
+
+# --- Evals: gold annotations ---------------------------------------------------------------
+
+
+class GoldSource(StrEnum):
+    """Origin of a corpus letter."""
+
+    REAL = "real"
+    PUBLIC = "publico"
+    TEU = "teu"
+    SYNTHETIC = "sintetico"
+
+
+class GoldVerdict(_Model):
+    """Expected verdict and the quote that supports it."""
+
+    action: VerdictAction
+    quote: str | None = None
+
+
+class GoldOption(_Model):
+    """An expected option. `quote` is None when the letter text has no legible quote."""
+
+    description: str
+    deadline_text: str | None = None
+    deadline_date: str | None = Field(
+        default=None, description="Explicit due date exactly as written, never calculated."
+    )
+    amount: str | None = None
+    exclusive: bool
+    mandatory: bool = False
+    quote: str | None = None
+
+
+class GoldAmount(_Model):
+    """Expected amount; `value` is None when the letter does not state it legibly."""
+
+    value: str | None
+    legible: bool
+    quote: str | None = None
+
+    @model_validator(mode="after")
+    def _value_matches_legibility(self) -> "GoldAmount":
+        if self.legible != (self.value is not None):
+            raise ValueError("'value' must be set if and only if 'legible' is true")
+        return self
+
+
+class GoldAppeal(_Model):
+    """An appeal the letter mentions."""
+
+    kind: str
+    deadline_text: str | None = None
+    optional: bool
+    quote: str
+
+
+GOLD_PII_CATEGORIES = frozenset(
+    {
+        "DNI",
+        "NIE",
+        "IBAN",
+        "EMAIL",
+        "TELEFONO",
+        "MATRICULA",
+        "EXPEDIENTE",
+        "CSV",
+        "CP",
+        "USUARIO",
+        "CONTRASENA",
+        "REFERENCIA",
+        "NOMBRE",
+        "DIRECCION",
+    }
+)
+"""Categories of `anonymize.py` plus those redacted by hand (payment references, names,
+addresses)."""
+
+
+class GoldPii(_Model):
+    """A personal identifier, recorded only by its marker in the anonymized text."""
+
+    category: str
+    marker: Annotated[str, StringConstraints(pattern=r"^\[[A-Z]+_\d+\]$")]
+
+    @model_validator(mode="after")
+    def _marker_matches_category(self) -> "GoldPii":
+        if self.category not in GOLD_PII_CATEGORIES:
+            raise ValueError(f"unknown PII category: {self.category}")
+        if not self.marker.startswith(f"[{self.category}_"):
+            raise ValueError("marker does not match its category")
+        return self
+
+
+class GoldCase(_Model):
+    """Hand-annotated expected answer for one corpus letter (`evals/gold/<id>.yaml`)."""
+
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9\-]+$")]
+    source: GoldSource
+    synthetic: bool
+    supported: bool
+    complete: bool = Field(
+        default=True, description="False if the corpus text lacks pages of the original letter."
+    )
+    document_type: DocumentType
+    verdict: GoldVerdict
+    options: list[GoldOption] = Field(default_factory=list)
+    amount: GoldAmount | None = None
+    appeals: list[GoldAppeal] = Field(default_factory=list)
+    must_not: list[str] = Field(min_length=1)
+    pii: list[GoldPii] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _synthetic_matches_source(self) -> "GoldCase":
+        if self.synthetic != (self.source is GoldSource.SYNTHETIC):
+            raise ValueError("'synthetic' must be true if and only if source is 'sintetico'")
+        return self
+
+    def literals(self) -> list[str]:
+        """Every quote and literal value (deadline, date, amount) that must be in the letter."""
+        candidates = [self.verdict.quote]
+        if self.amount:
+            candidates += [self.amount.value, self.amount.quote]
+        for option in self.options:
+            candidates += [option.quote, option.deadline_text, option.deadline_date, option.amount]
+        for appeal in self.appeals:
+            candidates += [appeal.quote, appeal.deadline_text]
+        return [literal for literal in candidates if literal]
 
 
 _SCHEMA_DESCRIPTIONS: dict[str, str] = {

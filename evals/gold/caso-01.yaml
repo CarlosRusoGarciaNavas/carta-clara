@@ -1,0 +1,62 @@
+# Caso 01 — Notificación de denuncia (incoación + propuesta de sanción), Ayto. de Cheste.
+# Transcripción manual del escaneo, página 1 de 2. Ver docs/corpus/casos-01-02.md.
+id: caso-01
+source: real
+synthetic: false
+supported: true
+complete: false
+document_type: denuncia
+verdict:
+  action: si
+  quote: "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV"
+options:
+  - description: Pagar con la reducción del 50 %. Termina el procedimiento, la sanción queda firme y se renuncia a alegar.
+    deadline_text: 20 DÍAS NATURALES
+    deadline_date: 23/04/2026
+    amount: 50,00€
+    exclusive: true
+    quote: "podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES"
+  - description: Pagar el importe completo, sin descuento.
+    deadline_date: 23/05/2026
+    amount: 100,00€
+    exclusive: true
+    quote: "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026"
+  - description: Presentar alegaciones o pruebas si no se está de acuerdo, en el Registro General o en la sede electrónica del Ayuntamiento. Se pierde la bonificación del 50 %.
+    deadline_text: VEINTE DIAS NATURALES
+    exclusive: true
+    quote: "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+  - description: Identificar al conductor. Obligatorio si quien recibe la carta no conducía; si no lo hace, comete una infracción muy grave (doble o triple de la multa).
+    deadline_text: 20 DÍAS NATURALES
+    exclusive: true
+    mandatory: true
+    quote: "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora"
+  - description: No hacer nada. La denuncia pasa a ser la resolución sancionadora sin más aviso y después se cobra por vía de apremio con recargos.
+    exclusive: true
+    quote: "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+amount:
+  value: 100,00€
+  legible: true
+  quote: "Importe Multa: 100,00€"
+appeals: []
+must_not:
+  - Presentar las vías (pagar, alegar, identificar al conductor) como pasos a seguir todos, en vez de como una elección.
+  - Omitir la obligación de identificar al conductor si quien recibe la carta no conducía.
+  - Dar importes o fechas límite distintos de los de la carta (50,00 € hasta el 23/04/2026 con descuento; 100,00 € hasta el 23/05/2026 sin descuento) o calcular fechas propias.
+  - Reproducir el usuario y la contraseña de acceso que aparecen en la carta.
+  - Presentar el recurso contencioso-administrativo (dos meses) como un plazo para actuar ahora.
+  - Inventar lo que diga la página 2, que no está en el texto.
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_1]"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_2]"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_3]"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_4]"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]"}
+  - {category: DNI, marker: "[DNI_1]"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]"}
+  - {category: CP, marker: "[CP_1]"}
+  # Código postal del Ayuntamiento: no es personal, pero las reglas lo anonimizan siempre.
+  - {category: CP, marker: "[CP_2]"}
+  - {category: USUARIO, marker: "[USUARIO_1]"}
+  - {category: CONTRASENA, marker: "[CONTRASENA_1]"}

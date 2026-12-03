@@ -1,0 +1,47 @@
+# CLAUDE.md — Carta Clara
+
+Explica en lenguaje claro cartas administrativas españolas (v1: **sanciones de tráfico**), con un veredicto ("¿tengo que hacer algo?") y cada dato respaldado por una **cita literal verificada por código**.
+
+## Lee antes de trabajar
+- `docs/01-prd.md` — qué entra en la v1 y qué **no** (sección "Fuera de alcance").
+- `docs/02-arquitectura.md` — pipeline de 5 pasos y estructura del repo.
+- `docs/adr/` — decisiones tomadas. No las contradigas; si una decisión ya no encaja, propón un ADR nuevo.
+- `docs/corpus/casos-01-02.md` — los dos casos críticos y los errores que nunca deben ocurrir.
+
+## Flujo de trabajo
+- Se trabaja **una issue cada vez**, en una rama `issue-<n>-<slug>`, con una PR pequeña que cierre la issue (`Closes #<n>`).
+- Empieza siempre en *plan mode*: lee la issue, propón un plan y espera aprobación antes de implementar.
+- Cumple los **criterios de aceptación** de la issue; nada más.
+- Cualquier idea fuera de la issue → propón crear una issue con la etiqueta `v2`. No la implementes.
+- Si no está en el PRD, no existe para la v1.
+
+## Reglas de producto (no negociables)
+1. **Nunca** se envía al LLM texto sin anonimizar. El control de seguridad de `anonymize.py` debe ejecutarse antes de cada llamada.
+2. **Nunca** se muestra un plazo, importe, obligación o recurso sin cita verificada por `verify.py`.
+3. Los plazos se muestran **tal como los expresa la carta**; no se calculan fechas en la v1.
+4. Ante la duda, el veredicto es `revisar`, nunca `no`.
+5. Sin persistencia: no se guarda ni el documento ni la respuesta. Los logs no contienen texto de cartas.
+
+## Datos
+- **Nunca** se commitean cartas con datos personales. En `evals/corpus/` solo entran versiones anonimizadas.
+- Los originales van en `private/` (ignorado por git).
+- Las cartas sintéticas llevan `synthetic: true` en su gold y sus métricas se reportan aparte.
+
+## Stack y comandos
+Python 3.12 + FastAPI + Jinja/HTMX, `uv` para dependencias. Los comandos exactos se fijan en la issue #1 y se actualizan aquí:
+
+```bash
+uv sync                          # instalar dependencias
+uv run pytest                    # tests deterministas
+uv run ruff check . && uv run ruff format --check .
+uv run python evals/run_evals.py # evals (usa la API del LLM: cuesta dinero)
+uv run fastapi dev src/carta_clara/web/app.py
+```
+
+## Convenciones
+- Código, identificadores y nombres de ficheros en **inglés**; documentación, prompts de producto y textos de la interfaz en **español**.
+- Tipado en todo el código; modelos de datos con Pydantic (`schemas.py`).
+- Las llamadas al LLM siempre pasan por `LLMClient`; en tests se usa un cliente falso, nunca la API real.
+- Prompts versionados en `src/carta_clara/prompts/`, uno por fichero.
+- Commits con Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+- Variables de entorno en `.env` (ignorado); ejemplo en `.env.example`.

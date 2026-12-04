@@ -152,7 +152,7 @@ evals/
 |---|---|---|
 | Lenguaje y backend | Python 3.12 + FastAPI | 001 |
 | Frontend | Plantillas Jinja + HTMX (sin build de frontend) | 001 |
-| LLM | Claude vía API: modelo pequeño para clasificar, intermedio para extraer; salida estructurada | 002 |
+| LLM | Claude vía API: modelo pequeño para clasificar, intermedio para extraer; salida estructurada, sin temperatura (`effort` por tarea). `llm.py`: `LLMClient`, `AnthropicClient` (modelos en `CARTA_CLARA_MODEL_CLASSIFY` / `CARTA_CLARA_MODEL_EXTRACT`), `FakeLLMClient` para tests | 002, 007 |
 | Anonimización | Presidio + spaCy (es) + regex propias | 003 |
 | Verificación de citas | Código propio (coincidencia exacta tras normalizar) | 004, 006 |
 | PDF | `pdfplumber` | — |

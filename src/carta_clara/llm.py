@@ -1,0 +1,191 @@
+"""LLM access behind a provider-neutral interface (ADR 002).
+
+Every call goes through `LLMClient.structured`, which runs the anonymization safety check
+(`assert_clean`) before anything leaves the server. Usage is logged without any content.
+"""
+
+import logging
+import os
+import time
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Protocol
+
+import anthropic
+from pydantic import BaseModel, ValidationError
+
+from carta_clara.anonymize import assert_clean
+
+logger = logging.getLogger(__name__)
+
+
+class ModelTier(StrEnum):
+    """Which task the call serves; each tier maps to its own model."""
+
+    CLASSIFY = "classify"
+    EXTRACT = "extract"
+
+
+class LLMError(Exception):
+    """The model returned no usable structured output (refusal, truncation, invalid output).
+
+    The message never contains letter text or model output, so it can be logged.
+    """
+
+
+class LLMClient(Protocol):
+    """Asks a model for structured output validated against a Pydantic model."""
+
+    def structured[T: BaseModel](
+        self, *, prompt: str, text: str, schema: type[T], tier: ModelTier
+    ) -> T:
+        """Return `schema` filled from `text` (already anonymized) following `prompt`.
+
+        Raises `PiiLeakDetected` before any external call if identifiers remain.
+        """
+        ...
+
+
+# --- Anthropic ------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _TierConfig:
+    env_var: str
+    default_model: str
+    effort: str
+    max_tokens: int
+
+
+_TIERS: dict[ModelTier, _TierConfig] = {
+    ModelTier.CLASSIFY: _TierConfig(
+        env_var="CARTA_CLARA_MODEL_CLASSIFY",
+        default_model="claude-haiku-5-5",
+        effort="low",
+        max_tokens=4_000,
+    ),
+    ModelTier.EXTRACT: _TierConfig(
+        env_var="CARTA_CLARA_MODEL_EXTRACT",
+        default_model="claude-sonnet-5-5",
+        effort="medium",
+        max_tokens=16_000,
+    ),
+}
+
+
+class AnthropicClient:
+    """`LLMClient` backed by Claude (official SDK, structured outputs).
+
+    Sampling temperature is not sent: current models reject it (ADR 007). Variability is
+    bounded by the closed output schema and the `effort` level of each tier. Retries and
+    timeouts are handled by the SDK; `timeout` and `max_retries` only apply when no
+    `sdk_client` is injected.
+    """
+
+    def __init__(
+        self,
+        sdk_client: anthropic.Anthropic | None = None,
+        *,
+        timeout: float = 60.0,
+        max_retries: int = 2,
+    ) -> None:
+        self._sdk = sdk_client or anthropic.Anthropic(timeout=timeout, max_retries=max_retries)
+        self._models = {
+            tier: os.environ.get(config.env_var) or config.default_model
+            for tier, config in _TIERS.items()
+        }
+
+    def model_for(self, tier: ModelTier) -> str:
+        """Model id used for `tier` (from its environment variable or the default)."""
+        return self._models[tier]
+
+    def structured[T: BaseModel](
+        self, *, prompt: str, text: str, schema: type[T], tier: ModelTier
+    ) -> T:
+        assert_clean(prompt)
+        assert_clean(text)
+
+        config = _TIERS[tier]
+        model = self._models[tier]
+        started = time.perf_counter()
+        try:
+            response = self._sdk.messages.parse(
+                model=model,
+                max_tokens=config.max_tokens,
+                system=prompt,
+                messages=[{"role": "user", "content": text}],
+                output_format=schema,
+                output_config={"effort": config.effort},
+            )
+        except ValidationError:
+            # The validation error quotes the model output: drop it (`from None`).
+            raise LLMError(
+                f"Output does not match the schema ({tier}, {schema.__name__})"
+            ) from None
+        latency_ms = round((time.perf_counter() - started) * 1000)
+        _log_usage(tier, model, schema, response, latency_ms)
+
+        if response.stop_reason == "refusal":
+            raise LLMError(f"Model refused the request ({tier}, {schema.__name__})")
+        if response.stop_reason == "max_tokens":
+            raise LLMError(f"Output truncated at max_tokens ({tier}, {schema.__name__})")
+        parsed = response.parsed_output
+        if not isinstance(parsed, schema):
+            raise LLMError(f"No valid structured output ({tier}, {schema.__name__})")
+        return parsed
+
+
+def _log_usage(
+    tier: ModelTier, model: str, schema: type[BaseModel], response: Any, latency_ms: int
+) -> None:
+    """Log metrics only: never the prompt, the letter or the model output."""
+    usage = response.usage
+    logger.info(
+        "llm_call tier=%s model=%s schema=%s input_tokens=%s output_tokens=%s "
+        "latency_ms=%d stop_reason=%s",
+        tier.value,
+        model,
+        schema.__name__,
+        usage.input_tokens,
+        usage.output_tokens,
+        latency_ms,
+        response.stop_reason,
+    )
+
+
+# --- Fake for tests -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FakeCall:
+    """What a `FakeLLMClient` was asked (no letter text is kept)."""
+
+    tier: ModelTier
+    schema: type[BaseModel]
+    text_length: int
+
+
+class FakeLLMClient:
+    """`LLMClient` returning fixed responses per schema; never touches the network.
+
+    Runs the same `assert_clean` check as the real client, so pipeline tests see the
+    same behavior. Build one per test case with that case's responses.
+    """
+
+    def __init__(self, responses: Mapping[type[BaseModel], BaseModel]) -> None:
+        self._responses = dict(responses)
+        self.calls: list[FakeCall] = []
+
+    def structured[T: BaseModel](
+        self, *, prompt: str, text: str, schema: type[T], tier: ModelTier
+    ) -> T:
+        assert_clean(prompt)
+        assert_clean(text)
+        self.calls.append(FakeCall(tier=tier, schema=schema, text_length=len(text)))
+        response = self._responses.get(schema)
+        if response is None:
+            raise LookupError(f"FakeLLMClient has no response for {schema.__name__}")
+        if not isinstance(response, schema):
+            raise TypeError(f"Fake response for {schema.__name__} has the wrong type")
+        return response

@@ -10,6 +10,7 @@ MODULES = [
     "carta_clara.anonymize",
     "carta_clara.classify",
     "carta_clara.extract",
+    "carta_clara.llm",
     "carta_clara.verify",
     "carta_clara.schemas",
     "carta_clara.web",

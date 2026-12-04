@@ -1,0 +1,226 @@
+"""Tests for the LLM client layer. None of them calls the real API."""
+
+import logging
+from dataclasses import dataclass, field
+from typing import Any
+
+import anthropic
+import pytest
+from pydantic import ValidationError
+
+from carta_clara.anonymize import PiiLeakDetected
+from carta_clara.llm import AnthropicClient, FakeLLMClient, LLMError, ModelTier
+from carta_clara.schemas import Classification, DocumentType
+
+PROMPT = "Clasifica la carta."
+CLEAN_TEXT = (
+    "[NOMBRE_1]: multa de 200 euros por exceso de velocidad con el vehículo [MATRICULA_1]. "
+    "Plazo de veinte días naturales."
+)
+TEXT_WITH_DNI = "El titular con DNI 12345678Z debe pagar la multa."
+SECRET_OUTPUT = "Ayuntamiento de Pruebasvilla"
+
+CLASSIFICATION = Classification(
+    supported=True,
+    document_type=DocumentType.COMPLAINT,
+    issuer=SECRET_OUTPUT,
+    confidence=0.9,
+)
+
+
+# --- Fake SDK ------------------------------------------------------------------------------
+
+
+@dataclass
+class _Usage:
+    input_tokens: int = 120
+    output_tokens: int = 30
+
+
+@dataclass
+class _Response:
+    parsed_output: Any
+    stop_reason: str = "end_turn"
+    usage: _Usage = field(default_factory=_Usage)
+
+
+class _FakeMessages:
+    def __init__(self, response: _Response | Exception) -> None:
+        self.response = response
+        self.calls: list[dict[str, Any]] = []
+
+    def parse(self, **kwargs: Any) -> _Response:
+        self.calls.append(kwargs)
+        if isinstance(self.response, Exception):
+            raise self.response
+        return self.response
+
+
+class _FakeSdk:
+    def __init__(self, response: _Response | Exception) -> None:
+        self.messages = _FakeMessages(response)
+
+
+def _client(response: _Response | Exception) -> tuple[AnthropicClient, _FakeSdk]:
+    sdk = _FakeSdk(response)
+    return AnthropicClient(sdk_client=sdk), sdk  # type: ignore[arg-type]
+
+
+# --- FakeLLMClient --------------------------------------------------------------------------
+
+
+def test_fake_returns_fixed_response_and_records_call() -> None:
+    fake = FakeLLMClient({Classification: CLASSIFICATION})
+
+    result = fake.structured(
+        prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+    )
+
+    assert result == CLASSIFICATION
+    assert len(fake.calls) == 1
+    call = fake.calls[0]
+    assert (call.tier, call.schema, call.text_length) == (
+        ModelTier.CLASSIFY,
+        Classification,
+        len(CLEAN_TEXT),
+    )
+
+
+def test_fake_without_response_for_schema_fails_clearly() -> None:
+    fake = FakeLLMClient({})
+
+    with pytest.raises(LookupError, match="Classification"):
+        fake.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+
+
+def test_fake_rejects_text_with_dni() -> None:
+    fake = FakeLLMClient({Classification: CLASSIFICATION})
+
+    with pytest.raises(PiiLeakDetected):
+        fake.structured(
+            prompt=PROMPT, text=TEXT_WITH_DNI, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    assert fake.calls == []
+
+
+# --- AnthropicClient ------------------------------------------------------------------------
+
+
+def test_anthropic_client_rejects_dni_without_calling_api() -> None:
+    client, sdk = _client(_Response(parsed_output=CLASSIFICATION))
+
+    with pytest.raises(PiiLeakDetected):
+        client.structured(
+            prompt=PROMPT, text=TEXT_WITH_DNI, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    assert sdk.messages.calls == []
+
+
+def test_anthropic_client_rejects_dni_in_prompt_without_calling_api() -> None:
+    client, sdk = _client(_Response(parsed_output=CLASSIFICATION))
+
+    with pytest.raises(PiiLeakDetected):
+        client.structured(
+            prompt=TEXT_WITH_DNI, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    assert sdk.messages.calls == []
+
+
+def test_anthropic_client_sends_structured_request() -> None:
+    client, sdk = _client(_Response(parsed_output=CLASSIFICATION))
+
+    result = client.structured(
+        prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+    )
+
+    assert result == CLASSIFICATION
+    (call,) = sdk.messages.calls
+    assert call["model"] == "claude-haiku-5-5"
+    assert call["system"] == PROMPT
+    assert call["messages"] == [{"role": "user", "content": CLEAN_TEXT}]
+    assert call["output_format"] is Classification
+    assert call["output_config"] == {"effort": "low"}
+    assert "temperature" not in call
+
+
+@pytest.mark.parametrize(
+    ("tier", "env_var", "default"),
+    [
+        (ModelTier.CLASSIFY, "CARTA_CLARA_MODEL_CLASSIFY", "claude-haiku-5-5"),
+        (ModelTier.EXTRACT, "CARTA_CLARA_MODEL_EXTRACT", "claude-sonnet-5-5"),
+    ],
+)
+def test_models_configurable_by_environment(
+    monkeypatch: pytest.MonkeyPatch, tier: ModelTier, env_var: str, default: str
+) -> None:
+    monkeypatch.delenv(env_var, raising=False)
+    assert _client(_Response(parsed_output=None))[0].model_for(tier) == default
+
+    monkeypatch.setenv(env_var, "otro-modelo")
+    client, sdk = _client(_Response(parsed_output=CLASSIFICATION))
+    client.structured(prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=tier)
+    assert sdk.messages.calls[0]["model"] == "otro-modelo"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        _Response(parsed_output=None, stop_reason="refusal"),
+        _Response(parsed_output=None, stop_reason="max_tokens"),
+        _Response(parsed_output=None),
+    ],
+    ids=["refusal", "max_tokens", "no_output"],
+)
+def test_anthropic_client_raises_without_usable_output(response: _Response) -> None:
+    client, _ = _client(response)
+
+    with pytest.raises(LLMError):
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+
+
+def test_schema_mismatch_raises_llm_error_without_model_output() -> None:
+    try:
+        Classification.model_validate_json(f'{{"supported": "{SECRET_OUTPUT}"}}')
+    except ValidationError as error:
+        validation_error = error
+    client, _ = _client(validation_error)
+
+    with pytest.raises(LLMError) as excinfo:
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    assert SECRET_OUTPUT not in str(excinfo.value)
+    assert excinfo.value.__cause__ is None
+    assert excinfo.value.__suppress_context__
+
+
+def test_usage_is_logged_without_content(caplog: pytest.LogCaptureFixture) -> None:
+    client, _ = _client(_Response(parsed_output=CLASSIFICATION))
+
+    with caplog.at_level(logging.INFO, logger="carta_clara.llm"):
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+
+    log = caplog.text
+    assert "input_tokens=120" in log
+    assert "output_tokens=30" in log
+    assert "latency_ms=" in log
+    assert "multa" not in log
+    assert PROMPT not in log
+    assert SECRET_OUTPUT not in log
+
+
+def test_default_sdk_client_never_reaches_real_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Guard from conftest: even with a key, the real SDK only reaches an unroutable address."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-a-real-key")
+    client = AnthropicClient(max_retries=0, timeout=2.0)
+
+    with pytest.raises(anthropic.APIConnectionError):
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )

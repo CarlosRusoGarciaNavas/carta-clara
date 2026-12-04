@@ -5,6 +5,7 @@ description = "Explica en lenguaje claro cartas administrativas españolas."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.17.0",
     "es-core-news-md",
     "pdfplumber>=0.11.11",
     "presidio-analyzer>=2.2.366",

@@ -9,7 +9,7 @@ Hay dos tareas de LLM con exigencias distintas: clasificar el documento (simple,
 - Proveedor: **Claude (API de Anthropic)**, con salida estructurada (esquema JSON / tool use) validada con Pydantic.
 - **Modelo pequeño** para clasificar y **modelo intermedio** para extraer.
 - Llamadas detrás de una interfaz propia (`LLMClient`) para poder cambiar de modelo o proveedor y comparar en las evals.
-- Temperatura baja; prompts versionados en `src/carta_clara/prompts/`.
+- Temperatura baja (matizado por ADR 007: los modelos actuales no la aceptan; se usa `effort`); prompts versionados en `src/carta_clara/prompts/`.
 
 ## Alternativas descartadas
 - Un solo modelo grande para todo: más caro y lento para la clasificación.

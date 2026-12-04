@@ -1,9 +1,10 @@
 """Step 2: local anonymization before any external call (ADR 003).
 
-This module is the first layer: regex rules for identifiers with a recognizable format. Each
-match is replaced by a numbered marker (`[DNI_1]`, `[MATRICULA_1]`…); the same value always gets
-the same marker within a document, and once a value is detected all its other occurrences are
-redacted too, labeled or not. Names and free-form addresses are handled by the NER layer.
+`anonymize(document)` runs two layers. First, regex rules for identifiers with a recognizable
+format; then the NER layer (`ner.py`: Presidio + spaCy and own patterns) for person names and
+free-form addresses (`[NOMBRE_1]`, `[DIRECCION_1]`). Each match is replaced by a numbered marker
+(`[DNI_1]`, `[MATRICULA_1]`…); the same value always gets the same marker within a document, and
+once a value is detected all its other occurrences are redacted too, labeled or not.
 
 `assert_clean` runs the very same rules again and raises `PiiLeakDetected` if anything is left,
 so the LLM is never called with an identifier the rules can see.
@@ -25,7 +26,8 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from carta_clara.schemas import AnonymizedDocument
+from carta_clara.ner import find_entities
+from carta_clara.schemas import AnonymizedDocument, Document
 
 # --- Rules ---------------------------------------------------------------------------------
 
@@ -297,29 +299,68 @@ def _canonical(value: str) -> str:
     return re.sub(r"[\s.\-]", "", value).upper()
 
 
+_Markers = dict[str, dict[str, str]]
+"""Category → canonical value → marker (`{"DNI": {"12345678Z": "[DNI_1]"}}`)."""
+
+
+def anonymize(document: Document) -> AnonymizedDocument:
+    """Full step 2: identifier rules, then names and addresses (NER), then propagation.
+
+    The NER layer runs on text the rules have already redacted, so it never sees an ID.
+    """
+    markers: _Markers = {}
+    text = _apply_rules(document.text, markers)
+    text = _apply_entities(text, markers)
+    text = _propagate(text, markers)
+    return AnonymizedDocument(text=text, entity_counts=_counts(markers))
+
+
 def redact_identifiers(text: str) -> AnonymizedDocument:
-    """Replace every formatted identifier with a numbered, consistent marker."""
-    markers: dict[str, dict[str, str]] = {}
+    """Replace every formatted identifier with a numbered, consistent marker (rules only)."""
+    markers: _Markers = {}
+    text = _propagate(_apply_rules(text, markers), markers)
+    return AnonymizedDocument(text=text, entity_counts=_counts(markers))
 
+
+def _counts(markers: _Markers) -> dict[str, int]:
+    return {category: len(seen) for category, seen in markers.items() if seen}
+
+
+def _marker_for(markers: _Markers, category: str, value: str) -> str:
+    seen = markers.setdefault(category, {})
+    key = _canonical(value)
+    if key not in seen:
+        seen[key] = f"[{category}_{len(seen) + 1}]"
+    return seen[key]
+
+
+def _apply_entities(text: str, markers: _Markers) -> str:
+    """Replace names and addresses found by `ner.find_entities`, numbered in reading order."""
+    pieces: list[str] = []
+    position = 0
+    for entity in find_entities(text):
+        pieces.append(text[position : entity.start])
+        pieces.append(_marker_for(markers, entity.category, text[entity.start : entity.end]))
+        position = entity.end
+    pieces.append(text[position:])
+    return "".join(pieces)
+
+
+def _apply_rules(text: str, markers: _Markers) -> str:
+    """Replace the `value` group of every rule match with its marker."""
     for rule in _RULES:
-        seen = markers.setdefault(rule.category, {})
 
-        def replace(match: re.Match[str], rule: _Rule = rule, seen: dict[str, str] = seen) -> str:
+        def replace(match: re.Match[str], rule: _Rule = rule) -> str:
             if not rule.is_personal(match):
                 return match.group(0)
-            key = _canonical(match.group("value"))
-            if key not in seen:
-                seen[key] = f"[{rule.category}_{len(seen) + 1}]"
+            marker = _marker_for(markers, rule.category, match.group("value"))
             start, end = match.span("value")
             offset = match.start()
             whole = match.group(0)
-            return whole[: start - offset] + seen[key] + whole[end - offset :]
+            return whole[: start - offset] + marker + whole[end - offset :]
 
         text = rule.pattern.sub(replace, text)
-
-    text = _propagate(text, markers)
-    counts = {category: len(seen) for category, seen in markers.items() if seen}
-    return AnonymizedDocument(text=text, entity_counts=counts)
+    return text
 
 
 _MIN_PROPAGATED_LENGTH = 4

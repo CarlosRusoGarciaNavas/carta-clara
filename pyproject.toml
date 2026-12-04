@@ -5,7 +5,9 @@ description = "Explica en lenguaje claro cartas administrativas españolas."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "es-core-news-md",
     "pdfplumber>=0.11.11",
+    "presidio-analyzer>=2.2.366",
     "pydantic>=2.9",
 ]
 
@@ -33,3 +35,6 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv.sources]
+es-core-news-md = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_md-3.8.0/es_core_news_md-3.8.0-py3-none-any.whl" }

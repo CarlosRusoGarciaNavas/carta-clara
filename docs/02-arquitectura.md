@@ -44,7 +44,7 @@ Presentación: veredicto primero, después el detalle con citas
 - **Control final**: si tras anonimizar alguna regla vuelve a detectar un identificador, no se llama al modelo.
 
 #### Reglas y casos dudosos
-Implementado en `anonymize.py` (`redact_identifiers`, `assert_clean`). Marcadores: `DNI`, `NIE`, `MATRICULA`, `IBAN`, `EMAIL`, `TELEFONO`, `CP`, `EXPEDIENTE`, `CSV`, `USUARIO`, `CONTRASENA`. El mismo valor recibe siempre el mismo marcador en una carta.
+Implementado en `anonymize.py` (`redact_identifiers`, `assert_clean`; `anonymize` las combina con el NER). Marcadores: `DNI`, `NIE`, `MATRICULA`, `IBAN`, `EMAIL`, `TELEFONO`, `CP`, `EXPEDIENTE`, `CSV`, `USUARIO`, `CONTRASENA`. El mismo valor recibe siempre el mismo marcador en una carta.
 
 - **Propagación:** cuando una regla detecta un valor (por su formato o por su etiqueta), se anonimizan también todas sus demás apariciones en la carta, aunque no lleven etiqueta y aunque cambien espacios, puntos o guiones ("Nº DE EXPEDIENTE: 52731964" → también "denuncia-52731964"). No se propagan los valores de menos de 4 caracteres ("PIN: 12"), para no borrar números corrientes.
 - **DNI/NIE enmascarado** como en las notificaciones oficiales (`***5137**`, `****7413*K`, `X***6402*R`): se anonimiza como `DNI` si tiene al menos dos asteriscos y tres cifras visibles. El control final usa exactamente las mismas reglas, y su error solo indica categorías y número, nunca los valores.
@@ -63,6 +63,48 @@ Casos dudosos (ante la duda se anonimiza):
 - **Falsos positivos** aceptados (anonimizar de más): números de 5 dígitos entre 01000 y 52999 sin `€` → `CP`; año seguido de una sigla de 3 consonantes ("Resolución 2026 DGT") → `MATRICULA`; 7–8 cifras seguidas de una letra suelta ("pagó 20000000 a") → `DNI`.
 - **Nº de expediente, CSV y credenciales** solo se detectan detrás de una etiqueta ("Expediente", "Denuncia nº", "CSV", "Usuario"…); sin ella no se detectan. "Denuncia" y "Boletín" solo cuentan como etiqueta con "nº" o con dos puntos, porque son palabras habituales de la carta. Las credenciales sin `:` solo se detectan si el valor contiene una cifra.
 - No se valida la letra de control del DNI/NIE: una errata no debe dejar pasar el dato. Un DNI sin letra solo se detecta con su etiqueta (`DNI`, `NIF`).
+
+#### NER: nombres y direcciones
+Implementado en `ner.py` (`find_entities`) y combinado con las reglas en `anonymize(document)`: primero las reglas, después el NER sobre el texto ya redactado (nunca ve un DNI) y al final la propagación, común a las dos capas. Marcadores: `NOMBRE`, `DIRECCION`.
+
+- **Presidio + spaCy** (`es_core_news_md`, ver más abajo) solo para personas (`PER` → `NOMBRE`). Se ignoran `LOC`, `ORG` y `MISC`: un municipio o un organismo no identifican al destinatario, y conservarlos mantiene quién emite la carta. El registro de Presidio arranca vacío: no se cargan sus reconocedores predefinidos (en inglés).
+- **Patrones propios**, porque spaCy falla con el texto en mayúsculas habitual en estas cartas:
+  - nombre tras una etiqueta (`Nombre:`, `Titular:`, `Interesado/a:`, `Destinatario/a:`, `Denunciado/a:`, `Conductor/a:`), también en mayúsculas y en orden "APELLIDOS, NOMBRE";
+  - nombre de dos o más palabras tras un tratamiento (`D.`, `Dña.`, `Don`, `Doña`, `Sr.`, `Sra.`) y el firmante tras `Fdo.:`;
+  - domicilio tras `Domicilio:` o `Dirección:` hasta el fin de línea, una `|` o un marcador (`[CP_1]`);
+  - dirección con tipo de vía (`C/`, `Calle`, `Avda.`, `Plaza`, `Pº`, `Ctra.`…), nombre y número o `s/n`, con piso y puerta opcionales.
+- **Excepciones (entidades públicas):** así el organismo emisor y sus cargos no se anonimizan.
+  - Una detección de spaCy se descarta si **contiene** un término público (Ayuntamiento, Alcalde/Alcaldía, Concejal, Policía, Guardia Civil, Tráfico/DGT, Jefatura, Dirección General, Juzgado, Junta, Registro, Agente, Ley, Real Decreto, Reglamento, Anexo…; lista en `_PUBLIC_TERMS`).
+  - Tras un tratamiento o una etiqueta de persona (`D.`, `Interesado:`, `Fdo.:`) solo se descarta si **empieza** por un cargo u organismo (`_OFFICES_AND_BODIES`: "Fdo.: El Alcalde"). Un apellido como "Junta", "Registro" o "Ley" sigue siendo un nombre ("D. Pedro Junta Ramos").
+  - Un valor con palabras de estado ("Conductor: NO IDENTIFICADO", "DESCONOCIDO") no es un nombre.
+- Las etiquetas de nombre solo cuentan al **abrir un campo** (inicio de línea o tras `;`, `|`, `·`): "HECHO DENUNCIADO: CIRCULAR A…" no es un nombre.
+- Una detección de spaCy se **corta en el salto de línea** o separador de campo, para no tragarse la etiqueta siguiente ("Plazo…", "Importe…").
+- Los tipos de vía habituales (calle, avenida, plaza, paseo, camino, carretera, C/) se reconocen en cualquier caja; los que también son palabras corrientes (Ronda, Partida, Pasaje…), solo con mayúscula.
+- Si dos detecciones se solapan, gana la más larga (una dirección contiene "Dr. Cajal").
+
+Casos dudosos (ante la duda se anonimiza):
+- La **dirección de la sede** del organismo ("Plaza Doctor Cajal 1") se anonimiza, igual que su CP: no se distingue de la del ciudadano.
+- Los **nombres de funcionarios** (firmante, instructor con nombre) se anonimizan: son datos personales y no hacen falta para explicar la carta. Si el nombre va unido al cargo en la misma detección ("Fdo.: El Alcalde, Juan…"), el patrón lo descarta y queda en manos de spaCy.
+- El **lugar de la infracción** (`Lugar de la infracción: CARRETERA DE LIRIA S/N`) se conserva: no es el domicilio de nadie.
+- Las variantes con o sin tilde de un mismo nombre ("PEREZ" / "Pérez") reciben marcadores distintos y no se propagan entre sí.
+- El control final (`assert_clean`) sigue siendo solo de reglas (ADR 003): no vuelve a pasar el NER.
+
+- spaCy solo cuenta si la persona tiene **al menos dos palabras con mayúscula**: las detecciones de una palabra ("Garantías", "Administraciones") eran falsos positivos. Un nombre de pila suelto tras una etiqueta lo cubren los patrones.
+
+**Modelo: `es_core_news_md` 3.8.0**, fijado en `pyproject.toml` por la URL de su wheel, para que `uv sync --locked` lo instale igual en local, en la CI y en Docker. Presidio se configura solo con español (proveedor de NLP con `es`, `supported_languages=["es"]`): no carga ni descarga el modelo en inglés que usa por defecto, y hay un test que lo comprueba. Comparación (Windows, Python 3.12, 2026-12-03):
+
+| | `md` | `lg` |
+|---|---|---|
+| RSS del proceso con el analizador cargado | 327 MB | 877 MB |
+| Carga del modelo | 1,0 s | 0,9 s |
+| `anonymize`, carta de ~10 000 caracteres (caso 01)¹ | 150–240 ms | 160 ms |
+| Tests de anonimización | todos pasan | todos pasan |
+| Caso 01 | mismas detecciones | mismas detecciones |
+| Caso 02 | — | 1 detección más de dos palabras sin confirmar si es un nombre |
+
+`lg` no detecta claramente más y necesita más del doble de RAM, que es el recurso escaso en el despliegue previsto (ADR 005).
+
+¹ El tiempo depende de la máquina: 150–180 ms en una medición y 210–240 ms en otra, con la misma carta. Para el caso 02 (~4 500 caracteres), 75–115 ms.
 
 ### 3. Clasificación (LLM pequeño y barato)
 - Salida: `soportado` (bool), `tipo_documento` (denuncia, resolución sancionadora, resolución estimatoria/archivo, requerimiento de identificación, otro), `emisor`, `confianza`.

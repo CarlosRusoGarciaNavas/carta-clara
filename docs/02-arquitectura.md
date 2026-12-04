@@ -134,6 +134,14 @@ no_indicado: [ str ]          # "la carta no indica…"
 - Cada `cita` se busca en el texto anonimizado: coincidencia **exacta** tras normalizar ambos textos (NFKC, comillas y guiones unificados, palabras partidas a final de línea unidas, espacios colapsados, sin mayúsculas ni tildes). Sin coincidencia aproximada: un "20" por un "30" o un "NO" que falta cambian el significado (ADR 006).
 - Dato sin cita verificada → **se descarta** y se registra.
 - Si se descarta la cita del veredicto → el veredicto pasa a `revisar` ("puede haber algo que hacer; revisa la carta o consulta al organismo").
+- **Cifras de los textos libres.** También se comprueban las cifras (importes, plazos, fechas, porcentajes, teléfonos…) de `options[].description`, `where[].channel`, `appeals[].kind`, `what_it_is`, `verdict.sentence` y `not_stated`:
+  - Una cifra es un número escrito con dígitos, con sus separadores (`100,00`, `1.000`, `23/04/2026`) y un `%` o `€` pegado si lo lleva. Los marcadores de anonimización (`[EXPEDIENTE_1]`) no cuentan.
+  - Se compara con la misma normalización que las citas, y además: los números escritos con letras de cero a cien se convierten a dígitos ("VEINTE DIAS" ≡ "20 días", "treinta y un" ≡ "31"); "un", "una" y "uno" solo cuentan como cifra delante de una unidad (día, mes, año, semana, hora, minuto, euro, céntimo, punto), así que "un mes" ≡ "1 mes", pero "un recurso" no es una cifra; se ignoran los decimales nulos (",00" o ".00": "100,00 €" ≡ "100 €", pero "100,50 €" es otra cifra); y se ignora el espacio antes de `%` y `€` ("50 %" ≡ "50%").
+  - La cifra tiene que aparecer **entera**: "100" no vale dentro de "1000", "100,50" ni "1.100". Fuera de lo anterior no hay equivalencias. Un texto con un número escrito con letras por encima de cien ("ciento veinte", "doscientos", "mil") no se puede verificar y falla siempre.
+  - **Opciones, canales y recursos:** toda cifra de `description`, `channel` o `kind` tiene que estar en la **cita de ese elemento**. Si no, el elemento se descarta con el motivo `cifra_fuera_de_cita`.
+  - **Veredicto y "qué es":** toda cifra de `verdict.sentence` y de `what_it_is` tiene que estar en la carta. Si no, el veredicto pasa a `revisar` y se registra con el motivo `cifra_fuera_de_carta`; un `what_it_is` que falla se sustituye por una frase fija sin cifras.
+  - **`not_stated`:** toda cifra de cada frase tiene que estar en la carta. Si no, se quita esa frase (motivo `cifra_fuera_de_carta`); el veredicto no cambia.
+  - Límite: es una comprobación de **existencia**, no de atribución. Una cifra que sí está en la carta pero se aplica mal (p. ej. un plazo de una opción presentado como el de todas en la frase del veredicto) no se detecta; eso se ataca en el prompt y se mide con las evals.
 
 ### Presentación
 - Página única: subir PDF o pegar texto → resultado.

@@ -8,7 +8,14 @@ import pytest
 
 import carta_clara.verify as verify_module
 from carta_clara.schemas import DropReason, Explanation, VerdictAction
-from carta_clara.verify import REVIEW_SENTENCE, normalize, verify
+from carta_clara.verify import (
+    REVIEW_SENTENCE,
+    WHAT_IT_IS_FALLBACK,
+    figures,
+    figures_in,
+    normalize,
+    verify,
+)
 
 # Fictional, anonymized letter inspired by case 01 (fine with several options). Line breaks,
 # indentation, a hyphenated word and typographic quotes mimic text extracted from a PDF.
@@ -249,6 +256,211 @@ def test_verdict_no_with_false_quote_becomes_review() -> None:
     assert result.verdict.sentence == REVIEW_SENTENCE
     assert result.verdict.quote is None
     assert [d.field for d in result.dropped_items] == ["verdict"]
+
+
+# --- Figures in free-text fields --------------------------------------------------------------
+
+
+def _described_option(description: str, quote: str = DEADLINE_QUOTE) -> dict[str, Any]:
+    return {"description": description, "deadline_text": None, "exclusive": True, "quote": quote}
+
+
+def test_option_with_a_figure_not_in_its_quote_is_dropped() -> None:
+    options = [_described_option("Pagar con un 50 % de descuento (50,00 €).")]
+
+    result = verify(_explanation(options=options), SOURCE)
+
+    assert result.options == []
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("options[0]", DropReason.FIGURE_NOT_IN_QUOTE)
+    ]
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Pagar con un 50 % de descuento en 20 días naturales.",  # "50 %" vs "50%"
+        "Pagar con descuento en veinte días naturales.",  # "veinte" vs "20"
+        "Pagar con descuento sin más cifras.",
+    ],
+)
+def test_option_whose_figures_are_in_its_quote_is_kept(description: str) -> None:
+    result = verify(_explanation(options=[_described_option(description)]), SOURCE)
+
+    assert [o.description for o in result.options] == [description]
+    assert result.dropped_items == []
+
+
+def test_option_figure_found_elsewhere_in_the_letter_is_still_dropped() -> None:
+    # "100" is in the letter ("SANCIÓN: 100 €") but not in this option's quote.
+    options = [_described_option("Pagar 100 € sin descuento.")]
+
+    result = verify(_explanation(options=options), SOURCE)
+
+    assert result.options == []
+
+
+def test_verdict_sentence_with_a_figure_not_in_the_letter_becomes_review() -> None:
+    verdict = {
+        "action": "si",
+        "sentence": "Sí: tienes que elegir qué hacer en 30 días naturales.",
+        "quote": "Podrá ABONARLA con el 50% de bonificación",
+    }
+
+    result = verify(_explanation(verdict=verdict), SOURCE)
+
+    assert result.verdict.action == VerdictAction.REVIEW
+    assert result.verdict.sentence == REVIEW_SENTENCE
+    assert result.verdict.quote is None
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("verdict.sentence", DropReason.FIGURE_NOT_IN_LETTER)
+    ]
+
+
+def test_verdict_sentence_with_figures_from_the_letter_is_kept() -> None:
+    sentence = "Sí: tienes que elegir qué hacer en 20 días naturales (multa de 100 €)."
+    verdict = {"action": "si", "sentence": sentence, "quote": "Podrá ABONARLA con el 50%"}
+
+    result = verify(_explanation(verdict=verdict), SOURCE)
+
+    assert result.verdict.action == VerdictAction.YES
+    assert result.verdict.sentence == sentence
+    assert result.dropped_items == []
+
+
+def test_what_it_is_with_a_figure_not_in_the_letter_is_replaced_and_verdict_reviewed() -> None:
+    verdict = {
+        "action": "no",
+        "sentence": "No tienes que hacer nada.",
+        "quote": "NO se prosiga con el expediente sancionador",
+    }
+    what_it_is = "Resolución que archiva una multa de 200 € del 15/11/2025."
+
+    result = verify(_explanation(verdict=verdict, what_it_is=what_it_is), SOURCE_FAVORABLE)
+
+    assert result.verdict.action == VerdictAction.REVIEW
+    assert result.verdict.sentence == REVIEW_SENTENCE
+    assert result.what_it_is == WHAT_IT_IS_FALLBACK
+    assert ("what_it_is", DropReason.FIGURE_NOT_IN_LETTER) in [
+        (d.field, d.reason) for d in result.dropped_items
+    ]
+
+
+def test_what_it_is_with_figures_from_the_letter_is_kept() -> None:
+    what_it_is = "Denuncia con una multa de 100 € y un descuento del 50 %."
+
+    result = verify(_explanation(what_it_is=what_it_is), SOURCE)
+
+    assert result.what_it_is == what_it_is
+    assert result.verdict.action == VerdictAction.YES
+
+
+def test_channel_with_a_figure_not_in_its_quote_is_dropped() -> None:
+    where = [
+        {"channel": "Sede electrónica", "quote": "en su sede electrónica"},
+        {"channel": "Teléfono 900 123 456", "quote": "en su sede electrónica"},
+    ]
+
+    result = verify(_explanation(where=where), SOURCE)
+
+    assert [c.channel for c in result.where] == ["Sede electrónica"]
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("where[1]", DropReason.FIGURE_NOT_IN_QUOTE)
+    ]
+
+
+def test_appeal_kind_with_a_figure_not_in_its_quote_is_dropped() -> None:
+    quote = "recurso contencioso-administrativo en el plazo de dos meses"
+    appeal = {"deadline_text": "dos meses", "optional": True, "quote": quote}
+    appeals = [
+        {**appeal, "kind": "contencioso-administrativo (2 meses)"},
+        {**appeal, "kind": "contencioso-administrativo (art. 46)"},
+    ]
+
+    result = verify(_explanation(appeals=appeals), SOURCE_FAVORABLE)
+
+    assert [a.kind for a in result.appeals] == ["contencioso-administrativo (2 meses)"]
+    assert ("appeals[1]", DropReason.FIGURE_NOT_IN_QUOTE) in [
+        (d.field, d.reason) for d in result.dropped_items
+    ]
+
+
+def test_not_stated_line_with_a_figure_not_in_the_letter_is_removed() -> None:
+    not_stated = [
+        "La carta no indica la cuenta bancaria.",
+        "La carta no indica si se pierden puntos más allá de los 0 que figuran.",
+        "La carta no indica qué pasa después de 30 días.",
+    ]
+
+    result = verify(_explanation(not_stated=not_stated), SOURCE)
+
+    assert result.not_stated == not_stated[:2]
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("not_stated[2]", DropReason.FIGURE_NOT_IN_LETTER)
+    ]
+    assert result.verdict.action == VerdictAction.YES
+
+
+@pytest.mark.parametrize(
+    ("text", "reference"),
+    [
+        ("20 días", "en el plazo de VEINTE DIAS NATURALES"),
+        ("veinte días", "en el plazo de 20 DÍAS NATURALES"),
+        ("un mes", "en el plazo de 1 mes"),
+        ("1 mes", "recurso de reposición en el plazo de un mes"),
+        ("31 días", "treinta y un días"),
+        ("dos meses", "en el plazo de 2 meses"),
+        ("50 %", "con el 50% de bonificación"),
+        ("100 €", "SANCIÓN: 100€"),
+        ("antes del 23/04/2026", "Fecha límite: 23/04/2026 | Importe: 50,00€"),
+        ("50,00 euros", "Importe: 50,00€"),
+        ("100 €", "SANCIÓN: 100,00 €"),
+        ("100,00 €", "SANCIÓN: 100 €"),
+        ("100.00 €", "SANCIÓN: 100 €"),
+        ("100,50 €", "SANCIÓN: 100,50 €"),
+        ("No figura en [EXPEDIENTE_1]", "Expediente [EXPEDIENTE_2]"),
+    ],
+)
+def test_figure_written_another_way_is_found(text: str, reference: str) -> None:
+    assert figures_in(text, reference)
+
+
+@pytest.mark.parametrize(
+    ("text", "reference"),
+    [
+        ("30 días", "en el plazo de VEINTE DIAS NATURALES"),
+        ("100 €", "SANCIÓN: 1000 €"),
+        ("50 €", "SANCIÓN: 1.050 €"),
+        ("50 €", "con el 50% de bonificación"),
+        ("antes del 23/05/2026", "Fecha límite: 23/04/2026"),
+        ("100,50 €", "SANCIÓN: 100,00 €"),
+        ("100 €", "SANCIÓN: 100,50 €"),
+        ("1.000 €", "SANCIÓN: 1 €"),
+        ("ciento veinte euros", "en el plazo de 20 días"),
+        ("ciento veinte euros", "SANCIÓN: ciento veinte euros"),
+        ("doscientos euros", "SANCIÓN: 100 €"),
+        ("mil euros", "SANCIÓN: mil euros"),
+        ("un mes", "en el plazo de dos meses"),
+    ],
+)
+def test_different_figure_is_not_found(text: str, reference: str) -> None:
+    assert not figures_in(text, reference)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Contra esta resolución cabe un recurso.", []),
+        ("Lo puedes hacer una vez.", []),
+        ("En un mes o en una semana.", ["1", "1"]),
+        ("VEINTE DIAS NATURALES, veintidós y cien", ["20", "22", "100"]),
+        ("Pagar 50,00 € (50 %) antes del 23/04/2026.", ["50€", "50%", "23/04/2026"]),
+        ("Importe: 100,50 € o 1.000 €", ["100,50€", "1.000€"]),
+        ("Expediente [EXPEDIENTE_1].", []),
+    ],
+)
+def test_figures_are_extracted_in_canonical_form(text: str, expected: list[str]) -> None:
+    assert figures(text) == expected
 
 
 # --- Normalization and isolation ------------------------------------------------------------

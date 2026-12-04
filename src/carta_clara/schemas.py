@@ -184,6 +184,12 @@ class DropReason(StrEnum):
 
     QUOTE_NOT_FOUND = "cita_no_encontrada"
     VALUE_NOT_IN_QUOTE = "valor_fuera_de_cita"
+    FIGURE_NOT_IN_QUOTE = "cifra_fuera_de_cita"
+    """An option's description, a channel or an appeal's kind has a figure that is not in
+    the item's quote."""
+    FIGURE_NOT_IN_LETTER = "cifra_fuera_de_carta"
+    """The verdict sentence, `what_it_is` or a `not_stated` line has a figure that is not in
+    the letter."""
 
 
 class DroppedItem(_Model):
@@ -192,8 +198,13 @@ class DroppedItem(_Model):
     Kept in memory only (for the response trace and evals); never logged.
     """
 
-    field: str = Field(description="Path of the dropped item, e.g. 'options[1]' or 'verdict'.")
-    quote: str = Field(repr=False)
+    field: str = Field(
+        description="Path of the dropped item, e.g. 'options[1]', 'verdict', "
+        "'verdict.sentence', 'what_it_is' or 'not_stated[0]'."
+    )
+    quote: str = Field(
+        repr=False, description="The item's quote; for 'what_it_is' and 'not_stated', its text."
+    )
     reason: DropReason
 
 

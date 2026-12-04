@@ -107,8 +107,12 @@ Casos dudosos (ante la duda se anonimiza):
 ¹ El tiempo depende de la máquina: 150–180 ms en una medición y 210–240 ms en otra, con la misma carta. Para el caso 02 (~4 500 caracteres), 75–115 ms.
 
 ### 3. Clasificación (LLM pequeño y barato)
-- Salida: `soportado` (bool), `tipo_documento` (denuncia, resolución sancionadora, resolución estimatoria/archivo, requerimiento de identificación, otro), `emisor`, `confianza`.
-- No soportado → se responde sin pasar al paso 4.
+- Salida: `soportado` (bool), `tipo_documento` (denuncia, resolución sancionadora, resolución estimatoria/archivo, requerimiento de identificación, otro), `emisor`, `tipo_carta` (solo para `otro`: qué es en pocas palabras), `confianza`.
+- Implementado en `classify.py` (`classify(doc, llm)`, prompt en `prompts/classify.md`, modelo `ModelTier.CLASSIFY`). Recibe un `AnonymizedDocument`, nunca el texto original.
+- Regla clave del prompt (caso 02): el tipo lo decide la **parte dispositiva** (lo que se resuelve o acuerda), no los datos de la denuncia que la resolución transcribe al principio; los plazos de recurso no cambian el tipo.
+- `soportado` se deriva por código del tipo (`otro` ⇒ no soportado): si el modelo se contradice, manda el tipo.
+- No soportado → se responde sin pasar al paso 4 con "Este tipo de carta aún no está soportado.", más el tipo y el emisor si se conocen (`unsupported_message`).
+- El emisor solo se muestra si **consta literalmente en la carta**: `classify` lo busca en el texto anonimizado con la misma normalización y la misma regla que las citas (`verify.normalize` + `quote_in_text`: sin mayúsculas, tildes ni espacios repetidos, sobre límites de palabra) y, si no aparece o contiene un marcador de anonimización (`[NOMBRE_1]`…), lo pone a `null`. Motivo: si la carta no nombra al organismo, el modelo lo deduce de la dirección del destinatario (caso 02: "Ayuntamiento de Alicante" en vez de Cheste), y eso es un dato inventado. Consecuencia: un emisor que el modelo reformula ("Ayto." → "Ayuntamiento") también se descarta.
 
 ### 4. Extracción estructurada (LLM)
 Esquema (Pydantic), resumido:

@@ -74,10 +74,19 @@ class AnonymizedDocument(_Model):
 class Classification(_Model):
     """Whether the letter is supported and what kind it is."""
 
-    supported: bool
-    document_type: DocumentType
-    issuer: str | None = None
-    confidence: float = Field(ge=0.0, le=1.0)
+    supported: bool = Field(
+        description="True solo si es una carta de tráfico soportada (tipo distinto de 'otro')."
+    )
+    document_type: DocumentType = Field(description="Tipo de carta.")
+    issuer: str | None = Field(
+        default=None,
+        description="Organismo emisor tal como aparece en la carta; null si no se identifica.",
+    )
+    letter_kind: str | None = Field(
+        default=None,
+        description="Solo si el tipo es 'otro': qué es la carta en pocas palabras; si no, null.",
+    )
+    confidence: float = Field(ge=0.0, le=1.0, description="Seguridad en el tipo, entre 0 y 1.")
 
 
 # --- Step 4: structured explanation --------------------------------------------------------

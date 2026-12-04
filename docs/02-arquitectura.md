@@ -126,6 +126,9 @@ recursos: [ { tipo, plazo_texto, opcional: bool, cita } ]
 no_indicado: [ str ]          # "la carta no indica…"
 ```
 - Instrucción clave del prompt: plazos **tal como los dice la carta**; los recursos contra una resolución favorable son opcionales; si un dato no aparece, va a `no_indicado`.
+- Implementado en `extract.py` (`extract(doc, classification, llm)`, prompt en `prompts/extract.md`, modelo `ModelTier.EXTRACT`). Solo acepta cartas clasificadas como soportadas; el modelo recibe el tipo clasificado (y el emisor, si consta) delante del texto anonimizado.
+- El prompt aplica la misma regla que la clasificación (manda la parte dispositiva), pide en `deadline_text` solo la duración tal cual y dentro de la cita (o, si la carta da una fecha límite escrita para esa opción, esa fecha tal cual: "Fecha límite: 23/04/2026"; una fecha escrita no es una fecha calculada), que no se omita ninguna opción que ofrezca la carta (p. ej. pagar sin descuento), deja en `amount` el importe completo de la multa (el reducido va en su opción) y excluye de `appeals` los recursos que la carta menciona para después (tras pagar o cuando la denuncia pase a ser sanción). Los ejemplos (few-shot) son cartas **inventadas**: los casos del corpus no se usan, para no contaminar las evals.
+- Postproceso por código: en una `resolucion_estimatoria`, todos los recursos quedan con `opcional = true`, diga lo que diga el modelo. Las citas no se comprueban aquí, sino en el paso 5.
 
 ### 5. Verificación de citas (código)
 - Cada `cita` se busca en el texto anonimizado: coincidencia **exacta** tras normalizar ambos textos (NFKC, comillas y guiones unificados, palabras partidas a final de línea unidas, espacios colapsados, sin mayúsculas ni tildes). Sin coincidencia aproximada: un "20" por un "30" o un "NO" que falta cambian el significado (ADR 006).

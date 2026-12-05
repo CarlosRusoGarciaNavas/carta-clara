@@ -1,0 +1,313 @@
+"""End-to-end tests of the pipeline (`explain`) with `FakeLLMClient`: never the real API.
+
+Real ingestion, anonymization (rules + spaCy) and verification run; only the model is fake.
+Every letter below is invented: no real person's data.
+"""
+
+import logging
+import re
+
+import pytest
+from pdf_factory import make_image_pdf, make_text_pdf
+
+import carta_clara.pipeline as pipeline_module
+from carta_clara.classify import UNSUPPORTED_BASE
+from carta_clara.ingest import IngestLimits
+from carta_clara.llm import FakeLLMClient, LLMError, ModelTier
+from carta_clara.ner import build_analyzer
+from carta_clara.pipeline import ERROR_MESSAGES, explain
+from carta_clara.schemas import (
+    AnonymizedDocument,
+    Classification,
+    Document,
+    DocumentType,
+    DropReason,
+    ErrorResult,
+    Explanation,
+    Option,
+    PipelineErrorKind,
+    PipelineStep,
+    QuotedValue,
+    Result,
+    SourceKind,
+    SupportedResult,
+    UnsupportedResult,
+    Verdict,
+    VerdictAction,
+)
+from carta_clara.verify import REVIEW_SENTENCE
+
+PERSONAL_DATA = ("Marcos Ejemplo Ficticio", "12345678Z", "1234 BCD")
+
+PAY_QUOTE = "Podrá abonar la multa con una reducción del 50 % en el plazo de veinte días naturales"
+ALLEGATIONS_QUOTE = "podrá presentar alegaciones en el plazo de veinte días naturales"
+
+COMPLAINT_LETTER = f"""AYUNTAMIENTO DE PRUEBASVILLA
+POLICÍA LOCAL
+NOTIFICACIÓN DE DENUNCIA
+Interesado: {PERSONAL_DATA[0]}
+DNI: {PERSONAL_DATA[1]}
+Vehículo: {PERSONAL_DATA[2]}
+Hecho denunciado: estacionar en zona prohibida.
+Importe de la multa: 90 euros.
+{PAY_QUOTE}.
+Asimismo, {ALLEGATIONS_QUOTE}.
+"""
+
+UNSUPPORTED_LETTER = f"""AYUNTAMIENTO DE PRUEBASVILLA
+GESTIÓN TRIBUTARIA
+Titular: {PERSONAL_DATA[0]}
+DNI: {PERSONAL_DATA[1]}
+Le comunicamos el recibo anual del impuesto sobre bienes inmuebles de su vivienda.
+"""
+
+COMPLAINT = Classification(
+    supported=True,
+    document_type=DocumentType.COMPLAINT,
+    issuer="AYUNTAMIENTO DE PRUEBASVILLA",
+    confidence=0.95,
+)
+UNSUPPORTED = Classification(
+    supported=False,
+    document_type=DocumentType.OTHER,
+    issuer="AYUNTAMIENTO DE PRUEBASVILLA",
+    letter_kind="recibo del IBI",
+    confidence=0.9,
+)
+
+
+def _explanation(verdict_quote: str = PAY_QUOTE) -> Explanation:
+    return Explanation(
+        verdict=Verdict(
+            action=VerdictAction.YES,
+            sentence="Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+            quote=verdict_quote,
+        ),
+        what_it_is="Una denuncia de tráfico por estacionar en zona prohibida.",
+        options=[
+            Option(
+                description="Pagar con descuento; se termina el procedimiento.",
+                deadline_text="veinte días naturales",
+                exclusive=True,
+                quote=PAY_QUOTE,
+            ),
+            Option(
+                description="Presentar alegaciones si no estás de acuerdo.",
+                deadline_text="veinte días naturales",
+                exclusive=True,
+                quote=ALLEGATIONS_QUOTE,
+            ),
+        ],
+        amount=QuotedValue(value="90 euros", quote="Importe de la multa: 90 euros"),
+    )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _analyzer() -> None:
+    """Load the spaCy model once for the whole module."""
+    build_analyzer()
+
+
+def _letter_words(letter: str) -> set[str]:
+    """Distinctive words of the letter (5+ letters), lower-cased."""
+    return {word.lower() for word in re.findall(r"[^\W\d_]{5,}", letter)}
+
+
+def _assert_no_letter_text(result: Result, letter: str, caplog: pytest.LogCaptureFixture) -> None:
+    """Neither the trace nor the pipeline log line contains any piece of the letter."""
+    pipeline_logs = [r.getMessage() for r in caplog.records if r.name == pipeline_module.__name__]
+    assert len(pipeline_logs) == 1
+    for output in (result.trace.model_dump_json(), pipeline_logs[0]):
+        lowered = output.lower()
+        assert not [word for word in _letter_words(letter) if word in lowered]
+        assert not [value for value in PERSONAL_DATA if value.lower() in lowered]
+        assert PAY_QUOTE.lower() not in lowered
+
+
+def _steps(result: Result) -> list[PipelineStep]:
+    return [step.step for step in result.trace.steps]
+
+
+# --- Acceptance criteria -------------------------------------------------------------------
+
+
+def test_supported_letter(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.classification == COMPLAINT
+    assert result.explanation.verdict.action is VerdictAction.YES
+    assert [o.quote for o in result.explanation.options] == [PAY_QUOTE, ALLEGATIONS_QUOTE]
+    assert result.explanation.amount is not None
+    assert result.explanation.dropped_items == []
+    assert [(c.tier, c.schema) for c in llm.calls] == [
+        (ModelTier.CLASSIFY, Classification),
+        (ModelTier.EXTRACT, Explanation),
+    ]
+
+    trace = result.trace
+    assert _steps(result) == list(PipelineStep)
+    assert {s.step: s.model for s in trace.steps} == {
+        PipelineStep.INGEST: None,
+        PipelineStep.ANONYMIZE: None,
+        PipelineStep.CLASSIFY: "fake-classify",
+        PipelineStep.EXTRACT: "fake-extract",
+        PipelineStep.VERIFY: None,
+    }
+    anonymize_step = trace.steps[1]
+    assert {"NOMBRE", "DNI", "MATRICULA"} <= set(anonymize_step.entity_counts)
+    assert all(s.error is None and s.duration_ms >= 0 for s in trace.steps)
+    assert trace.source is SourceKind.TEXT
+    assert trace.text_length is not None and trace.text_length > 0
+    assert trace.total_ms >= 0
+    _assert_no_letter_text(result, COMPLAINT_LETTER, caplog)
+
+
+def test_unsupported_letter(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLLMClient({Classification: UNSUPPORTED, Explanation: _explanation()})
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(UNSUPPORTED_LETTER, llm)
+
+    assert isinstance(result, UnsupportedResult)
+    assert result.message.startswith(UNSUPPORTED_BASE)
+    assert "recibo del IBI" in result.message
+    assert [c.schema for c in llm.calls] == [Classification]
+    assert _steps(result) == [PipelineStep.INGEST, PipelineStep.ANONYMIZE, PipelineStep.CLASSIFY]
+    _assert_no_letter_text(result, UNSUPPORTED_LETTER, caplog)
+
+
+def test_false_quote_turns_verdict_into_review(caplog: pytest.LogCaptureFixture) -> None:
+    false_quote = "Deberá pagar la multa en el plazo de diez días hábiles"
+    llm = FakeLLMClient(
+        {Classification: COMPLAINT, Explanation: _explanation(verdict_quote=false_quote)}
+    )
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    verdict = result.explanation.verdict
+    assert verdict.action is VerdictAction.REVIEW
+    assert verdict.sentence == REVIEW_SENTENCE
+    assert verdict.quote is None
+    verify_step = result.trace.steps[-1]
+    assert verify_step.step is PipelineStep.VERIFY
+    assert [(d.field, d.reason) for d in verify_step.dropped] == [
+        ("verdict", DropReason.QUOTE_NOT_FOUND)
+    ]
+    assert "pagar la multa en el plazo de diez" not in result.trace.model_dump_json()
+    _assert_no_letter_text(result, COMPLAINT_LETTER, caplog)
+
+
+def test_scanned_pdf(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(make_image_pdf(), llm)
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.SCANNED_PDF
+    assert result.message == ERROR_MESSAGES[PipelineErrorKind.SCANNED_PDF]
+    assert llm.calls == []
+    assert [(s.step, s.error) for s in result.trace.steps] == [
+        (PipelineStep.INGEST, PipelineErrorKind.SCANNED_PDF)
+    ]
+    assert result.trace.source is None
+    assert len([r for r in caplog.records if r.name == pipeline_module.__name__]) == 1
+
+
+# --- Other typed errors --------------------------------------------------------------------
+
+
+def test_file_too_large() -> None:
+    llm = FakeLLMClient({})
+    pdf = make_text_pdf([COMPLAINT_LETTER.splitlines()])
+
+    result = explain(pdf, llm, limits=IngestLimits(max_bytes=100))
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.FILE_TOO_LARGE
+    assert llm.calls == []
+
+
+def test_supported_letter_from_pdf() -> None:
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+    pdf = make_text_pdf([COMPLAINT_LETTER.splitlines()])
+
+    result = explain(pdf, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.explanation.verdict.action is VerdictAction.YES
+    assert result.trace.source is SourceKind.PDF
+    assert result.trace.page_count == 1
+
+
+def test_leak_detected_stops_before_the_llm(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken_anonymize(document: Document) -> AnonymizedDocument:
+        return AnonymizedDocument(text=document.text)
+
+    monkeypatch.setattr(pipeline_module, "anonymize", broken_anonymize)
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.PII_LEAK
+    assert llm.calls == []
+    assert [(s.step, s.error) for s in result.trace.steps] == [
+        (PipelineStep.INGEST, None),
+        (PipelineStep.ANONYMIZE, PipelineErrorKind.PII_LEAK),
+    ]
+    assert not [value for value in PERSONAL_DATA if value in result.message]
+    _assert_no_letter_text(result, COMPLAINT_LETTER, caplog)
+
+
+def test_llm_failure(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLLMClient({}, error=LLMError("API call failed: APITimeoutError"))
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(COMPLAINT_LETTER, llm)
+
+    _assert_no_letter_text(result, COMPLAINT_LETTER, caplog)
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.LLM_FAILURE
+    assert result.message == ERROR_MESSAGES[PipelineErrorKind.LLM_FAILURE]
+    assert result.trace.steps[-1].step is PipelineStep.CLASSIFY
+    assert result.trace.steps[-1].error is PipelineErrorKind.LLM_FAILURE
+    assert result.trace.steps[-1].model == "fake-classify"
+
+
+def test_yes_with_all_options_dropped_becomes_review() -> None:
+    explanation = _explanation().model_copy(
+        update={
+            "options": [
+                Option(
+                    description="Pagar en diez días.",
+                    exclusive=True,
+                    quote="Pague en el plazo de diez días hábiles",
+                )
+            ]
+        }
+    )
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: explanation})
+
+    result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.explanation.verdict.action is VerdictAction.REVIEW
+    assert [(d.field, d.reason) for d in result.trace.steps[-1].dropped] == [
+        ("options[0]", DropReason.QUOTE_NOT_FOUND),
+        ("verdict", DropReason.NO_VERIFIED_OPTIONS),
+    ]
+
+
+def test_every_error_kind_has_a_message() -> None:
+    assert set(ERROR_MESSAGES) == set(PipelineErrorKind)

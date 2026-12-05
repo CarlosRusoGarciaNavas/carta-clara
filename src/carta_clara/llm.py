@@ -42,8 +42,13 @@ class LLMClient(Protocol):
     ) -> T:
         """Return `schema` filled from `text` (already anonymized) following `prompt`.
 
-        Raises `PiiLeakDetected` before any external call if identifiers remain.
+        Raises `PiiLeakDetected` before any external call if identifiers remain, and
+        `LLMError` when the model gives no usable answer.
         """
+        ...
+
+    def model_for(self, tier: ModelTier) -> str:
+        """Model id used for `tier` (recorded in the pipeline trace)."""
         ...
 
 
@@ -123,6 +128,12 @@ class AnthropicClient:
             raise LLMError(
                 f"Output does not match the schema ({tier}, {schema.__name__})"
             ) from None
+        except anthropic.APIError as exc:
+            # Network, timeout or API error after the SDK's retries. Only the class name is
+            # kept: the SDK message may echo the request.
+            raise LLMError(
+                f"API call failed: {type(exc).__name__} ({tier}, {schema.__name__})"
+            ) from None
         latency_ms = round((time.perf_counter() - started) * 1000)
         _log_usage(tier, model, schema, response, latency_ms)
 
@@ -170,12 +181,22 @@ class FakeLLMClient:
     """`LLMClient` returning fixed responses per schema; never touches the network.
 
     Runs the same `assert_clean` check as the real client, so pipeline tests see the
-    same behavior. Build one per test case with that case's responses.
+    same behavior. Build one per test case with that case's responses. With `error`, every
+    call raises it after the safety check (to simulate a failing model).
     """
 
-    def __init__(self, responses: Mapping[type[BaseModel], BaseModel]) -> None:
+    def __init__(
+        self,
+        responses: Mapping[type[BaseModel], BaseModel],
+        *,
+        error: Exception | None = None,
+    ) -> None:
         self._responses = dict(responses)
+        self._error = error
         self.calls: list[FakeCall] = []
+
+    def model_for(self, tier: ModelTier) -> str:
+        return f"fake-{tier.value}"
 
     def structured[T: BaseModel](
         self, *, prompt: str, text: str, schema: type[T], tier: ModelTier
@@ -183,6 +204,8 @@ class FakeLLMClient:
         assert_clean(prompt)
         assert_clean(text)
         self.calls.append(FakeCall(tier=tier, schema=schema, text_length=len(text)))
+        if self._error is not None:
+            raise self._error
         response = self._responses.get(schema)
         if response is None:
             raise LookupError(f"FakeLLMClient has no response for {schema.__name__}")

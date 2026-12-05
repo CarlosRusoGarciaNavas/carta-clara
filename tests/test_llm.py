@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import anthropic
+import httpx
 import pytest
 from pydantic import ValidationError
 
@@ -198,6 +199,39 @@ def test_schema_mismatch_raises_llm_error_without_model_output() -> None:
     assert excinfo.value.__suppress_context__
 
 
+def test_api_error_raises_llm_error_without_content() -> None:
+    request = httpx.Request("POST", "http://127.0.0.1:9/v1/messages")
+    client, _ = _client(anthropic.APIConnectionError(message=SECRET_OUTPUT, request=request))
+
+    with pytest.raises(LLMError, match="APIConnectionError") as excinfo:
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    assert SECRET_OUTPUT not in str(excinfo.value)
+    assert excinfo.value.__cause__ is None
+    assert excinfo.value.__suppress_context__
+
+
+def test_fake_model_for_names_the_tier() -> None:
+    fake = FakeLLMClient({})
+
+    assert fake.model_for(ModelTier.CLASSIFY) == "fake-classify"
+    assert fake.model_for(ModelTier.EXTRACT) == "fake-extract"
+
+
+def test_fake_error_is_raised_after_safety_check() -> None:
+    fake = FakeLLMClient({Classification: CLASSIFICATION}, error=LLMError("boom"))
+
+    with pytest.raises(LLMError, match="boom"):
+        fake.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+    with pytest.raises(PiiLeakDetected):
+        fake.structured(
+            prompt=PROMPT, text=TEXT_WITH_DNI, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+
+
 def test_usage_is_logged_without_content(caplog: pytest.LogCaptureFixture) -> None:
     client, _ = _client(_Response(parsed_output=CLASSIFICATION))
 
@@ -220,7 +254,9 @@ def test_default_sdk_client_never_reaches_real_api(monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-a-real-key")
     client = AnthropicClient(max_retries=0, timeout=2.0)
 
-    with pytest.raises(anthropic.APIConnectionError):
+    # Connection errors (`APIConnectionError` or its subclass `APITimeoutError`) arrive as
+    # `LLMError`.
+    with pytest.raises(LLMError, match=r"API call failed: API(Connection|Timeout)Error"):
         client.structured(
             prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
         )

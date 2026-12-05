@@ -184,6 +184,9 @@ def test_amount_with_changed_value_is_dropped() -> None:
 
 DEADLINE_QUOTE = "con el 50% de bonificación en el plazo de 20 DIAS NATURALES"
 
+VALID_OPTION = _option("puede presentar ALEGACIONES")
+"""An option that always verifies, so a "si" verdict keeps a backing action."""
+
 
 def test_amount_not_in_its_quote_is_dropped() -> None:
     amount = {"value": "1000 €", "quote": "SANCIÓN: 100 €"}
@@ -208,11 +211,11 @@ def test_points_not_in_their_quote_are_dropped() -> None:
 
 
 def test_deadline_not_in_its_quote_is_dropped() -> None:
-    options = [_option(DEADLINE_QUOTE, deadline_text="30 días naturales")]
+    options = [_option(DEADLINE_QUOTE, deadline_text="30 días naturales"), VALID_OPTION]
 
     result = verify(_explanation(options=options), SOURCE)
 
-    assert result.options == []
+    assert [o.quote for o in result.options] == [VALID_OPTION["quote"]]
     assert [(d.field, d.reason) for d in result.dropped_items] == [
         ("options[0]", DropReason.VALUE_NOT_IN_QUOTE)
     ]
@@ -258,6 +261,53 @@ def test_verdict_no_with_false_quote_becomes_review() -> None:
     assert [d.field for d in result.dropped_items] == ["verdict"]
 
 
+def test_verdict_yes_with_all_options_dropped_becomes_review() -> None:
+    options = [_option("presentar ALEGACIONES en el plazo de TREINTA DIAS")]
+
+    result = verify(_explanation(options=options), SOURCE)
+
+    assert result.options == []
+    assert result.verdict.action == VerdictAction.REVIEW
+    assert result.verdict.sentence == REVIEW_SENTENCE
+    assert result.verdict.quote is None
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("options[0]", DropReason.QUOTE_NOT_FOUND),
+        ("verdict", DropReason.NO_VERIFIED_OPTIONS),
+    ]
+
+
+def test_verdict_yes_without_options_becomes_review() -> None:
+    result = verify(_explanation(options=[]), SOURCE)
+
+    assert result.verdict.action == VerdictAction.REVIEW
+    assert [(d.field, d.reason) for d in result.dropped_items] == [
+        ("verdict", DropReason.NO_VERIFIED_OPTIONS)
+    ]
+
+
+def test_verdict_yes_with_one_verified_option_is_kept() -> None:
+    options = [_option("presentar ALEGACIONES en el plazo de TREINTA DIAS"), VALID_OPTION]
+
+    result = verify(_explanation(options=options), SOURCE)
+
+    assert result.verdict.action == VerdictAction.YES
+
+
+def test_verdict_no_without_options_is_kept() -> None:
+    verdict = {
+        "action": "no",
+        "sentence": "No tienes que hacer nada.",
+        "quote": "procediendo al archivo de las actuaciones sin más trámite",
+    }
+
+    explanation = _explanation(verdict=verdict, options=[], amount=None, where=[])
+
+    result = verify(explanation, SOURCE_FAVORABLE)
+
+    assert result.verdict.action == VerdictAction.NO
+    assert result.dropped_items == []
+
+
 # --- Figures in free-text fields --------------------------------------------------------------
 
 
@@ -266,11 +316,11 @@ def _described_option(description: str, quote: str = DEADLINE_QUOTE) -> dict[str
 
 
 def test_option_with_a_figure_not_in_its_quote_is_dropped() -> None:
-    options = [_described_option("Pagar con un 50 % de descuento (50,00 €).")]
+    options = [_described_option("Pagar con un 50 % de descuento (50,00 €)."), VALID_OPTION]
 
     result = verify(_explanation(options=options), SOURCE)
 
-    assert result.options == []
+    assert [o.quote for o in result.options] == [VALID_OPTION["quote"]]
     assert [(d.field, d.reason) for d in result.dropped_items] == [
         ("options[0]", DropReason.FIGURE_NOT_IN_QUOTE)
     ]

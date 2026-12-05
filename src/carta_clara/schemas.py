@@ -1,7 +1,7 @@
 """Pydantic data models shared across the pipeline."""
 
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -190,6 +190,8 @@ class DropReason(StrEnum):
     FIGURE_NOT_IN_LETTER = "cifra_fuera_de_carta"
     """The verdict sentence, `what_it_is` or a `not_stated` line has a figure that is not in
     the letter."""
+    NO_VERIFIED_OPTIONS = "sin_opciones_verificadas"
+    """A `si` verdict with no verified option left to back it (all dropped, or none given)."""
 
 
 class DroppedItem(_Model):
@@ -220,6 +222,89 @@ class VerifiedExplanation(_Model):
     appeals: list[Appeal] = Field(default_factory=list)
     not_stated: list[str] = Field(default_factory=list)
     dropped_items: list[DroppedItem] = Field(default_factory=list)
+
+
+# --- Pipeline: result and trace ------------------------------------------------------------
+
+
+class PipelineStep(StrEnum):
+    """One of the five pipeline steps."""
+
+    INGEST = "ingesta"
+    ANONYMIZE = "anonimizacion"
+    CLASSIFY = "clasificacion"
+    EXTRACT = "extraccion"
+    VERIFY = "verificacion"
+
+
+class PipelineErrorKind(StrEnum):
+    """Typed reason why the pipeline could not produce an answer."""
+
+    SCANNED_PDF = "pdf_escaneado"
+    FILE_TOO_LARGE = "fichero_demasiado_grande"
+    TOO_MANY_PAGES = "demasiadas_paginas"
+    INVALID_PDF = "pdf_invalido"
+    PII_LEAK = "fuga_detectada"
+    LLM_FAILURE = "fallo_llm"
+
+
+class DroppedSummary(_Model):
+    """A dropped item as recorded in the trace: its path and reason, never its text."""
+
+    field: str
+    reason: DropReason
+
+
+class StepTrace(_Model):
+    """Metrics of one step. Holds no free text, so it can never carry letter text."""
+
+    step: PipelineStep
+    duration_ms: int = Field(ge=0)
+    model: str | None = None
+    entity_counts: dict[str, int] = Field(default_factory=dict)
+    dropped: list[DroppedSummary] = Field(default_factory=list)
+    error: PipelineErrorKind | None = None
+
+
+class Trace(_Model):
+    """Per-step trace of one pipeline run, for evals and logs (no letter text)."""
+
+    steps: list[StepTrace] = Field(default_factory=list)
+    total_ms: int = Field(default=0, ge=0)
+    source: SourceKind | None = None
+    page_count: int | None = None
+    text_length: int | None = None
+
+
+class SupportedResult(_Model):
+    """A supported letter with its verified explanation."""
+
+    status: Literal["soportado"] = "soportado"
+    classification: Classification
+    explanation: VerifiedExplanation
+    trace: Trace
+
+
+class UnsupportedResult(_Model):
+    """A letter the v1 does not cover; `message` is the notice shown to the user."""
+
+    status: Literal["no_soportado"] = "no_soportado"
+    classification: Classification
+    message: str
+    trace: Trace
+
+
+class ErrorResult(_Model):
+    """The pipeline stopped; `message` is a fixed Spanish notice without letter text."""
+
+    status: Literal["error"] = "error"
+    error: PipelineErrorKind
+    message: str
+    trace: Trace
+
+
+Result = Annotated[SupportedResult | UnsupportedResult | ErrorResult, Field(discriminator="status")]
+"""Outcome of `pipeline.explain`, discriminated by `status`."""
 
 
 # --- Evals: gold annotations ---------------------------------------------------------------

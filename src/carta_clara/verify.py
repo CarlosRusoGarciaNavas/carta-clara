@@ -262,7 +262,8 @@ def verify(explanation: Explanation, source_text: str) -> VerifiedExplanation:
     `dropped_items` with the reason. If the verdict's quote is dropped, or the verdict
     sentence or `what_it_is` has a figure that is not in the letter, the verdict becomes
     `revisar`, whatever its original action; such a `what_it_is` is replaced by
-    `WHAT_IT_IS_FALLBACK`.
+    `WHAT_IT_IS_FALLBACK`. A `si` verdict with no verified option left (all dropped, or none
+    given) also becomes `revisar` (reason `sin_opciones_verificadas`).
     """
     source = normalize(source_text)
     dropped: list[DroppedItem] = []
@@ -316,6 +317,16 @@ def verify(explanation: Explanation, source_text: str) -> VerifiedExplanation:
                 )
             )
 
+    options = check_all(explanation.options, "options")
+    if verdict_ok and original.action is VerdictAction.YES and not options:
+        # A "yes" must be backed by at least one verified action.
+        verdict_ok = False
+        dropped.append(
+            DroppedItem(
+                field="verdict", quote=original.quote, reason=DropReason.NO_VERIFIED_OPTIONS
+            )
+        )
+
     if verdict_ok:
         verdict = VerifiedVerdict(
             action=original.action, sentence=original.sentence, quote=original.quote
@@ -326,7 +337,7 @@ def verify(explanation: Explanation, source_text: str) -> VerifiedExplanation:
     return VerifiedExplanation(
         verdict=verdict,
         what_it_is=what_it_is,
-        options=check_all(explanation.options, "options"),
+        options=options,
         amount=check(explanation.amount, "amount") if explanation.amount else None,
         points=check(explanation.points, "points") if explanation.points else None,
         where=check_all(explanation.where, "where"),

@@ -16,6 +16,7 @@ import anthropic
 from pydantic import BaseModel, ValidationError
 
 from carta_clara.anonymize import assert_clean
+from carta_clara.logs import log_event
 
 logger = logging.getLogger(__name__)
 
@@ -177,16 +178,16 @@ def _log_usage(
 ) -> None:
     """Log metrics only: never the prompt, the letter or the model output."""
     usage = response.usage
-    logger.info(
-        "llm_call tier=%s model=%s schema=%s input_tokens=%s output_tokens=%s "
-        "latency_ms=%d stop_reason=%s",
-        tier.value,
-        model,
-        schema.__name__,
-        usage.input_tokens,
-        usage.output_tokens,
-        latency_ms,
-        response.stop_reason,
+    log_event(
+        logger,
+        "llm_call",
+        tier=tier.value,
+        model=model,
+        schema=schema.__name__,
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        latency_ms=latency_ms,
+        stop_reason=response.stop_reason,
     )
 
 

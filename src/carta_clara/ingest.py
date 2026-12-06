@@ -10,9 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import pdfplumber
-from pdfminer.pdfparser import PDFSyntaxError
 from pdfplumber.page import Page
-from pdfplumber.utils.exceptions import PdfminerException
 
 from carta_clara.schemas import Document, SourceKind
 
@@ -53,12 +51,29 @@ class InvalidPdf(IngestError):
         super().__init__("El fichero no es un PDF válido.")
 
 
+class EmptyText(IngestError):
+    """The pasted text is empty once normalized."""
+
+    def __init__(self) -> None:
+        super().__init__("El texto está vacío.")
+
+
+class TextTooLong(IngestError):
+    """The normalized text (pasted or extracted from a PDF) exceeds the length limit."""
+
+    def __init__(self, length: int, max_chars: int) -> None:
+        self.length = length
+        self.max_chars = max_chars
+        super().__init__(f"El texto tiene {length} caracteres; el máximo es {max_chars}.")
+
+
 @dataclass(frozen=True)
 class IngestLimits:
-    """Cost-control limits for uploaded PDFs."""
+    """Cost-control limits; `max_text_chars` applies to pasted text and to PDFs."""
 
     max_bytes: int = 5 * 1024 * 1024
     max_pages: int = 10
+    max_text_chars: int = 30_000
 
 
 DEFAULT_LIMITS = IngestLimits()
@@ -97,9 +112,21 @@ def _join_hyphenated(match: re.Match[str]) -> str:
     return "" if match.group(1).islower() else match.group(0)
 
 
-def from_text(text: str) -> Document:
-    """Build a document from pasted text."""
-    return Document(text=normalize(text), source=SourceKind.TEXT)
+def _check_length(text: str, limits: IngestLimits) -> None:
+    if len(text) > limits.max_text_chars:
+        raise TextTooLong(len(text), limits.max_text_chars)
+
+
+def from_text(text: str, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
+    """Build a document from pasted text.
+
+    Raises `EmptyText` or `TextTooLong`, both checked on the normalized text.
+    """
+    text = normalize(text)
+    if not text:
+        raise EmptyText()
+    _check_length(text, limits)
+    return Document(text=text, source=SourceKind.TEXT)
 
 
 def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
@@ -108,8 +135,8 @@ def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
     Vertical or rotated text (margin bands with the verification code or the electronic
     signature) is discarded: it comes out reversed, so anonymization could not see it.
 
-    Raises `FileTooLarge` (checked before parsing), `InvalidPdf`, `TooManyPages` or
-    `ScannedPdfNotSupported` when no page has extractable horizontal text.
+    Raises `FileTooLarge` (checked before parsing), `InvalidPdf`, `TooManyPages`,
+    `TextTooLong` or `ScannedPdfNotSupported` when no page has extractable horizontal text.
     """
     if len(data) > limits.max_bytes:
         raise FileTooLarge(len(data), limits.max_bytes)
@@ -121,11 +148,15 @@ def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
             if any(_is_scanned(page) for page in pdf.pages):
                 raise ScannedPdfNotSupported()
             pages = [_horizontal_text(page) for page in pdf.pages]
-    except (PdfminerException, PDFSyntaxError) as exc:
+    except IngestError:
+        raise
+    except Exception as exc:
+        # A malformed PDF can break the parser with almost any exception (IndexError, TypeError…).
         raise InvalidPdf() from exc
     text = normalize("\n\n".join(_strip_repeated_lines(pages)))
     if not text:
         raise ScannedPdfNotSupported()
+    _check_length(text, limits)
     return Document(text=text, source=SourceKind.PDF, page_count=page_count)
 
 

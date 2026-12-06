@@ -6,13 +6,19 @@ Every letter below is invented: no real person's data.
 
 import base64
 import hashlib
+import json
+import logging
+import re
+import tempfile
 from collections.abc import Iterator
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Response
 from pdf_factory import make_image_pdf, make_text_pdf
 
+from carta_clara.ingest import DEFAULT_LIMITS
 from carta_clara.llm import FakeLLMClient, LLMError
 from carta_clara.ner import build_analyzer
 from carta_clara.pipeline import ERROR_MESSAGES
@@ -29,6 +35,15 @@ from carta_clara.schemas import (
     VerdictAction,
 )
 from carta_clara.web.app import INPUT_ERROR_MESSAGE, app, get_llm, hide_markers, templates
+from carta_clara.web.protection import (
+    BODY_TOO_LARGE,
+    DAILY_LIMIT_ENV,
+    MAX_BODY_BYTES,
+    RATE_LIMIT,
+    SECURITY_HEADERS,
+    UNEXPECTED_ERROR,
+    DailyLimiter,
+)
 
 LEGAL_NOTICE = "No es asesoramiento legal."
 PRIVACY_NOTICE = "los datos personales se eliminan antes de procesarla"
@@ -379,3 +394,330 @@ def test_htmx_request_returns_fragment(client: TestClient) -> None:
     assert 'data-section="veredicto"' in fragment.text
     assert "<html" in page.text
     assert 'data-section="veredicto"' in page.text
+
+
+# --- Protection: limits ---------------------------------------------------------------------
+
+
+def _fake() -> FakeLLMClient:
+    return _use(FakeLLMClient({Classification: SANCTION, Explanation: EXPLANATION}))
+
+
+def test_rate_limit_per_ip(client: TestClient) -> None:
+    llm = _fake()
+    for _ in range(RATE_LIMIT):
+        assert client.post("/explicar", data={"texto": LETTER}).status_code == 200
+    calls = len(llm.calls)
+
+    rejected = client.post("/explicar", data={"texto": LETTER})
+    fragment = client.post("/explicar", data={"texto": LETTER}, headers={"HX-Request": "true"})
+
+    assert rejected.status_code == fragment.status_code == 429
+    assert 0 < int(rejected.headers["Retry-After"]) <= 3600
+    assert "Has enviado muchas cartas seguidas" in rejected.text
+    assert "<html" in rejected.text
+    assert "<html" not in fragment.text
+    assert len(llm.calls) == calls
+    # Only sending letters is limited.
+    assert client.get("/").status_code == 200
+
+
+def test_forged_forwarded_header_does_not_avoid_the_rate_limit(client: TestClient) -> None:
+    statuses = [
+        client.post("/explicar", headers={"X-Forwarded-For": f"203.0.113.{i}"}).status_code
+        for i in range(RATE_LIMIT + 1)
+    ]
+
+    assert statuses == [422] * RATE_LIMIT + [429]
+
+
+def test_clients_behind_a_trusted_proxy_have_their_own_limit(client: TestClient) -> None:
+    app.state.proxy_hops = 1
+
+    def send(ip: str) -> int:
+        return client.post("/explicar", headers={"X-Forwarded-For": ip}).status_code
+
+    assert [send("203.0.113.1") for _ in range(RATE_LIMIT + 1)][-1] == 429
+    assert send("203.0.113.2") == 422
+
+
+def test_text_over_the_limit(client: TestClient) -> None:
+    llm = _fake()
+    for size in (DEFAULT_LIMITS.max_text_chars, 2 * 1024 * 1024):
+        response = client.post("/explicar", data={"texto": LETTER * (size // len(LETTER) + 1)})
+
+        assert response.status_code == 422
+        assert 'data-error="texto_demasiado_largo"' in response.text
+        assert "estacionar en zona prohibida" not in response.text
+    assert llm.calls == []
+
+
+def test_pdf_over_the_page_and_size_limits(client: TestClient) -> None:
+    llm = _fake()
+    too_many_pages = make_text_pdf([LETTER_LINES] * (DEFAULT_LIMITS.max_pages + 1))
+    too_large = b"%PDF-1.4" + b"x" * DEFAULT_LIMITS.max_bytes
+
+    for pdf, error in (
+        (too_many_pages, "demasiadas_paginas"),
+        (too_large, "fichero_demasiado_grande"),
+    ):
+        response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+        assert response.status_code == 422
+        assert f'data-error="{error}"' in response.text
+    assert llm.calls == []
+
+
+def _send_large_body(client: TestClient, *, declared: bool) -> Response:
+    head = (
+        b'--x\r\nContent-Disposition: form-data; name="archivo"; filename="c.pdf"\r\n'
+        b"Content-Type: application/pdf\r\n\r\n"
+    )
+    body = head + b"x" * MAX_BODY_BYTES + b"\r\n--x--\r\n"
+    chunks = (body[i : i + 65536] for i in range(0, len(body), 65536))
+    return client.post(
+        "/explicar",
+        content=body if declared else chunks,
+        headers={"Content-Type": "multipart/form-data; boundary=x"},
+    )
+
+
+@pytest.mark.parametrize("declared", [True, False], ids=["content-length", "chunked"])
+def test_body_over_the_limit(client: TestClient, declared: bool) -> None:
+    llm = _fake()
+
+    response = _send_large_body(client, declared=declared)
+
+    assert ("content-length" in response.request.headers) is declared
+    assert response.status_code == 413
+    assert BODY_TOO_LARGE.message in response.text
+    assert llm.calls == []
+
+
+def test_uploads_are_never_written_to_disk(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rollovers: list[object] = []
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, "rollover", rollovers.append)
+    _fake()
+
+    pdf = b"x" * (DEFAULT_LIMITS.max_bytes - 1)
+    response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+
+    assert response.status_code == 422
+    assert rollovers == []
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "status"),
+    [
+        # The letter sent as the file field, but as plain text.
+        ({"data": {"archivo": LETTER}}, 422),
+        ({"content": LETTER.encode(), "headers": {"Content-Type": "multipart/form-data"}}, 400),
+    ],
+    ids=["wrong-type", "broken-form"],
+)
+def test_invalid_forms_do_not_echo_the_letter(
+    client: TestClient, kwargs: dict[str, object], status: int
+) -> None:
+    _fake()
+
+    response = client.post("/explicar", **kwargs)  # type: ignore[arg-type]
+
+    assert response.status_code == status
+    assert 'role="alert"' in response.text
+    assert "estacionar" not in response.text
+    _assert_no_personal_data(response.text)
+
+
+# --- Protection: logs -----------------------------------------------------------------------
+
+
+def _events(caplog: pytest.LogCaptureFixture) -> list[dict[str, object]]:
+    return [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name.startswith("carta_clara")
+    ]
+
+
+def _assert_no_letter_in_logs(caplog: pytest.LogCaptureFixture) -> None:
+    """No logger, of any library and at any level, wrote a distinctive word of the letter."""
+    logs = caplog.text.lower()
+    word = re.compile(r"[^\W\d_]{5,}")
+    assert not set(word.findall(LETTER.lower())) & set(word.findall(logs))
+    assert not [value for value in PERSONAL_DATA if value.lower() in logs]
+
+
+@pytest.mark.parametrize("line", LETTER_LINES)
+def test_the_log_check_detects_any_line_of_the_letter(
+    caplog: pytest.LogCaptureFixture, line: str
+) -> None:
+    """Guards the helper: a check that never fails would hide a real leak."""
+    logging.getLogger("otra.libreria").warning("procesando: %s", line)
+
+    with pytest.raises(AssertionError):
+        _assert_no_letter_in_logs(caplog)
+
+
+@pytest.mark.parametrize("as_pdf", [False, True], ids=["text", "pdf"])
+def test_logs_of_a_request_have_the_trace_but_no_letter_text(
+    client: TestClient, caplog: pytest.LogCaptureFixture, as_pdf: bool
+) -> None:
+    _fake()
+    caplog.set_level(logging.DEBUG)
+
+    if as_pdf:
+        pdf = make_text_pdf([LETTER_LINES])
+        response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+    else:
+        response = client.post("/explicar", data={"texto": LETTER})
+
+    assert response.status_code == 200
+    [event] = _events(caplog)
+    assert (event["event"], event["status"]) == ("pipeline", "soportado")
+    assert len(event["trace"]["steps"]) == 5  # type: ignore[index]
+    _assert_no_letter_in_logs(caplog)
+
+
+def test_unexpected_error_shows_and_logs_no_letter_text(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The test client re-raises what reaches the server, so this also checks nothing does."""
+    _use(FakeLLMClient({}, error=RuntimeError(LETTER)))
+    caplog.set_level(logging.DEBUG)
+
+    response = client.post("/explicar", data={"texto": LETTER})
+
+    assert response.status_code == 500
+    assert UNEXPECTED_ERROR.message in response.text
+    assert "estacionar" not in response.text
+    [event] = _events(caplog)
+    assert (event["event"], event["error"]) == ("unhandled_error", "RuntimeError")
+    assert any(str(frame).startswith("llm.py:") for frame in event["stack"])  # type: ignore[attr-defined]
+    _assert_no_letter_in_logs(caplog)
+
+
+def test_rejected_requests_are_logged_without_the_ip(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    app.state.proxy_hops = 1
+    caplog.set_level(logging.DEBUG, logger="carta_clara")
+
+    for _ in range(RATE_LIMIT + 1):
+        client.post("/explicar", headers={"X-Forwarded-For": "203.0.113.77"})
+
+    assert [(e["event"], e["status"]) for e in _events(caplog)] == [("request_rejected", 429)]
+    assert "203.0.113.77" not in caplog.text
+    assert logging.getLogger("uvicorn.access").disabled
+    # WebSocket handshakes are logged with their IP here, at INFO.
+    assert not logging.getLogger("uvicorn.error").isEnabledFor(logging.INFO)
+
+
+def test_failure_of_the_error_page_itself_is_also_contained(
+    client: TestClient, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError(LETTER)
+
+    _fake()
+    monkeypatch.setattr(templates, "TemplateResponse", broken)
+    caplog.set_level(logging.DEBUG)
+
+    response = client.post("/explicar", data={"texto": LETTER})
+
+    assert (response.status_code, response.text) == (500, UNEXPECTED_ERROR.message)
+    assert "Content-Security-Policy" in response.headers
+    _assert_no_letter_in_logs(caplog)
+
+
+# --- Protection: headers --------------------------------------------------------------------
+
+
+def test_security_headers_are_in_every_response(client: TestClient) -> None:
+    _use(FakeLLMClient({}, error=RuntimeError("bug")))
+    responses = [client.get("/"), client.get("/static/app.js"), client.get("/no-existe")]
+    responses += [client.post("/explicar", data={"texto": LETTER}) for _ in range(RATE_LIMIT + 1)]
+
+    assert {response.status_code for response in responses} == {200, 404, 500, 429}
+    for response in responses:
+        assert {name: response.headers.get(name) for name in SECURITY_HEADERS} == SECURITY_HEADERS
+        is_static = response.request.url.path.startswith("/static/")
+        assert (response.headers.get("Cache-Control") == "no-store") is not is_static
+
+
+def test_page_has_nothing_the_content_security_policy_blocks(client: TestClient) -> None:
+    _fake()
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    assert "unsafe" not in SECURITY_HEADERS["Content-Security-Policy"]
+    assert "hx-on" not in html
+    assert not re.search(r"<style|\sstyle=|\son\w+=|<script(?![^>]*\ssrc=\"/static/)", html)
+    assert "http://" not in html
+
+
+# --- Protection: daily limit ----------------------------------------------------------------
+
+
+def test_daily_limit_of_the_whole_demo(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(DAILY_LIMIT_ENV, "2")
+    llm = _fake()
+    try:
+        with TestClient(app) as client:
+            app.state.proxy_hops = 1
+
+            def send(ip: int, **form: object) -> Response:
+                headers = {"X-Forwarded-For": f"203.0.113.{ip}"}
+                return client.post("/explicar", headers=headers, **form)  # type: ignore[arg-type]
+
+            # Letters that never reach the LLM do not use up the day.
+            broken = {"archivo": ("c.pdf", b"no soy un pdf", "application/pdf")}
+            assert [send(1, files=broken).status_code for _ in range(3)] == [422] * 3
+            assert [send(ip, data={"texto": LETTER}).status_code for ip in (2, 3)] == [200, 200]
+            calls = len(llm.calls)
+
+            rejected = send(4, data={"texto": LETTER})
+
+            assert rejected.status_code == 503
+            assert "La demo ha alcanzado el límite de hoy, vuelve mañana" in rejected.text
+            assert 0 < int(rejected.headers["Retry-After"]) <= 24 * 3600
+            assert len(llm.calls) == calls == 4
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_failed_llm_calls_count_for_the_daily_limit(client: TestClient) -> None:
+    """A failed call may have been billed."""
+    app.state.daily_limiter = DailyLimiter(1)
+    llm = _use(FakeLLMClient({}, error=LLMError("refusal")))
+
+    responses = [client.post("/explicar", data={"texto": LETTER}) for _ in range(2)]
+
+    assert ERROR_MESSAGES[PipelineErrorKind.LLM_FAILURE] in responses[0].text
+    assert "límite de hoy" in responses[1].text
+    assert len(llm.calls) == 1
+
+
+def test_only_unexpected_errors_after_calling_the_llm_count_for_the_daily_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bug before the first call must not let anyone close the demo for free."""
+
+    def broken(*args: object) -> None:
+        raise RuntimeError("bug")
+
+    app.state.daily_limiter = DailyLimiter(1)
+    llm = _fake()
+
+    def send() -> int:
+        return client.post("/explicar", data={"texto": LETTER}).status_code
+
+    with monkeypatch.context() as patch:
+        patch.setattr("carta_clara.pipeline.anonymize", broken)
+        assert [send(), send()] == [500, 500]
+    assert llm.calls == []
+    with monkeypatch.context() as patch:
+        patch.setattr("carta_clara.pipeline.verify", broken)
+        assert send() == 500
+    assert len(llm.calls) == 2
+    assert send() == 503
+    assert len(llm.calls) == 2

@@ -18,6 +18,7 @@
 - [Descubrimiento](docs/00-descubrimiento.md)
 - [PRD v1](docs/01-prd.md)
 - [Arquitectura](docs/02-arquitectura.md) y [decisiones (ADR)](docs/adr/)
+- [Operación](docs/03-operacion.md): límites, gasto y logs en producción
 
 ## Aviso
 

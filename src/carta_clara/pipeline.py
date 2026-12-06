@@ -15,16 +15,19 @@ from carta_clara.classify import classify, unsupported_message
 from carta_clara.extract import drop_complaint_appeals, extract
 from carta_clara.ingest import (
     DEFAULT_LIMITS,
+    EmptyText,
     FileTooLarge,
     IngestError,
     IngestLimits,
     InvalidPdf,
     ScannedPdfNotSupported,
+    TextTooLong,
     TooManyPages,
     from_pdf,
     from_text,
 )
 from carta_clara.llm import LLMClient, LLMError, ModelTier
+from carta_clara.logs import log_event
 from carta_clara.schemas import (
     DroppedSummary,
     ErrorResult,
@@ -48,6 +51,8 @@ ERROR_MESSAGES: dict[PipelineErrorKind, str] = {
     PipelineErrorKind.FILE_TOO_LARGE: "El fichero es demasiado grande.",
     PipelineErrorKind.TOO_MANY_PAGES: "El PDF tiene demasiadas páginas.",
     PipelineErrorKind.INVALID_PDF: "El fichero no es un PDF válido.",
+    PipelineErrorKind.EMPTY_TEXT: "El texto de la carta está vacío.",
+    PipelineErrorKind.TEXT_TOO_LONG: "El texto de la carta es demasiado largo.",
     PipelineErrorKind.PII_LEAK: (
         "No hemos podido anonimizar la carta con seguridad, así que no la hemos analizado."
     ),
@@ -62,6 +67,8 @@ _INGEST_ERRORS: dict[type[IngestError], PipelineErrorKind] = {
     FileTooLarge: PipelineErrorKind.FILE_TOO_LARGE,
     TooManyPages: PipelineErrorKind.TOO_MANY_PAGES,
     InvalidPdf: PipelineErrorKind.INVALID_PDF,
+    EmptyText: PipelineErrorKind.EMPTY_TEXT,
+    TextTooLong: PipelineErrorKind.TEXT_TOO_LONG,
 }
 
 
@@ -116,8 +123,8 @@ def explain(
     """Run the whole pipeline on pasted text (`str`) or a PDF (`bytes`).
 
     The anonymization safety check runs before the first LLM call (and again inside the
-    client). Known failures (scanned or invalid PDF, size limits, detected leak, LLM failure)
-    become an `ErrorResult`; any other exception is a bug and propagates.
+    client). Known failures (scanned or invalid PDF, empty text, size limits, detected leak,
+    LLM failure) become an `ErrorResult`; any other exception is a bug and propagates.
     """
     tracer = _Tracer()
     started = time.perf_counter()
@@ -137,7 +144,10 @@ def _run(
 ) -> SupportedResult | UnsupportedResult:
     trace = tracer.trace
     with tracer.step(PipelineStep.INGEST):
-        document = from_text(source) if isinstance(source, str) else from_pdf(source, limits)
+        if isinstance(source, str):
+            document = from_text(source, limits)
+        else:
+            document = from_pdf(source, limits)
     trace.source = document.source
     trace.page_count = document.page_count
     trace.text_length = len(document.text)
@@ -171,9 +181,10 @@ def _run(
 
 def _log_trace(result: Result) -> None:
     """Log the outcome and the trace: metrics only, never letter text."""
-    logger.info(
-        "pipeline status=%s error=%s trace=%s",
-        result.status,
-        result.error.value if isinstance(result, ErrorResult) else None,
-        result.trace.model_dump_json(),
+    log_event(
+        logger,
+        "pipeline",
+        status=result.status,
+        error=result.error.value if isinstance(result, ErrorResult) else None,
+        trace=result.trace.model_dump(mode="json"),
     )

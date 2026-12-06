@@ -1,5 +1,6 @@
 """Tests for the LLM client layer. None of them calls the real API."""
 
+import json
 import logging
 from dataclasses import dataclass, field
 from typing import Any
@@ -241,9 +242,10 @@ def test_usage_is_logged_without_content(caplog: pytest.LogCaptureFixture) -> No
         )
 
     log = caplog.text
-    assert "input_tokens=120" in log
-    assert "output_tokens=30" in log
-    assert "latency_ms=" in log
+    event = json.loads(caplog.records[0].getMessage())
+    assert event["event"] == "llm_call"
+    assert (event["input_tokens"], event["output_tokens"]) == (120, 30)
+    assert "latency_ms" in event
     assert "multa" not in log
     assert PROMPT not in log
     assert SECRET_OUTPUT not in log

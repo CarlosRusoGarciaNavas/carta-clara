@@ -5,11 +5,7 @@
 
 <form class="letter-form" action="/explicar" method="post" enctype="multipart/form-data"
       hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
-      hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]"
-      hx-on::before-request="document.getElementById('fallo-red').hidden = true"
-      hx-on::response-error="document.getElementById('fallo-red').hidden = false"
-      hx-on::send-error="document.getElementById('fallo-red').hidden = false"
-      hx-on::after-swap="document.getElementById('resultado').focus()">
+      hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
   <div class="field">
     <label for="archivo">Sube la carta en PDF</label>
     <p class="hint" id="archivo-ayuda">PDF con texto seleccionable (por ejemplo, descargado de la sede electrónica). Hasta {{ limits.max_bytes // (1024 * 1024) }} MB y {{ limits.max_pages }} páginas.</p>
@@ -18,7 +14,9 @@
   <p class="or">o</p>
   <div class="field">
     <label for="texto">Pega el texto de la carta</label>
-    <textarea id="texto" name="texto" rows="8"></textarea>
+    {# No `maxlength`: it would silently cut a long letter when pasting it. #}
+    <p class="hint" id="texto-ayuda">Hasta {{ "{:,}".format(limits.max_text_chars) | replace(",", ".") }} caracteres.</p>
+    <textarea id="texto" name="texto" rows="8" aria-describedby="texto-ayuda"></textarea>
   </div>
   <button type="submit">Explicar la carta</button>
   <p id="cargando" class="loading" role="status">Analizando la carta… puede tardar unos segundos.</p>
@@ -26,6 +24,6 @@
 </form>
 
 <section id="resultado" class="result" aria-live="polite" tabindex="-1">
-  {% if result is defined or input_error is defined %}{% include "_resultado.html" %}{% endif %}
+  {% if result is defined or notice is defined %}{% include "_resultado.html" %}{% endif %}
 </section>
 {% endblock %}

@@ -235,6 +235,31 @@ def test_file_too_large() -> None:
     assert llm.calls == []
 
 
+@pytest.mark.parametrize("text", ["", " \n\t  \r\n "], ids=["empty", "blank"])
+def test_empty_text_never_reaches_the_llm(text: str) -> None:
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+
+    result = explain(text, llm)
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.EMPTY_TEXT
+    assert llm.calls == []
+
+
+def test_too_long_text_never_reaches_the_llm(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
+    repeats = IngestLimits().max_text_chars // len(COMPLAINT_LETTER) + 1
+
+    with caplog.at_level(logging.INFO, logger=pipeline_module.__name__):
+        result = explain(COMPLAINT_LETTER * repeats, llm)
+
+    assert isinstance(result, ErrorResult)
+    assert result.error is PipelineErrorKind.TEXT_TOO_LONG
+    assert result.message == ERROR_MESSAGES[PipelineErrorKind.TEXT_TOO_LONG]
+    assert llm.calls == []
+    _assert_no_letter_text(result, COMPLAINT_LETTER, caplog)
+
+
 def test_supported_letter_from_pdf() -> None:
     llm = FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()})
     pdf = make_text_pdf([COMPLAINT_LETTER.splitlines()])

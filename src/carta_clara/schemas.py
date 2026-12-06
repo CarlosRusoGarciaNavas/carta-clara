@@ -252,6 +252,8 @@ class PipelineErrorKind(StrEnum):
     FILE_TOO_LARGE = "fichero_demasiado_grande"
     TOO_MANY_PAGES = "demasiadas_paginas"
     INVALID_PDF = "pdf_invalido"
+    EMPTY_TEXT = "texto_vacio"
+    TEXT_TOO_LONG = "texto_demasiado_largo"
     PII_LEAK = "fuga_detectada"
     LLM_FAILURE = "fallo_llm"
 

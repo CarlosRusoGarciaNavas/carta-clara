@@ -35,7 +35,7 @@ Presentación: veredicto primero, después el detalle con citas
 - Se descarta el texto vertical o girado (bandas del margen con el CSV o la firma electrónica): `pdfplumber` lo extrae invertido y la anonimización no podría reconocerlo.
 - Texto pegado → directo.
 - Normalización: espacios, saltos de línea, guiones de fin de línea. Se guarda el texto normalizado **anonimizado** como referencia para verificar citas.
-- Límites: tamaño máximo y nº de páginas (control de coste).
+- Límites (control de coste, `IngestLimits`): PDF de hasta 5 MB y 10 páginas, y hasta 30 000 caracteres de texto normalizado, tanto pegado como extraído de un PDF (una página muy densa se saltaría el límite de páginas). El texto pegado vacío también se rechaza. En ningún caso se llama al LLM.
 
 ### 2. Anonimización (local, antes de cualquier llamada externa)
 - **Reglas** (regex) para lo estructurado: DNI/NIE, matrícula, código postal + dirección, nº de expediente, códigos de validación, usuario/contraseña, IBAN, email, teléfono de particulares.
@@ -155,9 +155,9 @@ no_indicado: [ str ]          # "la carta no indica…"
 `explain(source, llm, *, limits)` encadena los cinco pasos sobre texto pegado (`str`) o un PDF (`bytes`) y devuelve un resultado tipado, discriminado por `status`:
 - `soportado` (`SupportedResult`): clasificación + `VerifiedExplanation`.
 - `no_soportado` (`UnsupportedResult`): clasificación + el aviso de `unsupported_message`. No se llama a la extracción.
-- `error` (`ErrorResult`): `PipelineErrorKind` + un mensaje fijo en español (`ERROR_MESSAGES`), sin texto de la carta. Tipos: `pdf_escaneado`, `fichero_demasiado_grande`, `demasiadas_paginas`, `pdf_invalido`, `fuga_detectada` (el control `assert_clean` se ejecuta antes de la primera llamada al LLM, además de dentro del cliente) y `fallo_llm` (negativa, truncado, salida inválida o error de red/API: `AnthropicClient` convierte los errores del SDK en `LLMError`). Cualquier otra excepción es un bug y se propaga.
+- `error` (`ErrorResult`): `PipelineErrorKind` + un mensaje fijo en español (`ERROR_MESSAGES`), sin texto de la carta. Tipos: `pdf_escaneado`, `fichero_demasiado_grande`, `demasiadas_paginas`, `pdf_invalido`, `texto_vacio`, `texto_demasiado_largo`, `fuga_detectada` (el control `assert_clean` se ejecuta antes de la primera llamada al LLM, además de dentro del cliente) y `fallo_llm` (negativa, truncado, salida inválida o error de red/API: `AnthropicClient` convierte los errores del SDK en `LLMError`). Cualquier otra excepción es un bug y se propaga.
 
-Cada resultado lleva una **traza** (`Trace`) para las evals y los logs: por paso, la duración, el modelo usado (`LLMClient.model_for`), los conteos de marcadores de la anonimización, los campos descartados con su motivo (sin la cita) y el error si lo hubo; además, el origen, el nº de páginas, la longitud del texto y el tiempo total. Los modelos de la traza solo contienen valores generados por el código (enumerados, números, rutas de campo como `options[0]` y categorías del anonimizador), así que no pueden llevar texto de la carta. Al terminar se registra una línea de log con el estado y la traza.
+Cada resultado lleva una **traza** (`Trace`) para las evals y los logs: por paso, la duración, el modelo usado (`LLMClient.model_for`), los conteos de marcadores de la anonimización, los campos descartados con su motivo (sin la cita) y el error si lo hubo; además, el origen, el nº de páginas, la longitud del texto y el tiempo total. Los modelos de la traza solo contienen valores generados por el código (enumerados, números, rutas de campo como `options[0]` y categorías del anonimizador), así que no pueden llevar texto de la carta. Al terminar se registra una línea de log en JSON con el estado y la traza (`logs.py`).
 
 ### Presentación
 - Página única: subir PDF o pegar texto → resultado.
@@ -165,7 +165,7 @@ Cada resultado lleva una **traza** (`Trace`) para las evals y los logs: por paso
 - Implementado en `web/app.py` (FastAPI + plantillas Jinja en `web/templates/`, CSS propio en `web/static/`):
   - `GET /` → formulario; `POST /explicar` (campos `archivo` o `texto`, solo uno) → `pipeline.explain` y la vista del resultado. El endpoint es síncrono: FastAPI lo ejecuta en su pool de hilos, porque el pipeline bloquea.
   - **Mejora progresiva:** sin JavaScript el formulario envía la página completa; con HTMX (cabecera `HX-Request`) solo se devuelve e inserta el fragmento del resultado. HTMX 2.0.4 va **vendorizado** en `web/static/htmx.min.js` (sin CDN: ningún tercero ve la visita). Su hash SRI (`sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+`) se comprobó contra el publicado en la documentación oficial de htmx para la v2.0.4 y va en el atributo `integrity` del `<script>`: si se actualiza HTMX, se actualizan los dos.
-  - Códigos HTTP: 200 para `soportado` y `no_soportado`; 422 si falta la carta (o llegan las dos entradas) y para los errores de ingesta y `fuga_detectada`; 503 para `fallo_llm`. La meta `htmx-config` hace que HTMX inserte también las respuestas 422 y 503.
+  - Códigos HTTP: 200 para `soportado` y `no_soportado`; 422 si falta la carta (o llegan las dos entradas) y para los errores de ingesta y `fuga_detectada`; 503 para `fallo_llm` y para el límite diario. Además, 429 (límite por IP), 413 (petición demasiado grande), 400 (formulario ilegible) y 500 (error inesperado), con un aviso fijo. La meta `htmx-config` hace que HTMX inserte también todas esas respuestas.
   - Solo se pinta la `VerifiedExplanation`: nunca los `dropped_items` ni la traza. Los mensajes de error son los fijos de `ERROR_MESSAGES`, más una sugerencia por tipo.
   - En cada opción solo va en negrita la acción (la primera frase de la descripción, o lo que hay antes de `:` o `;`); la explicación va en texto normal.
   - En las citas, los marcadores de anonimización (`[NOMBRE_1]`, `[REFERENCIA_1]`…) se muestran como "(dato personal oculto)". Los plazos se muestran tal como los dice la carta, precedidos de "Plazo:" salvo si ya empiezan por "Fecha límite".
@@ -204,9 +204,14 @@ evals/
 
 ## Seguridad y coste
 
-- Sin base de datos ni almacenamiento: todo en memoria durante la petición.
-- Logs sin texto de cartas (solo métricas y errores).
-- Límite por IP y límite de gasto mensual en la cuenta del proveedor del LLM.
+Configuración para producción, valores de los límites y contenido de los logs: `03-operacion.md`. Implementado en `web/protection.py` y `logs.py`.
+
+- Sin base de datos ni almacenamiento: todo en memoria durante la petición. Starlette vuelca a un fichero temporal las subidas de más de 1 MB; se sube ese umbral por encima del tamaño máximo para que la carta no toque el disco.
+- **Logs** en JSON, sin texto de cartas ni IP. Un error inesperado no llega a uvicorn, que registraría su mensaje (puede citar la carta): se anotan solo la clase y el lugar. Por el mismo motivo se desactiva la telemetría de FastAPI, activa por defecto.
+- **Límite por IP** en `POST /explicar`, en memoria y antes de leer el cuerpo (por eso es middleware: FastAPI lee el cuerpo antes de las dependencias). Necesita un solo worker.
+- **Límite diario** de cartas para toda la demo, también en memoria. La carta se cuenta justo antes de su primera llamada al LLM (`DailyLimitedLLM`): así no se supera con envíos simultáneos ni se agota con ficheros inválidos.
+- **Límite de gasto** mensual en la cuenta del proveedor del LLM.
+- **Cabeceras de seguridad** en todas las respuestas. La `Content-Security-Policy` solo admite recursos propios, sin código ni estilos en línea: no se puede usar `hx-on` ni `style=`, y el comportamiento del formulario va en `web/static/app.js`.
 - La API key solo en el servidor, como variable de entorno.
 
 ## Estructura del repo
@@ -223,14 +228,16 @@ evals/
 │   ├── verify.py
 │   ├── pipeline.py     # orquestación: explain() + traza
 │   ├── schemas.py
+│   ├── logs.py         # logs en JSON, sin contenido
 │   ├── prompts/
-│   └── web/            # FastAPI + plantillas
+│   └── web/            # FastAPI + plantillas; protection.py: límites y cabeceras
 ├── tests/              # tests deterministas (anonimización, verificación, ingesta)
 ├── evals/
 ├── docs/
 │   ├── 00-descubrimiento.md
 │   ├── 01-prd.md
 │   ├── 02-arquitectura.md
+│   ├── 03-operacion.md
 │   └── adr/
 ├── Dockerfile
 └── .claude/

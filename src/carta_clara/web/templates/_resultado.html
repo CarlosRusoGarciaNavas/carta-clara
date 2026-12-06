@@ -1,7 +1,7 @@
-{% if input_error is defined %}
+{% if notice is defined %}
   <div class="card card-error" role="alert">
-    <h2>Falta la carta</h2>
-    <p>{{ input_error }}</p>
+    <h2>{{ notice.title }}</h2>
+    <p>{{ notice.message }}</p>
   </div>
 {% elif result.status == "soportado" %}
   {% include "_soportado.html" %}

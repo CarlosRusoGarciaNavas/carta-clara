@@ -11,11 +11,13 @@ from pdf_factory import (
 )
 
 from carta_clara.ingest import (
+    EmptyText,
     FileTooLarge,
     IngestError,
     IngestLimits,
     InvalidPdf,
     ScannedPdfNotSupported,
+    TextTooLong,
     TooManyPages,
     from_pdf,
     from_text,
@@ -220,6 +222,33 @@ def test_from_text_normalizes_pasted_text() -> None:
     assert document.text == "Plazo de 20 dias naturales."
 
 
+@pytest.mark.parametrize("text", ["", "  \r\n\t \n "])
+def test_empty_text_is_rejected(text: str) -> None:
+    with pytest.raises(EmptyText):
+        from_text(text)
+
+
+def test_text_length_limit_applies_to_the_normalized_text() -> None:
+    limits = IngestLimits(max_text_chars=10)
+
+    assert from_text("  veinte     dia\n\n\n", limits).text == "veinte dia"
+    with pytest.raises(TextTooLong) as excinfo:
+        from_text("alegaciones", limits)
+
+    assert (excinfo.value.length, excinfo.value.max_chars) == (11, 10)
+    assert "alegaciones" not in str(excinfo.value)
+
+
+def test_text_length_limit_applies_to_pdfs() -> None:
+    data = make_text_pdf([PAGE_1, PAGE_2])
+    length = len(from_pdf(data).text)
+
+    assert from_pdf(data, IngestLimits(max_text_chars=length)).page_count == 2
+    with pytest.raises(TextTooLong) as excinfo:
+        from_pdf(data, IngestLimits(max_text_chars=length - 1))
+    assert "alegaciones" not in str(excinfo.value)
+
+
 # --- Normalization ------------------------------------------------------------------------
 
 
@@ -281,3 +310,11 @@ def test_normalize_is_idempotent_and_deterministic(raw: str) -> None:
 
     assert normalize(raw) == once
     assert normalize(once) == once
+
+
+def test_malformed_pdf_that_breaks_the_parser_is_invalid() -> None:
+    """The parser fails with a plain `IndexError`, not with one of its own exceptions."""
+    data = make_text_pdf([PAGE_1]).replace(b"[0 0 595 842]", b"[0 0        ]")
+
+    with pytest.raises(InvalidPdf):
+        from_pdf(data)

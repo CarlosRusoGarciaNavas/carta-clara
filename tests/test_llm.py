@@ -260,3 +260,30 @@ def test_default_sdk_client_never_reaches_real_api(monkeypatch: pytest.MonkeyPat
         client.structured(
             prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
         )
+
+
+def test_models_override_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CARTA_CLARA_MODEL_EXTRACT", "modelo-entorno")
+    sdk = _FakeSdk(_Response(parsed_output=CLASSIFICATION))
+    client = AnthropicClient(
+        sdk_client=sdk,  # type: ignore[arg-type]
+        models={ModelTier.EXTRACT: "modelo-cli"},
+    )
+
+    assert client.model_for(ModelTier.EXTRACT) == "modelo-cli"
+    assert client.model_for(ModelTier.CLASSIFY) == "claude-haiku-5-5"
+
+
+def test_usage_is_recorded_per_call_without_content() -> None:
+    client, _ = _client(_Response(parsed_output=CLASSIFICATION))
+
+    client.structured(
+        prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+    )
+
+    [usage] = client.usage
+    assert usage.tier is ModelTier.CLASSIFY
+    assert usage.model == "claude-haiku-5-5"
+    assert (usage.input_tokens, usage.output_tokens) == (120, 30)
+    assert usage.latency_ms >= 0
+    assert set(vars(usage)) == {"tier", "model", "input_tokens", "output_tokens", "latency_ms"}

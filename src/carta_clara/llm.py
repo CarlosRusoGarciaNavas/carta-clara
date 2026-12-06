@@ -79,13 +79,26 @@ _TIERS: dict[ModelTier, _TierConfig] = {
 }
 
 
+@dataclass(frozen=True)
+class LLMUsage:
+    """Metrics of one model call: tokens and latency, never content (used by the evals)."""
+
+    tier: ModelTier
+    model: str
+    input_tokens: int
+    output_tokens: int
+    latency_ms: int
+
+
 class AnthropicClient:
     """`LLMClient` backed by Claude (official SDK, structured outputs).
 
     Sampling temperature is not sent: current models reject it (ADR 007). Variability is
     bounded by the closed output schema and the `effort` level of each tier. Retries and
     timeouts are handled by the SDK; `timeout` and `max_retries` only apply when no
-    `sdk_client` is injected.
+    `sdk_client` is injected. `models` overrides the model of a tier (otherwise its
+    environment variable or the default). Each call's tokens and latency are appended to
+    `usage` (no content), so the evals can compute cost.
     """
 
     def __init__(
@@ -94,15 +107,18 @@ class AnthropicClient:
         *,
         timeout: float = 60.0,
         max_retries: int = 2,
+        models: Mapping[ModelTier, str] | None = None,
     ) -> None:
         self._sdk = sdk_client or anthropic.Anthropic(timeout=timeout, max_retries=max_retries)
+        overrides = dict(models or {})
         self._models = {
-            tier: os.environ.get(config.env_var) or config.default_model
+            tier: overrides.get(tier) or os.environ.get(config.env_var) or config.default_model
             for tier, config in _TIERS.items()
         }
+        self.usage: list[LLMUsage] = []
 
     def model_for(self, tier: ModelTier) -> str:
-        """Model id used for `tier` (from its environment variable or the default)."""
+        """Model id used for `tier` (from `models`, its environment variable or the default)."""
         return self._models[tier]
 
     def structured[T: BaseModel](
@@ -136,6 +152,15 @@ class AnthropicClient:
             ) from None
         latency_ms = round((time.perf_counter() - started) * 1000)
         _log_usage(tier, model, schema, response, latency_ms)
+        self.usage.append(
+            LLMUsage(
+                tier=tier,
+                model=model,
+                input_tokens=response.usage.input_tokens,
+                output_tokens=response.usage.output_tokens,
+                latency_ms=latency_ms,
+            )
+        )
 
         if response.stop_reason == "refusal":
             raise LLMError(f"Model refused the request ({tier}, {schema.__name__})")

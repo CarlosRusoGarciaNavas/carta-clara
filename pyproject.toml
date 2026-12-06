@@ -36,6 +36,8 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# `evals/run_evals.py` is a script, not a package: its tests import it from here.
+pythonpath = ["evals"]
 
 [tool.uv.sources]
 es-core-news-md = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_md-3.8.0/es_core_news_md-3.8.0-py3-none-any.whl" }

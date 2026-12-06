@@ -165,8 +165,9 @@ evals/
 ├── run_evals.py       # ejecuta el pipeline sobre el corpus y calcula métricas
 └── results/           # resultados por fecha + resumen para el README
 ```
-- Métricas del PRD: veredicto correcto, plazos/obligaciones inventados y omitidos, citas verificadas, clasificación, fugas de datos personales.
+- Métricas del PRD: veredicto correcto, plazos/obligaciones inventados (no están en la carta), no esperados (están, pero el gold no los incluye o los prohíbe) y omitidos, citas verificadas, clasificación, fugas de datos personales.
 - Fugas: se comprueba por código que ningún identificador del gold aparece en lo enviado al LLM.
+- Implementado en `evals/run_evals.py` (detalle de cada métrica en `evals/README.md`). Cada carta se ejecuta varias veces (3 por defecto, ADR 007). Las opciones y recursos se emparejan con el gold por sus citas, y un plazo coincide con el `deadline_text` o el `deadline_date` del gold. Las fugas se comprueban sobre lo enviado al LLM (guardado solo en memoria): reglas, marcadores del gold y, cuando el gold lo traiga (#14), el valor ficticio de cada dato de las cartas sintéticas. El coste sale de los tokens que registra `AnthropicClient.usage` y de `evals/prices.yaml`. Cada ejecución guarda la salida del pipeline (solo cita el corpus anonimizado), así que `--rescore` vuelve a puntuarla con el gold actual sin llamar a la API.
 - Sintéticas separadas: resultados reportados aparte.
 - Ejecución: local con un comando y en GitHub Actions bajo demanda (`workflow_dispatch`) para controlar coste.
 

@@ -7,13 +7,19 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.17.0",
     "es-core-news-md",
+    "fastapi>=0.165.2",
+    "fastapi-cli>=0.0.34",
+    "jinja2>=3.1.6",
     "pdfplumber>=0.11.11",
     "presidio-analyzer>=2.2.366",
     "pydantic>=2.9",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pre-commit>=4.0",
     "pytest>=8.0",
     "pyyaml>=6.0.4",

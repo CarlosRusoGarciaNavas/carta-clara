@@ -1,0 +1,16 @@
+{% if input_error is defined %}
+  <div class="card card-error" role="alert">
+    <h2>Falta la carta</h2>
+    <p>{{ input_error }}</p>
+  </div>
+{% elif result.status == "soportado" %}
+  {% include "_soportado.html" %}
+{% elif result.status == "no_soportado" %}
+  <div class="card card-unsupported" data-section="no-soportado">
+    <h2>Todavía no podemos explicar esta carta</h2>
+    <p>{{ result.message }}</p>
+    <p>Por ahora solo explicamos cartas de <strong>multas de tráfico</strong> (denuncias, resoluciones y requerimientos para identificar al conductor).</p>
+  </div>
+{% else %}
+  {% include "_error.html" %}
+{% endif %}

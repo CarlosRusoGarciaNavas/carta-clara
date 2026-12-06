@@ -156,7 +156,14 @@ Cada resultado lleva una **traza** (`Trace`) para las evals y los logs: por paso
 
 ### Presentación
 - Página única: subir PDF o pegar texto → resultado.
-- Orden fijo: veredicto → qué es → opciones con plazo y cita → dónde → recursos → "la carta no indica…" → avisos (no es asesoramiento legal, no se guarda nada).
+- Orden fijo: veredicto → qué es → opciones con plazo y cita → importe y puntos → dónde → recursos (los opcionales, marcados) → "la carta no indica…". Los avisos ("No es asesoramiento legal" y "No guardamos tu carta; los datos personales se eliminan antes de procesarla") están siempre visibles en la cabecera.
+- Implementado en `web/app.py` (FastAPI + plantillas Jinja en `web/templates/`, CSS propio en `web/static/`):
+  - `GET /` → formulario; `POST /explicar` (campos `archivo` o `texto`, solo uno) → `pipeline.explain` y la vista del resultado. El endpoint es síncrono: FastAPI lo ejecuta en su pool de hilos, porque el pipeline bloquea.
+  - **Mejora progresiva:** sin JavaScript el formulario envía la página completa; con HTMX (cabecera `HX-Request`) solo se devuelve e inserta el fragmento del resultado. HTMX 2.0.4 va **vendorizado** en `web/static/htmx.min.js` (sin CDN: ningún tercero ve la visita). Su hash SRI (`sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+`) se comprobó contra el publicado en la documentación oficial de htmx para la v2.0.4 y va en el atributo `integrity` del `<script>`: si se actualiza HTMX, se actualizan los dos.
+  - Códigos HTTP: 200 para `soportado` y `no_soportado`; 422 si falta la carta (o llegan las dos entradas) y para los errores de ingesta y `fuga_detectada`; 503 para `fallo_llm`. La meta `htmx-config` hace que HTMX inserte también las respuestas 422 y 503.
+  - Solo se pinta la `VerifiedExplanation`: nunca los `dropped_items` ni la traza. Los mensajes de error son los fijos de `ERROR_MESSAGES`, más una sugerencia por tipo.
+  - En las citas, los marcadores de anonimización (`[NOMBRE_1]`, `[REFERENCIA_1]`…) se muestran como "(dato personal oculto)". Los plazos se muestran tal como los dice la carta, precedidos de "Plazo:" salvo si ya empiezan por "Fecha límite".
+  - El `LLMClient` se obtiene con la dependencia `get_llm` (un `AnthropicClient` compartido); los tests la sustituyen por `FakeLLMClient`.
 
 ## Evaluaciones
 

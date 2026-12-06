@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>¿Tengo que hacer algo con esta multa?</h1>
+<p class="lead">Sube la carta de tu multa de tráfico (PDF con texto) o pega su texto. Te explicamos qué es, qué opciones tienes y en qué plazo, con la frase exacta de la carta que lo dice.</p>
+
+<form class="letter-form" action="/explicar" method="post" enctype="multipart/form-data"
+      hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
+      hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]"
+      hx-on::before-request="document.getElementById('fallo-red').hidden = true"
+      hx-on::response-error="document.getElementById('fallo-red').hidden = false"
+      hx-on::send-error="document.getElementById('fallo-red').hidden = false"
+      hx-on::after-swap="document.getElementById('resultado').focus()">
+  <div class="field">
+    <label for="archivo">Sube la carta en PDF</label>
+    <p class="hint" id="archivo-ayuda">PDF con texto seleccionable (por ejemplo, descargado de la sede electrónica). Hasta {{ limits.max_bytes // (1024 * 1024) }} MB y {{ limits.max_pages }} páginas.</p>
+    <input type="file" id="archivo" name="archivo" accept="application/pdf,.pdf" aria-describedby="archivo-ayuda">
+  </div>
+  <p class="or">o</p>
+  <div class="field">
+    <label for="texto">Pega el texto de la carta</label>
+    <textarea id="texto" name="texto" rows="8"></textarea>
+  </div>
+  <button type="submit">Explicar la carta</button>
+  <p id="cargando" class="loading" role="status">Analizando la carta… puede tardar unos segundos.</p>
+  <p id="fallo-red" class="alert" role="alert" hidden>No hemos podido conectar con el servicio. Inténtalo de nuevo.</p>
+</form>
+
+<section id="resultado" class="result" aria-live="polite" tabindex="-1">
+  {% if result is defined or input_error is defined %}{% include "_resultado.html" %}{% endif %}
+</section>
+{% endblock %}

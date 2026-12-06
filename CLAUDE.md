@@ -36,7 +36,7 @@ uv run pre-commit install        # activar el hook de ruff (una vez por clon)
 uv run pytest                    # tests deterministas
 uv run ruff check . && uv run ruff format --check .
 uv run python evals/run_evals.py # evals (usa la API del LLM: cuesta dinero) — disponible desde la issue #13
-uv run fastapi dev src/carta_clara/web/app.py  # web — disponible desde la issue #16
+uv run fastapi dev src/carta_clara/web/app.py  # web
 ```
 
 **Windows con Smart App Control:** bloquea los `.exe` sin firmar que `uv` genera en `.venv\Scripts` (error "os error 4551"), así que `uv run pytest` o `uv run pre-commit` fallan. Ejecuta las herramientas como módulos con el `python.exe` firmado (`uv run ruff` sí funciona):
@@ -45,7 +45,7 @@ uv run fastapi dev src/carta_clara/web/app.py  # web — disponible desde la iss
 uv run python -m pytest
 uv run python -m pre_commit install
 uv run python -m pre_commit run --all-files
-uv run python -m fastapi dev src/carta_clara/web/app.py        # desde la issue #16
+uv run python -m fastapi dev src/carta_clara/web/app.py
 uv run python -m uvicorn carta_clara.web.app:app --reload       # alternativa a la anterior
 ```
 

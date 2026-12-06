@@ -1,0 +1,13 @@
+{% set hints = {
+  "pdf_escaneado": "Si tienes la carta original en PDF (por ejemplo, descargada de la sede electrónica), súbela; o pega aquí su texto.",
+  "fichero_demasiado_grande": "Sube solo la carta, o pega su texto.",
+  "demasiadas_paginas": "Sube solo las páginas de la carta, o pega su texto.",
+  "pdf_invalido": "Comprueba que el fichero es un PDF y que se abre bien, o pega el texto de la carta.",
+  "fuga_detectada": "Puedes pegar el texto de la carta quitando antes tus datos personales (nombre, DNI, matrícula, dirección).",
+  "fallo_llm": "No es un problema de tu carta: vuelve a intentarlo dentro de un rato.",
+} %}
+<div class="card card-error" role="alert" data-error="{{ result.error.value }}">
+  <h2>No hemos podido explicar la carta</h2>
+  <p>{{ result.message }}</p>
+  {% if hints[result.error.value] %}<p>{{ hints[result.error.value] }}</p>{% endif %}
+</div>

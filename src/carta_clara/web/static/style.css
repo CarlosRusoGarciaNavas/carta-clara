@@ -1,0 +1,147 @@
+/* Carta Clara: mobile first, one column, no framework. Colors meet WCAG AA on white. */
+:root {
+  --text: #1a1a1a;
+  --muted: #4a4a4a;
+  --bg: #f6f6f4;
+  --card: #ffffff;
+  --border: #d4d4d0;
+  --accent: #1f4fbf;
+  --yes: #8a3b00;
+  --yes-bg: #fff3e6;
+  --no: #1d6b2f;
+  --no-bg: #eaf6ec;
+  --review: #6b4e00;
+  --review-bg: #fff8db;
+  --error: #a3161a;
+  --error-bg: #fdecec;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; background: var(--card); padding: .5rem 1rem; z-index: 1; }
+
+.site-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1rem;
+}
+.brand { margin: 0 0 .25rem; font-weight: 700; font-size: 1.2rem; }
+.brand a { color: var(--text); text-decoration: none; }
+.notices { margin: 0; padding: 0; list-style: none; font-size: .9rem; color: var(--muted); }
+.notices li + li { margin-top: .15rem; }
+
+main { max-width: 46rem; margin: 0 auto; padding: 1rem; }
+
+h1 { font-size: 1.6rem; line-height: 1.25; margin: .5rem 0; }
+h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+.lead { color: var(--muted); }
+
+.letter-form, .card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.hint { font-size: .9rem; color: var(--muted); margin: 0 0 .5rem; }
+.or { text-align: center; color: var(--muted); margin: .75rem 0; }
+
+input[type="file"] { width: 100%; min-height: 44px; font-size: 1rem; }
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+button[type="submit"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button[disabled] { opacity: .6; cursor: progress; }
+
+.loading { display: none; margin: .75rem 0 0; color: var(--muted); }
+.loading.htmx-request { display: block; }
+
+.alert { color: var(--error); margin: .75rem 0 0; }
+
+.result:focus { outline: none; }
+
+.verdict { border-width: 2px; }
+.verdict h2 { font-size: 1.45rem; }
+.verdict-si { border-color: var(--yes); background: var(--yes-bg); }
+.verdict-si h2 { color: var(--yes); }
+.verdict-no { border-color: var(--no); background: var(--no-bg); }
+.verdict-no h2 { color: var(--no); }
+.verdict-revisar { border-color: var(--review); background: var(--review-bg); }
+.verdict-revisar h2 { color: var(--review); }
+.verdict-sentence { font-size: 1.1rem; }
+
+.card-error { border-color: var(--error); background: var(--error-bg); }
+.card-error h2 { color: var(--error); }
+
+.choice-intro { margin: 0 0 .5rem; }
+.options { padding-left: 1.25rem; margin: 0; }
+.option + .option { margin-top: 1rem; }
+.option-description { margin: 0 0 .25rem; font-weight: 600; }
+.plain { list-style: none; padding: 0; margin: 0; }
+.plain li + li { margin-top: 1rem; }
+.plain p { margin: 0 0 .25rem; }
+
+.deadline { margin: 0 0 .25rem; }
+.deadline span { font-weight: 600; }
+
+.quote {
+  margin: .25rem 0 0;
+  padding: .5rem .75rem;
+  border-left: 4px solid var(--border);
+  background: var(--bg);
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+.quote-label { display: block; font-size: .8rem; color: var(--muted); }
+.hidden-data { font-size: .85em; font-style: italic; color: var(--muted); }
+
+.badge {
+  display: inline-block;
+  padding: 0 .5rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--no);
+  background: var(--no-bg);
+  border: 1px solid var(--no);
+  border-radius: 999px;
+}
+
+@media (min-width: 48rem) {
+  .site-header { padding: 1rem 2rem; }
+  h1 { font-size: 2rem; }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carta Clara — entiende tu multa de tráfico</title>
+  <meta name="description" content="Explica en lenguaje claro tu carta de multa de tráfico, con citas literales de la carta.">
+  {# 422 and 503 carry a result view (typed error), so HTMX swaps them in like a 200. #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"503","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  {# htmx 2.0.4, vendored (no CDN: no third party sees the visit). Source:
+     https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js; SRI hash checked against the official
+     htmx docs for v2.0.4 (www/content/docs.md at tag v2.0.4). Update both together. #}
+  <script src="{{ url_for('static', path='htmx.min.js') }}"
+          integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <p class="brand"><a href="/">Carta Clara</a></p>
+    <ul class="notices" aria-label="Avisos">
+      <li><strong>No es asesoramiento legal.</strong> Ante cualquier duda, consulta con el organismo que te envía la carta.</li>
+      <li><strong>No guardamos tu carta;</strong> los datos personales se eliminan antes de procesarla.</li>
+    </ul>
+  </header>
+  <main id="contenido">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

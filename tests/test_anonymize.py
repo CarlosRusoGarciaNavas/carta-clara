@@ -55,6 +55,9 @@ POSITIVES: list[tuple[str, str, str]] = [
     ("CP", "CP 08001 Barcelona", "08001"),
     ("CP", "código postal: 52006", "52006"),
     ("CP", "C.P.46380 Cheste", "46380"),
+    ("REFERENCIA", "Identificación: 0118260423 | Importe: 50,00 €", "0118260423"),
+    ("REFERENCIA", "IDENTIFICACION : 011 826 0423", "011 826 0423"),
+    ("REFERENCIA", "Clave de liquidación: K1610126009918834", "K1610126009918834"),
     ("EXPEDIENTE", "Expediente nº 2026/001234 de tráfico", "2026/001234"),
     ("EXPEDIENTE", "Nº Expte.: SAN-2026-0457", "SAN-2026-0457"),
     ("EXPEDIENTE", "expediente sancionador número 7781/26.", "7781/26"),
@@ -80,6 +83,9 @@ POSITIVES: list[tuple[str, str, str]] = [
 
 # Text that must come out unchanged: useful data, legal references, amounts, dates.
 NEGATIVES: list[tuple[str, str]] = [
+    ("REFERENCIA", "Identificación del conductor: 20 días naturales"),
+    ("REFERENCIA", "Identificación: 20 días naturales desde la notificación"),
+    ("REFERENCIA", "la clave de liquidación figura en el reverso"),
     ("DNI", "SANCIÓN: 100 €. PUNTOS: 0."),
     ("DNI", "Resolución de fecha 10/09/2026."),
     ("DNI", "Importe 12345678 euros"),
@@ -167,7 +173,7 @@ def test_every_category_has_positive_and_negative_examples() -> None:
     positive = {category for category, _, _ in POSITIVES}
     negative = {category for category, _ in NEGATIVES}
     assert positive == negative
-    assert len(positive) == 11
+    assert len(positive) == 12
 
 
 @pytest.mark.parametrize(

@@ -137,9 +137,7 @@ class Appeal(_Model):
     deadline_text: str | None = Field(
         default=None, description="Plazo tal como lo expresa la carta, sin calcular fechas."
     )
-    optional: bool = Field(
-        description="True si el recurso es opcional (p. ej. resolución favorable)."
-    )
+    optional: bool = Field(description="Siempre true: recurrir es opcional en cualquier carta.")
     quote: Quote
 
 
@@ -375,11 +373,11 @@ class GoldAmount(_Model):
 
 
 class GoldAppeal(_Model):
-    """An appeal the letter mentions."""
+    """An appeal the letter mentions. Appealing is always optional."""
 
     kind: str
     deadline_text: str | None = None
-    optional: bool
+    optional: Literal[True]
     quote: str
 
 
@@ -406,10 +404,15 @@ addresses)."""
 
 
 class GoldPii(_Model):
-    """A personal identifier, recorded only by its marker in the anonymized text."""
+    """A personal identifier of the letter.
+
+    Letters that are not synthetic record only its marker in the anonymized text. Synthetic
+    letters also record its fictitious `value`, as written in the letter, to measure leaks.
+    """
 
     category: str
     marker: Annotated[str, StringConstraints(pattern=r"^\[[A-Z]+_\d+\]$")]
+    value: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)] | None = None
 
     @model_validator(mode="after")
     def _marker_matches_category(self) -> "GoldPii":
@@ -425,6 +428,9 @@ class GoldCase(_Model):
 
     id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9\-]+$")]
     source: GoldSource
+    origin: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)] = Field(
+        description="Where the letter comes from: URL and date, or what it was written from."
+    )
     synthetic: bool
     supported: bool
     complete: bool = Field(
@@ -446,6 +452,16 @@ class GoldCase(_Model):
     def _synthetic_matches_source(self) -> "GoldCase":
         if self.synthetic != (self.source is GoldSource.SYNTHETIC):
             raise ValueError("'synthetic' must be true if and only if source is 'sintetico'")
+        return self
+
+    @model_validator(mode="after")
+    def _pii_values_only_if_synthetic(self) -> "GoldCase":
+        """A real value must never enter the repo; a fictitious one is needed to find leaks."""
+        if self.synthetic:
+            if not self.pii or any(pii.value is None for pii in self.pii):
+                raise ValueError("a synthetic letter needs 'pii', each with its 'value'")
+        elif any(pii.value is not None for pii in self.pii):
+            raise ValueError("'pii.value' is only allowed in synthetic letters")
         return self
 
     def literals(self) -> list[str]:

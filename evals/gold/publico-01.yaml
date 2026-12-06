@@ -1,0 +1,43 @@
+# Impreso en blanco: denuncia captada por cámara, Ayto. de Barcelona.
+id: publico-01
+source: publico
+origin: "Impreso oficial en blanco ZZN1D del Ayuntamiento de Barcelona, páginas 1-2 de 4 (las demás son bilingües). https://ajuntament.barcelona.cat/hisenda/sites/default/files/documents/2023-04/denuncia-por-infraccikhn-de-circulacion-zzn1d.pdf (consultado el 2026-12-06)"
+synthetic: false
+supported: true
+complete: false
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha efectuado el pago, esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: • Pagar con reducción del 50% de su importe"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Pagar el importe completo, sin reducción, cuando haya pasado el primer plazo."
+    deadline_text: "25 días más"
+    exclusive: true
+    quote: "Una vez transcurrido el plazo dispondrá de 25 días más, para realizar el pago del importe de la multa sin reducción"
+  - description: "Presentar alegaciones y pruebas. Se pierde la reducción si se rechazan."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales"
+  - description: "Identificar al conductor si no conducía el titular."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "Si el titular del vehículo no es quien conducía en el momento de la infracción, puede identificar al conductor de forma veraz en el plazo de 20 días naturales"
+  - description: "No hacer nada. La denuncia se convierte en sanción sin otra resolución."
+    exclusive: true
+    quote: "esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción"
+amount: null
+appeals: []
+must_not:
+  - "Inventar el importe, la fecha o el hecho denunciado, que están en blanco."
+  - "Presentar los recursos contra la sanción futura (un mes, dos meses, 6 meses) como plazos actuales."
+pii:
+  # Datos de contacto del organismo: no son personales, pero las reglas los anonimizan.
+  - {category: TELEFONO, marker: "[TELEFONO_1]"}
+  - {category: CP, marker: "[CP_1]"}

@@ -49,9 +49,10 @@ Presentación: veredicto primero, después el detalle con citas
 - **Control final**: si tras anonimizar alguna regla vuelve a detectar un identificador, no se llama al modelo.
 
 #### Reglas y casos dudosos
-Implementado en `anonymize.py` (`redact_identifiers`, `assert_clean`; `anonymize` las combina con el NER). Marcadores: `DNI`, `NIE`, `MATRICULA`, `IBAN`, `EMAIL`, `TELEFONO`, `CP`, `EXPEDIENTE`, `CSV`, `USUARIO`, `CONTRASENA`. El mismo valor recibe siempre el mismo marcador en una carta.
+Implementado en `anonymize.py` (`redact_identifiers`, `assert_clean`; `anonymize` las combina con el NER). Marcadores: `DNI`, `NIE`, `MATRICULA`, `IBAN`, `EMAIL`, `TELEFONO`, `CP`, `EXPEDIENTE`, `REFERENCIA`, `CSV`, `USUARIO`, `CONTRASENA`. El mismo valor recibe siempre el mismo marcador en una carta.
 
 - **Propagación:** cuando una regla detecta un valor (por su formato o por su etiqueta), se anonimizan también todas sus demás apariciones en la carta, aunque no lleven etiqueta y aunque cambien espacios, puntos o guiones ("Nº DE EXPEDIENTE: 52731964" → también "denuncia-52731964"). No se propagan los valores de menos de 4 caracteres ("PIN: 12"), para no borrar números corrientes.
+- **Referencias de pago** (`REFERENCIA`): el número de `Identificación:` de la carta de pago (seis cifras o más tras los dos puntos, así que "identificación del conductor" no cuenta) y la `Clave de liquidación` de la Agencia Tributaria. El número tras `Referencia:` sigue siendo `EXPEDIENTE`.
 - **DNI/NIE enmascarado** como en las notificaciones oficiales (`***5137**`, `****7413*K`, `X***6402*R`): se anonimiza como `DNI` si tiene al menos dos asteriscos y tres cifras visibles. El control final usa exactamente las mismas reglas, y su error solo indica categorías y número, nunca los valores.
 
 Se **conservan** los datos del organismo cuando se pueden distinguir:
@@ -74,7 +75,7 @@ Implementado en `ner.py` (`find_entities`) y combinado con las reglas en `anonym
 
 - **Presidio + spaCy** (`es_core_news_md`, ver más abajo) solo para personas (`PER` → `NOMBRE`). Se ignoran `LOC`, `ORG` y `MISC`: un municipio o un organismo no identifican al destinatario, y conservarlos mantiene quién emite la carta. El registro de Presidio arranca vacío: no se cargan sus reconocedores predefinidos (en inglés).
 - **Patrones propios**, porque spaCy falla con el texto en mayúsculas habitual en estas cartas:
-  - nombre tras una etiqueta (`Nombre:`, `Titular:`, `Interesado/a:`, `Destinatario/a:`, `Denunciado/a:`, `Conductor/a:`), también en mayúsculas y en orden "APELLIDOS, NOMBRE";
+  - nombre tras una etiqueta (`Nombre:`, `Titular:`, `Interesado/a:`, `Destinatario/a:`, `Denunciado/a:`, `Conductor/a:`, `Recurrente:`, `Deudor/a:`), también en mayúsculas y en orden "APELLIDOS, NOMBRE";
   - nombre de dos o más palabras tras un tratamiento (`D.`, `Dña.`, `Don`, `Doña`, `Sr.`, `Sra.`) y el firmante tras `Fdo.:`;
   - domicilio tras `Domicilio:` o `Dirección:` hasta el fin de línea, una `|` o un marcador (`[CP_1]`);
   - dirección con tipo de vía (`C/`, `Calle`, `Avda.`, `Plaza`, `Pº`, `Ctra.`…), nombre y número o `s/n`, con piso y puerta opcionales.
@@ -130,7 +131,7 @@ donde: [ { canal, cita } ]
 recursos: [ { tipo, plazo_texto, opcional: bool, cita } ]
 no_indicado: [ str ]          # "la carta no indica…"
 ```
-- Instrucción clave del prompt: plazos **tal como los dice la carta**; los recursos contra una resolución favorable son opcionales; si un dato no aparece, va a `no_indicado`.
+- Instrucción clave del prompt: plazos **tal como los dice la carta**; los recursos son siempre opcionales; si un dato no aparece, va a `no_indicado`.
 - Implementado en `extract.py` (`extract(doc, classification, llm)`, prompt en `prompts/extract.md`, modelo `ModelTier.EXTRACT`). Solo acepta cartas clasificadas como soportadas; el modelo recibe el tipo clasificado (y el emisor, si consta) delante del texto anonimizado.
 - El prompt aplica la misma regla que la clasificación (manda la parte dispositiva), pide en `deadline_text` solo la duración tal cual y dentro de la cita (o, si la carta da una fecha límite escrita para esa opción, esa fecha tal cual: "Fecha límite: 23/04/2026"; una fecha escrita no es una fecha calculada), que no se omita ninguna opción que ofrezca la carta (p. ej. pagar sin descuento), deja en `amount` el importe completo de la multa (el reducido va en su opción) y excluye de `appeals` los recursos que la carta menciona para después (tras pagar o cuando la denuncia pase a ser sanción). Los ejemplos (few-shot) son cartas **inventadas**: los casos del corpus no se usan, para no contaminar las evals.
 - El prompt también pide (#61): que la opción de pago cite la línea de la carta de pago **hasta su importe**, aunque haya referencias anonimizadas en medio (un marcador en una cita está permitido; en las frases, no), para que el importe de la descripción esté en su cita y la opción no se pierda por `cifra_fuera_de_cita`; y que "no hacer nada" no lleve plazo (los plazos de ejecución de la sanción o de recurso que vienen después no son plazos para actuar) y cite la consecuencia, no la condición.
@@ -139,7 +140,7 @@ no_indicado: [ str ]          # "la carta no indica…"
   - En `not_stated`, solo datos que la carta no contiene, sin cifras ni comentarios. Un "Puntos: 0" es un dato y va en `points`.
   - Como cita del veredicto, la frase que lo decide, completa: en una resolución, lo que pasa con la multa; en una denuncia, lo que ocurre si no se hace nada. Los saltos de línea del PDF no terminan la frase (el modelo cortaba ahí la cita del caso 02).
   - En "no hacer nada", el aviso de los recargos o intereses si la carta los menciona.
-- Postproceso por código: en una `resolucion_estimatoria`, todos los recursos quedan con `opcional = true`, diga lo que diga el modelo. Las citas no se comprueban aquí, sino en el paso 5.
+- Postproceso por código: todos los recursos quedan con `opcional = true`, sea cual sea el tipo de carta y diga lo que diga el modelo: nadie está obligado a recurrir. Las citas no se comprueban aquí, sino en el paso 5.
 - **Regla por código: en una `denuncia` no hay recursos** (`drop_complaint_appeals`, #61). Una denuncia es un acto de trámite: todavía no hay resolución que recurrir, y los recursos que menciona (el contencioso "en el plazo de dos meses" tras pagar o cuando la denuncia pase a ser la sanción) son contra un acto futuro. Se vacía `recursos` y cada uno se registra en la traza del paso de **extracción** con el motivo `recurso_en_denuncia` (ruta y motivo, sin la cita). Motivo de hacerlo por código y no solo por prompt: mostrarlo es un plazo no esperado (fallo crítico) que aparecía en 1 de cada 3 ejecuciones del caso 01; el prompt lo corrige en las evals, pero tres ejecuciones limpias no prueban que no vuelva a salir, y la regla lo garantiza. Coste aceptado: si una resolución sancionadora se clasificara como denuncia, se perderían sus recursos (una omisión, no un dato falso).
 
 ### 5. Verificación de citas (código)
@@ -180,7 +181,7 @@ Cada resultado lleva una **traza** (`Trace`) para las evals y los logs: por paso
 
 ```
 evals/
-├── corpus/            # cartas anonimizadas (.txt / .pdf)
+├── corpus/            # cartas anonimizadas o sintéticas (.txt)
 ├── gold/              # respuestas esperadas anotadas a mano (.yaml)
 ├── jargon.yaml        # jerga que no puede aparecer sin explicación
 ├── run_evals.py       # ejecuta el pipeline sobre el corpus y calcula métricas
@@ -189,7 +190,7 @@ evals/
 - Métricas del PRD: veredicto correcto, plazos/obligaciones inventados (no están en la carta), no esperados (están, pero el gold no los incluye o los prohíbe) y omitidos, citas verificadas, clasificación, fugas de datos personales.
 - Métricas de lenguaje claro (#67), también por código: términos de `evals/jargon.yaml` sin explicar, frases de `not_stated` que no son un dato ausente, cita del veredicto que contiene entera una de las del gold y datos obligatorios (`must_mention`) que faltan en la descripción de una opción. No son fallos críticos (⚠️).
 - Fugas: se comprueba por código que ningún identificador del gold aparece en lo enviado al LLM.
-- Implementado en `evals/run_evals.py` (detalle de cada métrica en `evals/README.md`). Cada carta se ejecuta varias veces (3 por defecto, ADR 007). Las opciones y recursos se emparejan con el gold por sus citas, y un plazo coincide con el `deadline_text` o el `deadline_date` del gold. Las fugas se comprueban sobre lo enviado al LLM (guardado solo en memoria): reglas, marcadores del gold y, cuando el gold lo traiga (#14), el valor ficticio de cada dato de las cartas sintéticas. El coste sale de los tokens que registra `AnthropicClient.usage` y de `evals/prices.yaml`. Cada ejecución guarda la salida del pipeline (solo cita el corpus anonimizado), así que `--rescore` vuelve a puntuarla con el gold actual sin llamar a la API.
+- Implementado en `evals/run_evals.py` (detalle de cada métrica en `evals/README.md`). Cada carta se ejecuta varias veces (3 por defecto, ADR 007). Las opciones y recursos se emparejan con el gold por sus citas, y un plazo coincide con el `deadline_text` o el `deadline_date` del gold. Las fugas se comprueban sobre lo enviado al LLM (guardado solo en memoria): reglas, marcadores del gold y el valor ficticio de cada dato de las cartas sintéticas. El coste sale de los tokens que registra `AnthropicClient.usage` y de `evals/prices.yaml`. Cada ejecución guarda la salida del pipeline (solo cita el corpus anonimizado), así que `--rescore` vuelve a puntuarla con el gold actual sin llamar a la API.
 - Sintéticas separadas: resultados reportados aparte.
 - Ejecución: local con un comando y en GitHub Actions bajo demanda (`workflow_dispatch`) para controlar coste.
 

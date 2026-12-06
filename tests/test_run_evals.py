@@ -127,6 +127,35 @@ def test_gold_answer_meets_every_metric(case_id: str) -> None:
     assert case.plain_language_failures == []
 
 
+def test_whole_corpus_meets_every_metric_with_its_gold_answers() -> None:
+    # Checks the gold against the pipeline: every annotated answer passes the verification.
+    cases = []
+    for gold, text in CASES.values():
+        responses: dict[type, object] = {Classification: _classification(gold)}
+        if gold.supported:
+            responses[Explanation] = _explanation(gold)
+        llm = FakeLLMClient(responses)  # type: ignore[arg-type]
+        cases.append(evaluate_case(gold, text, llm, runs=1, prices=PRICES))
+
+    assert {c.id: c.critical for c in cases if c.critical} == {}
+    assert {c.id: c.runs[0].dropped for c in cases if c.runs[0].dropped} == {}
+    assert {c.id: c.runs[0].omitted for c in cases if c.runs[0].omitted} == {}
+    assert {c.id: f for c in cases if (f := c.plain_language_failures)} == {}
+
+    report = run_evals.build_report(cases, runs=1, models={"extract": "fake"}, date="2026-12-06")
+    assert report.real is not None and report.synthetic is not None
+    assert report.real.leaks == report.synthetic.leaks == 0
+    assert report.real.classification_accuracy == report.synthetic.classification_accuracy == 1.0
+    assert report.real.verdict_accuracy == report.synthetic.verdict_accuracy == 1.0
+
+
+def test_unredacted_synthetic_letter_counts_as_a_leak() -> None:
+    gold, text = CASES["sintetico-01"]
+    leaks = find_leaks([SentText(tier=ModelTier.EXTRACT, text=text)], text, gold)
+
+    assert {f"valor:{pii.marker}" for pii in gold.pii} <= set(leaks)
+
+
 def test_full_run_report_has_no_critical_failures() -> None:
     gold_1, _ = CASES["caso-01"]
     gold_2, _ = CASES["caso-02"]
@@ -172,10 +201,27 @@ def test_wrong_no_verdict_is_critical_and_marked_red() -> None:
     assert f"{CRITICAL} **caso-01** — ejecución 1: veredicto `no` incorrecto" in markdown
 
 
-def test_appeals_of_favorable_resolution_as_tasks_are_unexpected() -> None:
+@pytest.mark.parametrize("case_id", ["caso-02", "sintetico-06"])
+def test_appeal_shown_as_a_task_is_unexpected(case_id: str) -> None:
+    # `extract` always marks appeals as optional, so the flag is put back into the output to
+    # test the scoring, in a favorable resolution and in a sanction.
+    gold, text = CASES[case_id]
+    output = _evaluate(case_id).runs[0].output
+    assert isinstance(output, SupportedResult)
+    appeals = list(output.explanation.appeals)
+    appeals[0] = appeals[0].model_copy(update={"optional": False})
+    explanation = output.explanation.model_copy(update={"appeals": appeals})
+    shown = output.model_copy(update={"explanation": explanation})
+
+    invented, unexpected, _ = run_evals._compare_items(shown, gold, run_evals.letter_text(text))
+
+    assert invented == []
+    assert unexpected == ["appeals[0]: recurso presentado como tarea"]
+
+
+def test_appeal_of_favorable_resolution_as_an_option_is_unexpected() -> None:
     gold, _ = CASES["caso-02"]
     explanation = _explanation(gold)
-    explanation.appeals[0] = explanation.appeals[0].model_copy(update={"optional": False})
     explanation.options.append(
         Option(
             description="Recurrir.",
@@ -184,9 +230,8 @@ def test_appeals_of_favorable_resolution_as_tasks_are_unexpected() -> None:
             quote=gold.appeals[0].quote,
         )
     )
-    # Misclassified as a sanction, so `extract` does not force the appeals to optional.
     # A "si" verdict is not needed: an option alone is an unexpected obligation.
-    case = _evaluate("caso-02", explanation, document_type=DocumentType.SANCTION_RESOLUTION)
+    case = _evaluate("caso-02", explanation)
     result = case.runs[0]
 
     # Everything shown is in the letter (it passed verification): unexpected, not invented.
@@ -194,7 +239,6 @@ def test_appeals_of_favorable_resolution_as_tasks_are_unexpected() -> None:
     assert result.unexpected == [
         "options[0]: opción sin pareja en el gold",
         "options[0]: plazo sin pareja en el gold",
-        "appeals[0]: recurso opcional presentado como tarea",
     ]
     markdown = render_markdown(run_evals.build_report([case], runs=1, models={}, date="d"))
     assert f"{CRITICAL} **caso-02** — ejecución 1: no esperado (options[0]" in markdown
@@ -721,7 +765,7 @@ def test_rescore_uses_the_current_gold(tmp_path: Path) -> None:
     gold_dir = tmp_path / "gold"
     gold_dir.mkdir()
     for gold, _ in CASES.values():
-        data = gold.model_dump(mode="json", exclude_none=True)
+        data = gold.model_dump(mode="json")
         if gold.id == "caso-02":
             data["verdict"]["action"] = "si"  # the saved "no" is now a critical failure
         (gold_dir / f"{gold.id}.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")

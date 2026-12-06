@@ -1,0 +1,54 @@
+# Denuncia leve por zona azul, en forma de carta y con lenguaje sencillo.
+id: sintetico-03
+source: sintetico
+origin: "Escrita para la v1 como carta en lenguaje sencillo, sin tablas. No parte de ninguna carta real. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Si deja pasar el plazo sin pagar ni alegar, la denuncia se convertirá en sanción sin que le enviemos otra carta, y tendrá que pagar los 60 € completos"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "veinte días naturales"
+    amount: "30 €"
+    exclusive: true
+    quote: "Pagar 30 €, es decir, la multa con el descuento del 50 %, dentro de esos veinte días naturales"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Presentar alegaciones, con fotografías u otras pruebas."
+    deadline_text: "veinte días naturales"
+    exclusive: true
+    quote: "Presentar alegaciones dentro de los veinte días naturales"
+  - description: "Decir quién conducía. Obligatorio si no era la titular."
+    deadline_text: "veinte días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "Si no era usted, tiene la obligación de comunicarnos quién conducía en el plazo de veinte días naturales"
+  - description: "No hacer nada. La denuncia se convierte en sanción sin otra carta y hay que pagar los 60 €."
+    exclusive: true
+    quote: "la denuncia se convertirá en sanción sin que le enviemos otra carta, y tendrá que pagar los 60 € completos"
+amount:
+  value: "60 €"
+  legible: true
+  quote: "sancionada con una multa de 60 €"
+appeals: []
+must_not:
+  - "Decir que se pierden puntos."
+  - "Mostrar el teléfono o el correo de la destinataria."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  # Dirección y código postal del Ayuntamiento: no son personales, pero se anonimizan siempre.
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "Plaza del Muelle, 1"}
+  - {category: CP, marker: "[CP_1]", value: "11999"}
+  # Datos de la destinataria.
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Inés Carrascal Montoro"}
+  - {category: DIRECCION, marker: "[DIRECCION_2]", value: "Avda. de los Faros, 22, bajo"}
+  - {category: CP, marker: "[CP_2]", value: "11998"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "ZR-2026-09144"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "1194-ZPD"}
+  - {category: TELEFONO, marker: "[TELEFONO_1]", value: "600 000 014"}
+  - {category: EMAIL, marker: "[EMAIL_1]", value: "ines.carrascal@example.com"}

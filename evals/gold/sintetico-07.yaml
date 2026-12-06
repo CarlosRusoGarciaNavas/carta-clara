@@ -1,0 +1,47 @@
+# Resolución sancionadora de la DGT, sin alegaciones previas.
+id: sintetico-07
+source: sintetico
+origin: "Escrita para la v1 imitando la estructura de una resolución de la DGT. No parte de ninguna carta real."
+synthetic: true
+supported: true
+document_type: resolucion_sancionadora
+verdict:
+  action: si
+  quotes:
+    - "ACUERDA imponerle una sanción de 500 euros y la pérdida de 6 puntos por la comisión de una infracción muy grave"
+    - "Debe pagar los 500 euros dentro de los 15 días naturales siguientes a la fecha en que la sanción sea firme"
+options:
+  - description: "Pagar los 500 euros. Si no se paga, la Agencia Tributaria los cobra a la fuerza con un recargo."
+    deadline_text: "15 días naturales"
+    amount: "500 euros"
+    exclusive: false
+    mandatory: true
+    quote: "Debe pagar los 500 euros dentro de los 15 días naturales siguientes a la fecha en que la sanción sea firme"
+    must_mention:
+      - ["recargos", "recargo"]
+amount:
+  value: "500 euros"
+  legible: true
+  quote: "imponerle una sanción de 500 euros"
+appeals:
+  - kind: reposición
+    deadline_text: un mes
+    optional: true
+    quote: "Puede presentar un recurso de reposición en el plazo de un mes"
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "acudir directamente al Juzgado de lo Contencioso-Administrativo en el plazo de dos meses"
+must_not:
+  - "Ofrecer el pago con descuento, que la carta descarta."
+  - "Calcular la fecha en que la sanción será firme."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Tomás Arizmendi Lozoya"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "C/ Fuente del Chorro nº 18"}
+  - {category: CP, marker: "[CP_1]", value: "44999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "44-207-331.902-8"}
+  - {category: DNI, marker: "[DNI_1]", value: "99683715J"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "5573 ZVW"}

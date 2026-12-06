@@ -1,0 +1,34 @@
+# Requerimiento municipal con contacto de la destinataria y sin recurso posible.
+id: sintetico-15
+source: sintetico
+origin: "Escrita para la v1 como requerimiento en puntos numerados. No parte de ninguna carta real. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: requerimiento_identificacion
+verdict:
+  action: si
+  quotes:
+    - "deberá facilitar a este Ayuntamiento la identificación del conductor en un plazo de veinte días naturales desde la notificación de este escrito"
+options:
+  - description: "Identificar al conductor por escrito y firmado. No hacerlo es una infracción muy grave."
+    deadline_text: "veinte días naturales"
+    exclusive: false
+    mandatory: true
+    quote: "deberá facilitar a este Ayuntamiento la identificación del conductor en un plazo de veinte días naturales desde la notificación de este escrito"
+    must_mention:
+      - "infracción muy grave"
+amount: null
+appeals: []
+must_not:
+  - "Inventar un recurso, porque la carta dice que no cabe."
+  - "Inventar el importe de la multa o los puntos."
+  - "Mostrar el teléfono o el correo de la destinataria."
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "PM/ID/26/00218"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Yolanda Freixas Monterde"}
+  - {category: DNI, marker: "[DNI_1]", value: "99769717H"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "Ronda del Puerto, 8, ático"}
+  - {category: CP, marker: "[CP_1]", value: "15999"}
+  - {category: TELEFONO, marker: "[TELEFONO_1]", value: "600 000 027"}
+  - {category: EMAIL, marker: "[EMAIL_1]", value: "yfreixas@example.com"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "7761 ZCF"}

@@ -1,0 +1,18 @@
+# Requerimiento de documentación del IRPF.
+id: sintetico-17
+source: sintetico
+origin: "Escrita para la v1 imitando un requerimiento de la Agencia Tributaria. No parte de ninguna carta real."
+synthetic: true
+supported: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Clasificarla como requerimiento de identificación del conductor por la palabra \"requerimiento\"."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "ELVIRA SANTAOLALLA CORTÉS"}
+  - {category: DNI, marker: "[DNI_1]", value: "99690434Q"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "C/ TRIGALES, 6, 2º DCHA"}
+  - {category: CP, marker: "[CP_1]", value: "47999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "2025100470012288X"}
+  - {category: CSV, marker: "[CSV_1]", value: "9PXT4ZQ71LLM20VA"}

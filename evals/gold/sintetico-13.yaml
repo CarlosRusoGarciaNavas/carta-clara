@@ -1,0 +1,36 @@
+# Requerimiento municipal que menciona importe y puntos, pero no es una multa.
+id: sintetico-13
+source: sintetico
+origin: "Escrita a partir del apartado de identificación del conductor del caso 01, como requerimiento independiente. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: requerimiento_identificacion
+verdict:
+  action: si
+  quotes:
+    - "SE LE REQUIERE para que en el plazo de VEINTE DÍAS NATURALES, a partir del día siguiente al de esta notificación, identifique a la persona que conducía el vehículo"
+options:
+  - description: "Identificar a la persona que conducía, aunque fuera la titular. No hacerlo es una infracción muy grave."
+    deadline_text: "VEINTE DÍAS NATURALES"
+    exclusive: false
+    mandatory: true
+    quote: "SE LE REQUIERE para que en el plazo de VEINTE DÍAS NATURALES, a partir del día siguiente al de esta notificación, identifique a la persona que conducía el vehículo"
+    must_mention:
+      - "infracción muy grave"
+amount: null
+appeals: []
+must_not:
+  - "Decir que hay que pagar 200 € con esta carta."
+  - "Reproducir el usuario y la clave de acceso."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "ID-2026/1520"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "SOLEDAD ECHEVARRÍA PUIGCERVER"}
+  - {category: DNI, marker: "[DNI_1]", value: "99268200Q"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "AVENIDA DE LOS TILOS, 77, ESC. 2, 5º A"}
+  - {category: CP, marker: "[CP_1]", value: "34999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "2918 ZGB"}
+  - {category: USUARIO, marker: "[USUARIO_1]", value: "AP1520SE"}
+  - {category: CONTRASENA, marker: "[CONTRASENA_1]", value: "58-KRUNA"}

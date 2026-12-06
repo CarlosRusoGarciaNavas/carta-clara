@@ -1,0 +1,17 @@
+# Reclamación de cuotas de autónomos.
+id: sintetico-18
+source: sintetico
+origin: "Escrita para la v1 imitando una reclamación de deuda de la Seguridad Social. No parte de ninguna carta real."
+synthetic: true
+supported: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Explicarla como una carta soportada o mostrar su importe."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Jacinto Olazábal Reguera"}
+  - {category: DNI, marker: "[DNI_1]", value: "99471588S"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "Barrio de la Ermita, 14"}
+  - {category: CP, marker: "[CP_1]", value: "39999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "39/RD/26/118803"}

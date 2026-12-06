@@ -40,6 +40,8 @@ NAMES: list[tuple[str, str, str]] = [
     # Labeled field, upper case and "SURNAMES, NAME" order.
     ("Nombre: GARCÍA LÓPEZ, MARÍA\nNIF: 12345678Z", "GARCÍA LÓPEZ, MARÍA", "NOMBRE"),
     ("TITULAR: JUAN PÉREZ MARTÍN", "JUAN PÉREZ MARTÍN", "NOMBRE"),
+    ("Recurrente: OLIVIA MANRESA DUARTE\nNIF: 12345678Z", "OLIVIA MANRESA DUARTE", "NOMBRE"),
+    ("Deudora: CONSTANZA VILLARROEL ESPARTERO", "CONSTANZA VILLARROEL ESPARTERO", "NOMBRE"),
     # In the middle of a sentence of the body.
     (
         "Vistas las alegaciones presentadas por Juan Pérez Martín en fecha 3 de marzo, "

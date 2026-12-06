@@ -116,7 +116,8 @@ _FULL_NAME = rf"{_NAME_WORD}(?:,?[ \t]+(?:{_PARTICLE}[ \t]+)*{_NAME_WORD}){{0,5}
 _NAME_LABEL = re.compile(
     r"(?:^|(?<=[;|·]))[ \t]*"
     r"(?i:Nombre(?:[ \t]+y[ \t]+apellidos)?|Apellidos[ \t]+y[ \t]+nombre|Titular|"
-    r"Interesad[oa]|Destinatari[oa]|Denunciad[oa]|Conductor(?:a)?|Remitente)"
+    r"Interesad[oa]|Destinatari[oa]|Denunciad[oa]|Conductor(?:a)?|Remitente|"
+    r"Recurrente|Deudor(?:a)?)"
     rf"[ \t]*:[ \t]*(?P<value>{_FULL_NAME})",
     re.MULTILINE,
 )

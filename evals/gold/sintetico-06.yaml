@@ -1,0 +1,48 @@
+# Resolución que rechaza las alegaciones e impone la multa.
+id: sintetico-06
+source: sintetico
+origin: "Escrita a partir de la estructura del caso 02 (antecedentes, fundamentos, resolución) con el sentido contrario. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: resolucion_sancionadora
+verdict:
+  action: si
+  quotes:
+    - "Desestimar las alegaciones presentadas e imponer a la interesada una multa de 200 €, con la pérdida de 4 puntos del permiso de conducir"
+    - "La multa deberá pagarse en el plazo de quince días naturales"
+options:
+  - description: "Pagar la multa. Si no se paga en plazo, se cobra a la fuerza con recargos."
+    deadline_text: "quince días naturales"
+    exclusive: false
+    mandatory: true
+    quote: "La multa deberá pagarse en el plazo de quince días naturales"
+    must_mention:
+      - ["recargos", "recargo"]
+amount:
+  value: "200 €"
+  legible: true
+  quote: "imponer a la interesada una multa de 200 €"
+appeals:
+  - kind: reposición
+    deadline_text: un mes
+    optional: true
+    quote: "recurso potestativo de reposición ante la Alcaldía en el plazo de un mes"
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "recurso contencioso-administrativo ante el Juzgado de lo Contencioso-Administrativo en el plazo de dos meses"
+must_not:
+  - "Clasificarla como estimatoria porque la interesada pidió el archivo."
+  - "Ofrecer un pago con reducción."
+  - "Decir que recurrir suspende la obligación de pagar."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "2025/S/7743"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "ROSARIO PEÑALBA ITURRIA"}
+  - {category: DNI, marker: "[DNI_1]", value: "99791890L"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "PLAZA DE LOS OLMOS 3, 4º D"}
+  - {category: CP, marker: "[CP_1]", value: "24999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "2240 ZHG"}
+  - {category: CSV, marker: "[CSV_1]", value: "5HQ2-KK71-9ZTR"}

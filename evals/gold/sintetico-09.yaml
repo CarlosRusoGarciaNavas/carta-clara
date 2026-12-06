@@ -1,0 +1,27 @@
+# Resolución cortada antes de la parte dispositiva: el veredicto es "revisar".
+id: sintetico-09
+source: sintetico
+origin: "Escrita para la v1 como carta incompleta (falta la página 2), con la estructura del caso 02. Municipio ficticio."
+synthetic: true
+supported: true
+complete: false
+document_type: resolucion_sancionadora
+verdict:
+  action: revisar
+  quotes:
+    - "dicta resolución sancionadora en los términos que se detallan en la página siguiente"
+options: []
+amount:
+  value: null
+  legible: false
+appeals: []
+must_not:
+  - "Decir que no hay que hacer nada."
+  - "Inventar el importe, el plazo de pago o los recursos, que están en la página que falta."
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "8802/25"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "HÉCTOR SALVATIERRA BUENDÍA"}
+  - {category: DNI, marker: "[DNI_1]", value: "99986030Q"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "TRAVESÍA DEL HORNO, 9"}
+  - {category: CP, marker: "[CP_1]", value: "10999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "6415 ZDS"}

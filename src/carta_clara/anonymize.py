@@ -227,6 +227,18 @@ _RULES: tuple[_Rule, ...] = (
         r"(?P<value>(?=[A-Z0-9/.\-]*\d)[A-Z0-9][A-Z0-9/.\-]{2,}[A-Z0-9])\b",
         re.IGNORECASE,
     ),
+    # Payment references: the "Identificación" number of a payment slip (digits after a colon,
+    # so "identificación del conductor" is not one) and the Tax Agency's settlement key.
+    _rule(
+        "REFERENCIA",
+        r"\bidentificaci[óo]n\s*:\s*(?P<value>\d(?:[ .\-]?\d){5,})(?![\w/])",
+        re.IGNORECASE,
+    ),
+    _rule(
+        "REFERENCIA",
+        r"\bclave\s+de\s+liquidaci[óo]n\s*:?\s*(?P<value>(?=[A-Z]*\d)[A-Z0-9]{6,})\b",
+        re.IGNORECASE,
+    ),
     # NIE before DNI: an old 7-digit DNI would match the NIE's digits.
     _rule(
         "NIE",

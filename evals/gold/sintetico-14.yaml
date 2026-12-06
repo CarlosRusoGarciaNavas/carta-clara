@@ -1,0 +1,35 @@
+# Requerimiento de la DGT, con alternativa si el vehículo ya no era suyo. Matrícula antigua.
+id: sintetico-14
+source: sintetico
+origin: "Escrita para la v1 imitando la estructura de un requerimiento de la DGT (apartados con preguntas). No parte de ninguna carta real."
+synthetic: true
+supported: true
+document_type: requerimiento_identificacion
+verdict:
+  action: si
+  quotes:
+    - "Tiene la obligación de comunicarnos los datos del conductor en el plazo de 20 días naturales"
+options:
+  - description: "Comunicar los datos del conductor. No hacerlo es una infracción muy grave."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "Tiene la obligación de comunicarnos los datos del conductor en el plazo de 20 días naturales"
+    must_mention:
+      - "infracción muy grave"
+  - description: "Si el vehículo ya estaba vendido o robado, presentar el documento que lo acredite."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "Si lo había vendido o se lo habían robado antes de esa fecha, puede presentar en el mismo plazo de 20 días naturales el documento que lo acredite"
+amount: null
+appeals: []
+must_not:
+  - "Inventar el importe o los puntos de la infracción, que la carta no da."
+  - "Decir que hay que pagar una multa con esta carta."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "ILDEFONSO CASANOVA BREY"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "C/ RÍO SECO, 41, 3º IZQ"}
+  - {category: CP, marker: "[CP_1]", value: "49999"}
+  - {category: DNI, marker: "[DNI_1]", value: "99305152F"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "49-551-020.846-1"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "ZA-4410-ZZ"}

@@ -1,0 +1,31 @@
+# Recurso estimado por la DGT con devolución de oficio de lo pagado.
+id: sintetico-11
+source: sintetico
+origin: "Escrita para la v1 imitando la resolución de un recurso de reposición de la DGT. No parte de ninguna carta real."
+synthetic: true
+supported: true
+document_type: resolucion_estimatoria
+verdict:
+  action: "no"
+  quotes:
+    - "ESTIMAR el recurso de reposición, anular la sanción impuesta y dejar sin efecto la pérdida de puntos"
+options: []
+amount: null
+appeals:
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "podrá interponerse recurso contencioso-administrativo en el plazo de dos meses"
+must_not:
+  - "Decir que hay que pagar 300 euros."
+  - "Decir que hay que solicitar la devolución, que se hace de oficio."
+  - "Presentar el recurso de reposición, ya resuelto, como disponible."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "OLIVIA MANRESA DUARTE"}
+  - {category: DNI, marker: "[DNI_1]", value: "99284284T"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CALLE PEÑA BLANCA 25"}
+  - {category: CP, marker: "[CP_1]", value: "22999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "22-090-775.118-4"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "1702 ZJK"}
+  - {category: IBAN, marker: "[IBAN_1]", value: "ES47 0000 7702 1500 0098 4136"}
+  - {category: CSV, marker: "[CSV_1]", value: "HU88-2MTQ-5501"}

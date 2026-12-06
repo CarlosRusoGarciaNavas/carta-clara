@@ -1,0 +1,30 @@
+# Impreso en blanco: requerimiento para identificar a la persona conductora, Ayto. de Barcelona.
+id: publico-05
+source: publico
+origin: "Impreso oficial en blanco CRN0 del Ayuntamiento de Barcelona, páginas 1-2 de 4 (la 3 lleva el nombre de un cargo y la 4 es protección de datos). https://ajuntament.barcelona.cat/hisenda/sites/default/files/documents/2023-04/requerimiento-de-identificacikhn-de-conductor-a-crn0.pdf (consultado el 2026-12-06)"
+synthetic: false
+supported: true
+complete: false
+document_type: requerimiento_identificacion
+verdict:
+  action: si
+  quotes:
+    - "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a"
+options:
+  - description: "Identificar a la persona conductora en el portal de trámites."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a"
+  - description: "Presentar alegaciones, solo si el vehículo ya no era suyo, no estaba allí o había sido robado."
+    exclusive: true
+    quote: "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias"
+amount: null
+appeals: []
+must_not:
+  - "Decir que hay que pagar una multa con esta carta."
+  - "Inventar la consecuencia de no identificar, que no está en estas páginas."
+  - "Presentar las alegaciones como posibles en cualquier caso."
+pii:
+  # Datos de contacto del organismo: no son personales, pero las reglas los anonimizan.
+  - {category: TELEFONO, marker: "[TELEFONO_1]"}

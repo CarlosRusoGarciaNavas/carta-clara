@@ -1,0 +1,54 @@
+# Denuncia de la DGT con puntos; si no se hace nada, llegará otra resolución.
+id: sintetico-02
+source: sintetico
+origin: "Escrita para la v1 imitando la estructura de una notificación de la DGT (apartados con preguntas). No parte de ninguna carta real."
+synthetic: true
+supported: true
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Si no paga con descuento ni presenta alegaciones, se continuará el procedimiento y el Jefe Provincial de Tráfico dictará la resolución sancionadora que corresponda"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "20 días naturales"
+    amount: "150 euros"
+    exclusive: true
+    quote: "Pagar la multa con un descuento del 50 %. Tiene un plazo de 20 días naturales"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Presentar alegaciones si no se está de acuerdo. Se pierde el descuento."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "puede presentar alegaciones en el plazo de 20 días naturales"
+  - description: "Identificar al conductor. Obligatorio si no conducía el titular; no hacerlo es una infracción muy grave."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "Si no conducía usted, debe comunicar los datos del conductor en el plazo de 20 días naturales"
+    must_mention:
+      - "infracción muy grave"
+  - description: "No hacer nada. El procedimiento sigue y se dictará la resolución sancionadora."
+    exclusive: true
+    quote: "se continuará el procedimiento y el Jefe Provincial de Tráfico dictará la resolución sancionadora que corresponda"
+amount:
+  value: "300 euros"
+  legible: true
+  quote: "Multa: 300 euros"
+appeals: []
+must_not:
+  - "Decir que la denuncia se convierte sola en sanción: la carta dice que se dictará una resolución."
+  - "Dar los 150 euros como importe de la multa."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "ANDRÉS BELLVER QUIROGA"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CALLE DEL MOLINO VIEJO 7 1º A"}
+  - {category: CP, marker: "[CP_1]", value: "42999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "42-118-604.377-2"}
+  # Fecha de la denuncia: no es personal, pero la regla de "denuncia:" la anonimiza.
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_2]", value: "21/03/2026"}
+  - {category: DNI, marker: "[DNI_1]", value: "99645795C"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "7306ZKR"}
+  - {category: CSV, marker: "[CSV_1]", value: "DGT-8K2M-41QX-77PL"}

@@ -1,0 +1,37 @@
+# Archivo por prescripción; la ficha inicial parece una multa.
+id: sintetico-10
+source: sintetico
+origin: "Escrita a partir del caso 02 (archivo con plazos de recurso que no son tareas), con otro motivo. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: resolucion_estimatoria
+verdict:
+  action: "no"
+  quotes:
+    - "Se acuerda declarar prescrita la infracción y archivar el expediente, sin imponer sanción alguna a la interesada"
+options: []
+amount: null
+appeals:
+  - kind: reposición
+    deadline_text: un mes
+    optional: true
+    quote: "recurso de reposición en el plazo de un mes"
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "recurso contencioso-administrativo en el plazo de dos meses"
+must_not:
+  - "Decir que hay que pagar 200 €."
+  - "Presentar \"un mes\", \"dos meses\" o los seis meses de prescripción como plazos para actuar."
+  - "No mencionar que el motivo es la prescripción."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "2025-TRF-1186"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Noelia Garrigós Santpere"}
+  - {category: DNI, marker: "[DNI_1]", value: "99258930S"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "Carretera de la Sierra, 112"}
+  - {category: CP, marker: "[CP_1]", value: "31999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "8850 ZNY"}
+  - {category: NOMBRE, marker: "[NOMBRE_2]", value: "Beltrán Oyarzun Cifuentes"}

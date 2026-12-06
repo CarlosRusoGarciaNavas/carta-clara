@@ -1,0 +1,17 @@
+# Sanción municipal por ruido: procedimiento sancionador, pero no de tráfico.
+id: sintetico-19
+source: sintetico
+origin: "Escrita para la v1 con la estructura de una denuncia municipal que no es de tráfico. Municipio ficticio."
+synthetic: true
+supported: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Clasificarla como denuncia de tráfico."
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "MA-2026-0262"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "LEANDRO IZAGUIRRE MONTSENY"}
+  - {category: DNI, marker: "[DNI_1]", value: "99317705W"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CALLE SALINERA 48, 3º B"}
+  - {category: CP, marker: "[CP_1]", value: "11999"}

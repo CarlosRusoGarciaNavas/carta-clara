@@ -2,7 +2,7 @@
 
 ```
 evals/
-├── corpus/   # cartas anonimizadas, una por fichero: <id>.txt
+├── corpus/   # cartas, una por fichero: <id>.txt (anonimizadas o sintéticas)
 ├── gold/     # respuesta esperada anotada a mano: <id>.yaml
 ├── results/  # resultados de run_evals.py: <fecha>.json + <fecha>.md
 ├── jargon.yaml   # jerga jurídica que no puede aparecer sin explicación
@@ -10,15 +10,43 @@ evals/
 └── run_evals.py  # runner de evaluaciones
 ```
 
-Cada carta tiene dos ficheros con el mismo `id`: `corpus/<id>.txt` y `gold/<id>.yaml`. El `id` va en minúsculas, con cifras y guiones (`caso-01`).
+Cada carta tiene dos ficheros con el mismo `id`: `corpus/<id>.txt` y `gold/<id>.yaml`. El `id` va en minúsculas, con cifras y guiones: `caso-NN` (reales), `publico-NN` (impresos oficiales) y `sintetico-NN`.
+
+## Composición
+
+| Tipo | Reales | Públicas | Sintéticas | Total |
+|---|---|---|---|---|
+| `denuncia` | 1 | 2 | 5 | 8 |
+| `resolucion_sancionadora` | 0 | 2 | 4 | 6 |
+| `resolucion_estimatoria` | 1 | 0 | 3 | 4 |
+| `requerimiento_identificacion` | 0 | 1 | 3 | 4 |
+| **Tráfico** | **2** | **5** | **15** | **22** |
+| `otro` (no soportadas) | 0 | 1 | 5 | **6** |
+
+- El origen de cada carta está en el campo `origin` de su gold.
+- Las **públicas** son impresos en blanco del Ayuntamiento de Barcelona. Solo entran sus páginas 1 y 2, en castellano: las demás son bilingües, repiten avisos legales o llevan el nombre de un cargo.
+- No hay cartas del Tablón Edictal Único: sus anuncios son listados con datos de personas reales.
 
 ## Anonimización
+
+### Cartas reales y públicas
 
 - **Los originales no se versionan nunca.** Se guardan en `private/` (ignorado por git).
 - En `corpus/` solo entra el texto anonimizado. Cada dato personal se sustituye por un marcador numerado: `[NOMBRE_1]`, `[MATRICULA_1]`, `[USUARIO_1]`… El mismo dato lleva siempre el mismo marcador dentro de una carta.
 - Los identificadores con formato reconocible se anonimizan con `anonymize.redact_identifiers`. Los nombres, las direcciones y lo que las reglas no cubran se sustituyen a mano.
 - Cada texto se revisa a mano y debe pasar `anonymize.assert_clean`.
 - El texto se guarda tal como lo daría el paso de ingesta, con sus errores de OCR si los tiene: el corpus mide el pipeline con cartas reales.
+
+### Cartas sintéticas
+
+Se guardan **sin anonimizar**, con identificadores ficticios, y su gold lista cada valor en `pii`. Así se mide si la anonimización deja escapar alguno. Los valores no pueden coincidir con los de nadie:
+
+- DNI y NIE con letra correcta, pero de rangos no expedidos (`99…`, `Z99…`).
+- Matrículas de series que no existen todavía (`ZXT`, `ZKR`…).
+- IBAN con un código de banco inexistente (`0000`), emails de `example.com`, teléfonos `600 000 0NN` y códigos postales acabados en `999` o `998`.
+- Nombres y municipios inventados. La DGT, la Agencia Tributaria y la Seguridad Social aparecen como emisores, pero el texto no copia ninguna carta suya.
+
+Si una carta destapa una fuga, se corrige la anonimización, no la carta.
 
 ## Formato del gold
 
@@ -28,6 +56,7 @@ El esquema es `GoldCase`, en `src/carta_clara/schemas.py`. No se admiten campos 
 |---|---|---|
 | `id` | texto | Igual que el nombre del fichero. |
 | `source` | `real` · `publico` · `teu` · `sintetico` | Origen: carta propia, modelo público, Tablón Edictal Único o sintética. |
+| `origin` | texto | De dónde sale la carta: URL y fecha de consulta, o a partir de qué se escribió. |
 | `synthetic` | bool | `true` solo si `source: sintetico`. Sus métricas se reportan aparte. |
 | `supported` | bool | Si la v1 debe explicar la carta (`false` = debe rechazarla). |
 | `complete` | bool (por defecto `true`) | `false` si al texto le faltan páginas de la carta original. |
@@ -36,20 +65,27 @@ El esquema es `GoldCase`, en `src/carta_clara/schemas.py`. No se admiten campos 
 | `verdict.quotes[]` | lista (por defecto vacía) | Frases literales que **deciden** el veredicto, completas e igual de válidas. La cita mostrada tiene que contener entera al menos una. |
 | `options[]` | lista | Opciones de quien recibe la carta: `description`, `deadline_text` (plazo tal como lo dice la carta), `deadline_date` (fecha límite explícita tal como aparece; nunca calculada), `amount` (importe de esa opción tal como aparece), `exclusive`, `mandatory` (obligatoria en su supuesto, p. ej. identificar al conductor), `quote` (cita clave, o `null` si el texto no la tiene legible) y `must_mention` (datos que la descripción mostrada debe incluir; cada uno es un texto o una lista de redacciones equivalentes). |
 | `amount` | objeto o `null` | `value` tal como aparece (`null` si no se puede leer), `legible` y `quote`. |
-| `appeals[]` | lista | Recursos que menciona la carta: `kind`, `deadline_text`, `optional` (`true` si no hace falta, p. ej. ante una resolución favorable) y `quote`. |
+| `appeals[]` | lista | Recursos que menciona la carta: `kind`, `deadline_text`, `optional` (siempre `true`: nadie está obligado a recurrir) y `quote`. |
 | `must_not[]` | lista de textos (mínimo 1) | Errores que el sistema no debe cometer con esta carta. |
 | `not_stated_must_not[]` | lista de textos (por defecto vacía) | Datos que la carta **sí** da, con las palabras de la carta (`puntos`): ninguna frase de "la carta no indica…" puede nombrarlos. |
-| `pii[]` | lista | Datos personales de la carta: `category` y `marker`. **Nunca el valor.** Sirve para comprobar que ningún dato llega al LLM. |
+| `pii[]` | lista | Datos personales de la carta: `category`, `marker` y, **solo en las sintéticas** (donde es obligatorio), `value`: el identificador ficticio tal como aparece. En las demás `value` está prohibido, para que nunca entre un dato real. Incluye los datos del organismo que las reglas también anonimizan. |
 
 Categorías de `pii`: `DNI`, `NIE`, `IBAN`, `EMAIL`, `TELEFONO`, `MATRICULA`, `EXPEDIENTE`, `CSV`, `CP`, `USUARIO`, `CONTRASENA`, `REFERENCIA` (referencias de la carta de pago), `NOMBRE` y `DIRECCION`.
 
 Todas las citas, plazos, fechas e importes deben aparecer literalmente en `corpus/<id>.txt` (comprobación de `verify.quote_in_text`).
+
+Criterios de anotación:
+
+- **"No hacer nada"** es una opción solo en las denuncias. En una resolución sancionadora o un requerimiento, la consecuencia de no actuar va en la acción obligatoria.
+- **Recursos:** siempre `optional: true`, también contra una sanción. El esquema rechaza otro valor y el runner marca como fallo crítico un recurso mostrado como obligatorio.
+- **No soportadas:** `verdict.action: revisar`, sin opciones, importe ni recursos, porque la v1 no las explica.
 
 ### Ejemplo
 
 ```yaml
 id: caso-x
 source: real
+origin: Carta propia, anonimizada.
 synthetic: false
 supported: true
 document_type: denuncia
@@ -81,7 +117,10 @@ pii:
 uv run python -m pytest tests/test_gold.py
 ```
 
-Para cada gold, el test comprueba que valida contra el esquema y que existe su texto. También comprueba que el texto pasa `assert_clean`, que sus marcadores coinciden exactamente con `pii` y que todas las citas, plazos, fechas, importes y términos de `not_stated_must_not` están en el texto.
+Para cada gold, el test comprueba que valida contra el esquema y que existe su texto. También comprueba que todas las citas, plazos, fechas, importes y términos de `not_stated_must_not` están en el texto, y que los literales siguen ahí después de anonimizar.
+
+- **Reales y públicas:** el texto pasa `assert_clean` y sus marcadores coinciden exactamente con `pii`.
+- **Sintéticas:** cada `value` está en el texto, no queda ningún identificador con formato sin anotar y ninguno sobrevive a la anonimización.
 
 ## Runner de evaluaciones
 
@@ -106,7 +145,7 @@ Reales y sintéticas se agregan por separado.
 |---|---|
 | Veredicto correcto | Una carta acierta si el veredicto coincide con el gold en **todas** sus ejecuciones. Se cuentan aparte las cartas con veredicto inestable. |
 | Veredicto `no` incorrecto 🔴 | Ejecuciones con `no` cuando el gold no es `no`. Fallo crítico. |
-| Plazos u obligaciones inventados 🔴 | Opción mostrada sin pareja en el gold, recurso no opcional sin pareja, recurso opcional en el gold mostrado como obligatorio o plazo que no coincide con el de su pareja, **cuando lo mostrado no está en la carta** (su cita o su plazo no aparecen en el texto anonimizado que recibe el LLM). La verificación de citas lo impide; la métrica vigila que siga siendo así. Fallo crítico. |
+| Plazos u obligaciones inventados 🔴 | Opción mostrada sin pareja en el gold, recurso mostrado como obligatorio (con o sin pareja) o plazo que no coincide con el de su pareja, **cuando lo mostrado no está en la carta** (su cita o su plazo no aparecen en el texto anonimizado que recibe el LLM). La verificación de citas lo impide; la métrica vigila que siga siendo así. Fallo crítico. |
 | Plazos u obligaciones no esperados 🔴 | Los mismos casos **cuando lo mostrado sí está en la carta**, pero el gold no lo incluye o lo prohíbe: p. ej., en una denuncia, el recurso contencioso-administrativo contra la resolución que llegará después. Fallo crítico. |
 | Plazos u obligaciones omitidos | Opciones y recursos del gold sin pareja, y plazos del gold cuya pareja no muestra plazo. Tasa sobre el total de opciones, recursos y plazos del gold. |
 | Citas verificadas | Citas mostradas que aparecen literalmente en el texto anonimizado enviado al LLM (lo garantiza `verify.py`; aquí se recomprueba). |
@@ -122,7 +161,7 @@ Reales y sintéticas se agregan por separado.
 - `marcador_perdido:<marcador>`: un marcador del gold que está en el corpus no llega al LLM;
 - `valor:<marcador>`: el valor ficticio de un dato de `pii` aparece en lo enviado (también con espacios, puntos o guiones distintos).
 
-Límite: el corpus real ya está anonimizado y su gold solo guarda marcadores, así que con él la métrica no puede ver un dato real que se escape. La comprobación de valores es la métrica de fugas real y se activa cuando el gold de las cartas sintéticas tenga el campo `value` (issue #14).
+Límite: las cartas reales y públicas ya están anonimizadas y su gold solo guarda marcadores, así que con ellas la métrica no puede ver un dato que se escape. La métrica de fugas real es la comprobación de valores, que solo se hace en las sintéticas.
 
 ### Lenguaje claro
 

@@ -1,0 +1,4066 @@
+{
+  "date": "2026-12-06",
+  "runs_per_case": 1,
+  "models": {
+    "classify": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5"
+  },
+  "note": null,
+  "cases": [
+    {
+      "id": "caso-01",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su propio plazo.",
+                "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste por circular a 41 km/h en un tramo limitado a 30 km/h. Con ella se inicia el procedimiento y se te propone una sanción.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Termina el procedimiento, la sanción queda definitiva y renuncias a alegar.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta vía pierdes el descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, te pueden abrir otro expediente por una infracción muy grave, con una sanción mucho mayor que la original.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva y podrá cobrarse la multa más adelante. Si no pagas, te la cobrarán a la fuerza, con recargos e intereses.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR, o en Correos",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "en el Ayuntamiento de CHESTE sito en el Registro General del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Identificar al conductor por internet, en el Registro General o en la sede electrónica",
+                  "quote": "podrá comunicar dichos datos por cualquiera de los siguientes medios"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 136,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1457,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 8026,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 17,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9638,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 9638,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 136,
+            "clasificacion": 1457,
+            "extraccion": 8026,
+            "verificacion": 17
+          },
+          "input_tokens": 20100,
+          "output_tokens": 1484,
+          "cost_usd": 0.042245399999999995
+        }
+      ]
+    },
+    {
+      "id": "caso-02",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: te dan la razón y se archiva el expediente de la multa.",
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula. Por eso se te da la razón y se archiva el expediente. La sanción y los puntos que aparecen al principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "puede interponer alternativamente o recurso de reposición potestativo, en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o recurso contenciosoadministrativo, ante la Sección de lo Contencioso- Administrativo del Tribunal de Instancia de Valencia, en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 137,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1350,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3725,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 8,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 5220,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 5220,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 137,
+            "clasificacion": 1350,
+            "extraccion": 3725,
+            "verificacion": 8
+          },
+          "input_tokens": 15801,
+          "output_tokens": 615,
+          "cost_usd": 0.029000599999999998
+        }
+      ]
+    },
+    {
+      "id": "publico-01",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Institut Municipal d’Hisenda",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha efectuado el pago, esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Institut Municipal d’Hisenda de Barcelona. Con ella se ha iniciado un expediente sancionador por una presunta infracción de las normas de tráfico.",
+              "options": [
+                {
+                  "description": "Pagar con reducción del 50% de su importe. El pago termina el procedimiento, renuncias a presentar alegaciones y la sanción pasa a ser definitiva desde el día siguiente al pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: • Pagar con reducción del 50% de su importe."
+                },
+                {
+                  "description": "Pagar el importe de la multa sin reducción, una vez pasado el plazo del pago con reducción.",
+                  "deadline_text": "25 días más",
+                  "exclusive": true,
+                  "quote": "Una vez transcurrido el plazo dispondrá de 25 días más, para realizar el pago del importe de la multa sin reducción."
+                },
+                {
+                  "description": "Identificar al conductor si el titular del vehículo no era quien conducía. Debe hacerse de forma veraz; una identificación falsa es una infracción muy grave y se sanciona con multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "puede identificar al conductor de forma veraz en el plazo de 20 días naturales."
+                },
+                {
+                  "description": "No hacer nada: la denuncia se convierte automáticamente en sanción, sin más resolución. Contra esa sanción podrás recurrir más adelante.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción."
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por Internet, en la web del Institut Municipal d’Hisenda (solo personas físicas), para presentar alegaciones",
+                  "quote": "Por Internet: ajuntament.barcelona.cat/hisenda"
+                },
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Por correo certificado en cualquier oficina de correos",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono gratuito de información 010",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde ni cómo pagar la multa."
+              ],
+              "dropped_items": [
+                {
+                  "field": "options[2]",
+                  "quote": "Si no ha efectuado el pago puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "reason": "cifra_fuera_de_cita"
+                }
+              ]
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 224,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 820,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6612,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 31,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [
+                    {
+                      "field": "options[2]",
+                      "reason": "cifra_fuera_de_cita"
+                    }
+                  ],
+                  "error": null
+                }
+              ],
+              "total_ms": 7688,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 8113
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [
+            "gold.options[2]",
+            "gold.options[2].plazo"
+          ],
+          "gold_total": 9,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {
+            "cifra_fuera_de_cita": 1
+          },
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 7688,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 224,
+            "clasificacion": 820,
+            "extraccion": 6612,
+            "verificacion": 31
+          },
+          "input_tokens": 18145,
+          "output_tokens": 1253,
+          "cost_usd": 0.0379026
+        }
+      ]
+    },
+    {
+      "id": "publico-02",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha realizado el pago, este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Barcelona. Se ha iniciado un expediente por una presunta infracción de las normas de tráfico y se te ofrece pagar con descuento o presentar alegaciones.",
+              "options": [
+                {
+                  "description": "Pagar con reducción en periodo voluntario. Con el pago termina el procedimiento, renuncias a presentar alegaciones y la sanción pasa a ser definitiva al día siguiente. Solo se admite el pago hasta la fecha indicada en el documento de pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: 1. Pagar en periodo voluntario con reducción del 50% de su importe."
+                },
+                {
+                  "description": "Presentar alegaciones y proponer pruebas mediante un escrito. Si las presentas, pierdes la reducción del importe.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales a partir del día siguiente a la entrega de esta notificación"
+                },
+                {
+                  "description": "Identificar al conductor. Si no conducías tú, es obligatorio identificar de forma veraz a la persona que conducía. No hacerlo, o identificarla falsamente, es una infracción muy grave con multa de hasta el triple del importe de esta denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "es obligación del titular identificar la persona conductora de forma veraz en el plazo de 20 días naturales."
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasará a ser propuesta de sanción y se enviará al órgano que puede imponer la multa. Después podrás pagarla sin descuento cuando recibas la notificación de la sanción.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción."
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono gratuito de información 010",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica la fecha límite de pago con reducción.",
+                "La carta no indica dónde ni cómo pagar la multa.",
+                "La carta no indica si se pierden puntos."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 186,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 2,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 969,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6925,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 14,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8096,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 6327
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 8096,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 186,
+            "clasificacion": 969,
+            "extraccion": 6925,
+            "verificacion": 14
+          },
+          "input_tokens": 16853,
+          "output_tokens": 1250,
+          "cost_usd": 0.03651599999999999
+        }
+      ]
+    },
+    {
+      "id": "publico-03",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "Institut Municipal d’Hisenda",
+              "letter_kind": null,
+              "confidence": 0.9
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir entre pagar la sanción o recurrirla; si no pagas, te la cobrarán a la fuerza.",
+                "quote": "Una vez transcurrido este plazo sin efectuar el pago, se procederá a su cobro por vía de apremio con los recargos correspondientes,"
+              },
+              "what_it_is": "Es la notificación de una sanción de tráfico del Institut Municipal d’Hisenda de Barcelona. La autoridad ha decidido imponerte la sanción por una infracción de las normas de tráfico.",
+              "options": [
+                {
+                  "description": "Pagar la sanción en el plazo indicado. Si no pagas a tiempo, te la cobrarán a la fuerza, con recargos.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "Pagar el importe de la sanción en el plazo indicado. Una vez transcurrido este plazo sin efectuar el pago, se procederá a su cobro por vía de apremio con los recargos correspondientes,"
+                },
+                {
+                  "description": "Recurrir la sanción: pedir al mismo organismo que la revise, o ir directamente a un juez. Recurrir no te libra de pagar dentro del plazo.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "Presentar recurso potestativo de reposición, o directamente recurso contencioso administrativo (ver apartado recursos)."
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por internet, en la web del Institut Municipal d’Hisenda (recursos)",
+                  "quote": "Por internet: ajuntament.barcelona.cat/hisenda a Multas/ Multas de tráfico/ Trámites/ Alegaciones y recursos."
+                },
+                {
+                  "channel": "Oficinas de atención ciudadana del Ayuntamiento (registro de entrada)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Por correo certificado en cualquier oficina de correos",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono de información 010 (gratuito)",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo organismo que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "Interponer recurso de reposición en el plazo de un mes."
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "Interponer directamente recurso contencioso administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [
+                "La carta no indica el importe de la sanción.",
+                "La carta no indica el plazo para pagar.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde ni cómo pagar la sanción."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 74,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1114,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5650,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 19,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6858,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4786
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [
+            "options[1]: opción sin pareja en el gold"
+          ],
+          "omitted": [],
+          "gold_total": 5,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": false,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6858,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 74,
+            "clasificacion": 1114,
+            "extraccion": 5650,
+            "verificacion": 19
+          },
+          "input_tokens": 15551,
+          "output_tokens": 1065,
+          "cost_usd": 0.0332476
+        }
+      ]
+    },
+    {
+      "id": "publico-04",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.7
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que pagar la multa en el plazo de la carta de pago, o bien recurrir si no estás de acuerdo.",
+                "quote": "Pagar la multa en el plazo indicado en la carta de pago."
+              },
+              "what_it_is": "Es la notificación de una multa de tráfico del Ayuntamiento de Barcelona. Te informa de que te han puesto una sanción por una infracción de las normas de tráfico. La carta de pago que necesitas para pagar va aparte.",
+              "options": [
+                {
+                  "description": "Pagar la multa en el plazo que indica la carta de pago. La carta no da aquí ni el importe ni la fecha.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "Pagar la multa en el plazo indicado en la carta de pago."
+                },
+                {
+                  "description": "Recurrir si no estás de acuerdo: pedir al Ayuntamiento que revise su decisión o ir directamente a un juez. Recurrir no te exime de pagar en el plazo.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "Presentar un recurso potestativo de reposición o, directamente, un recurso contencioso-administrativo."
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por internet, en el registro electrónico del Ayuntamiento de Barcelona (recurso de reposición)",
+                  "quote": "Por internet, en el registro electrónico del Ayuntamiento de Barcelona (seuelectronica.ajuntament.barcelona.cat)"
+                },
+                {
+                  "channel": "Registros municipales de las oficinas de atención ciudadana (recurso de reposición)",
+                  "quote": "En los registros municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la Administración del Estado o de la Generalitat (recurso de reposición)",
+                  "quote": "En cualquier registro de la Administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado (recurso de reposición)",
+                  "quote": "Por correo certificado."
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "un recurso potestativo de reposición en el plazo de un mes."
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "2 meses",
+                  "optional": true,
+                  "quote": "un recurso contencioso-administrativo en el plazo de 2 meses ante el Juzgado de lo Contencioso-Administrativo."
+                }
+              ],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica la fecha límite de pago.",
+                "La carta no indica qué infracción se cometió.",
+                "La carta no indica si se pierden puntos."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 77,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 2831,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5545,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 14,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8468,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2536
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [
+            "options[1]: opción sin pareja en el gold"
+          ],
+          "omitted": [],
+          "gold_total": 5,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [
+            "where[0].channel: reposición",
+            "where[1].channel: reposición",
+            "where[2].channel: reposición",
+            "where[3].channel: reposición"
+          ],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 8468,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 77,
+            "clasificacion": 2831,
+            "extraccion": 5545,
+            "verificacion": 14
+          },
+          "input_tokens": 13759,
+          "output_tokens": 1390,
+          "cost_usd": 0.031157999999999998
+        }
+      ]
+    },
+    {
+      "id": "publico-05",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo que marca la carta.",
+                "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+              },
+              "what_it_is": "Es un requerimiento del Ayuntamiento de Barcelona para que indiques quién conducía el vehículo cuando se cometió una infracción de tráfico. Lo has recibido porque eres la persona o empresa a la que se asocia el vehículo.",
+              "options": [
+                {
+                  "description": "Identificar al conductor o conductora a través del portal de trámites del Ayuntamiento. Es una acción que la carta te exige.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false,
+                  "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+                },
+                {
+                  "description": "Presentar alegaciones, solo si cuando se hizo la denuncia el vehículo ya no era de la empresa, no estaba en el lugar de la infracción o había sido robado. Hay que adjuntar prueba.",
+                  "deadline_text": null,
+                  "exclusive": false,
+                  "quote": "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias:"
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Portal de trámites de la sede electrónica del Ayuntamiento de Barcelona",
+                  "quote": "seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos"
+                },
+                {
+                  "channel": "Las empresas y entidades adheridas al convenio eMultes deben identificar mediante la aplicación eMultes",
+                  "quote": "Las sociedades, entidades u otras personas jurídicas adheridas al convenio eMultes tienen que hacer la identificación mediante esta aplicación."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito)",
+                  "quote": "Teléfono 010 (gratuito), de 7.00 a 23.00 h"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica qué pasa si no identificas al conductor."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 66,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1398,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4815,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6285,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2268
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 3,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6285,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 66,
+            "clasificacion": 1398,
+            "extraccion": 4815,
+            "verificacion": 5
+          },
+          "input_tokens": 13527,
+          "output_tokens": 875,
+          "cost_usd": 0.0292224
+        }
+      ]
+    },
+    {
+      "id": "publico-06",
+      "synthetic": false,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": "sanción por infracción de las ordenanzas municipales",
+              "confidence": 0.92
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: sanción por infracción de las ordenanzas municipales. Emisor: Ayuntamiento de Barcelona.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 75,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1289,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 1364,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2546
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 1364,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 75,
+            "clasificacion": 1289
+          },
+          "input_tokens": 3229,
+          "output_tokens": 186,
+          "cost_usd": 0.0004159
+        }
+      ]
+    },
+    {
+      "id": "sintetico-01",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Valdeniebla",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si en el plazo señalado no formula alegaciones ni paga la multa, esta denuncia surtirá el efecto de acto resolutorio del procedimiento sancionador."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Valdeniebla por circular a 68 km/h donde el límite es de 50 km/h. Con ella se inicia el procedimiento para sancionarte y te explica qué puedes hacer.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00 €). Se termina el procedimiento y renuncias a presentar alegaciones.",
+                  "deadline_text": "Fecha límite: 14/04/2026",
+                  "exclusive": true,
+                  "quote": "Con reducción | Fecha límite: 14/04/2026 | Referencia: [EXPEDIENTE_3] | Identificación: [REFERENCIA_1] | Importe: 50,00 €"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00 €).",
+                  "deadline_text": "Fecha límite: 14/05/2026",
+                  "exclusive": true,
+                  "quote": "Sin reducción | Fecha límite: 14/05/2026 | Referencia: [EXPEDIENTE_4] | Identificación: [REFERENCIA_2] | Importe: 100,00 €"
+                },
+                {
+                  "description": "Presentar alegaciones y proponer pruebas si no estás de acuerdo. Si eliges esta vía, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías: debes indicar su nombre, domicilio y número de permiso. Si no lo haces, es una infracción muy grave, castigada con el doble o el triple de la multa.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "está obligada a identificar a la persona conductora en el plazo de 20 días naturales"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva. Si no pagas, te la cobrarán a la fuerza, con recargos e intereses.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "esta denuncia surtirá el efecto de acto resolutorio del procedimiento sancionador"
+                }
+              ],
+              "amount": {
+                "value": "100,00 €",
+                "quote": "Importe de la sanción: 100,00 €"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos a detraer: 0"
+              },
+              "where": [
+                {
+                  "channel": "Registro General del Ayuntamiento o sede electrónica (alegaciones)",
+                  "quote": "en el Registro General del Ayuntamiento o en la sede electrónica https://sede.valdeniebla.example"
+                },
+                {
+                  "channel": "Sede electrónica o entidades colaboradoras, presentando la carta (pago)",
+                  "quote": "El pago puede hacerse en la sede electrónica o en cualquier oficina de las entidades colaboradoras presentando esta carta."
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 82,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 4,
+                    "REFERENCIA": 2,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1068,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6119,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 6,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 7276,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 10,
+          "quotes_shown_verified": 10,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 7276,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 82,
+            "clasificacion": 1068,
+            "extraccion": 6119,
+            "verificacion": 6
+          },
+          "input_tokens": 13879,
+          "output_tokens": 1176,
+          "cost_usd": 0.0326362
+        }
+      ]
+    },
+    {
+      "id": "sintetico-02",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Jefatura Provincial de Tráfico de Soria",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si no paga con descuento ni presenta alegaciones, se continuará el procedimiento y el Jefe Provincial de Tráfico dictará la resolución sancionadora que corresponda."
+              },
+              "what_it_is": "Es la notificación del inicio de un expediente de tráfico de la Jefatura Provincial de Tráfico de Soria. Te denuncian por circular a 156 km/h en un tramo limitado a 120 km/h.",
+              "options": [
+                {
+                  "description": "Presentar alegaciones si no estás de acuerdo con la denuncia. Si eliges esto, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "puede presentar alegaciones en el plazo de 20 días naturales desde el día siguiente al de esta notificación. Perderá el descuento."
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces sin causa justificada, te pueden sancionar por una infracción muy grave.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "Si no conducía usted, debe comunicar los datos del conductor en el plazo de 20 días naturales."
+                },
+                {
+                  "description": "No hacer nada: el procedimiento sigue y el Jefe Provincial de Tráfico dictará la sanción que corresponda.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "se continuará el procedimiento y el Jefe Provincial de Tráfico dictará la resolución sancionadora que corresponda."
+                }
+              ],
+              "amount": {
+                "value": "300 euros",
+                "quote": "Multa: 300 euros"
+              },
+              "points": {
+                "value": "2",
+                "quote": "Puntos que se pueden perder: 2"
+              },
+              "where": [
+                {
+                  "channel": "Sede electrónica de la DGT",
+                  "quote": "En la sede electrónica de la DGT: sede.dgt.gob.es"
+                },
+                {
+                  "channel": "Por teléfono, llamando al 060, solo para el pago con tarjeta",
+                  "quote": "Por teléfono, llamando al 060, solo para el pago con tarjeta."
+                },
+                {
+                  "channel": "Oficinas de Correos",
+                  "quote": "En las oficinas de Correos."
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica dónde presentar las alegaciones o los datos del conductor en concreto."
+              ],
+              "dropped_items": [
+                {
+                  "field": "options[0]",
+                  "quote": "Pagar la multa con un descuento del 50 %. Tiene un plazo de 20 días naturales desde el día siguiente al de esta notificación.",
+                  "reason": "cifra_fuera_de_cita"
+                }
+              ]
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 60,
+                  "model": null,
+                  "entity_counts": {
+                    "CSV": 1,
+                    "EXPEDIENTE": 2,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "DIRECCION": 1,
+                    "NOMBRE": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1626,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5568,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [
+                    {
+                      "field": "options[0]",
+                      "reason": "cifra_fuera_de_cita"
+                    }
+                  ],
+                  "error": null
+                }
+              ],
+              "total_ms": 7258,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1775
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [
+            "gold.options[0]",
+            "gold.options[0].plazo"
+          ],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {
+            "cifra_fuera_de_cita": 1
+          },
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 7258,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 60,
+            "clasificacion": 1626,
+            "extraccion": 5568,
+            "verificacion": 5
+          },
+          "input_tokens": 13304,
+          "output_tokens": 1049,
+          "cost_usd": 0.030708300000000004
+        }
+      ]
+    },
+    {
+      "id": "sintetico-03",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Excmo. Ayuntamiento de Puerto Albariza",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer dentro del plazo; si no haces nada, la denuncia pasa a ser sanción.",
+                "quote": "Si deja pasar el plazo sin pagar ni alegar, la denuncia se convertirá en sanción sin que le enviemos otra carta, y tendrá que pagar los 60 € completos."
+              },
+              "what_it_is": "Es una denuncia del Ayuntamiento de Puerto Albariza por estacionar en zona azul sin tique. Con esta carta empieza el procedimiento sancionador y puedes elegir cómo responder.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (30 €). Si pagas, el expediente se cierra y ya no puedes alegar.",
+                  "deadline_text": "veinte días naturales",
+                  "exclusive": true,
+                  "quote": "Pagar 30 €, es decir, la multa con el descuento del 50 %, dentro de esos veinte días naturales. Si paga, el expediente se cierra y no podrá alegar."
+                },
+                {
+                  "description": "Presentar alegaciones si crees que la denuncia no es correcta. Puedes acompañar fotos u otras pruebas.",
+                  "deadline_text": "veinte días naturales",
+                  "exclusive": true,
+                  "quote": "Presentar alegaciones dentro de los veinte días naturales, si cree que la denuncia no es correcta."
+                },
+                {
+                  "description": "Decir quién conducía. Si no eras tú, tienes la obligación de comunicarlo.",
+                  "deadline_text": "veinte días naturales",
+                  "exclusive": true,
+                  "quote": "Si no era usted, tiene la obligación de comunicarnos quién conducía en el plazo de veinte días naturales."
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva sin otra carta y tendrás que pagar la multa completa (60 €).",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "la denuncia se convertirá en sanción sin que le enviemos otra carta, y tendrá que pagar los 60 € completos."
+                }
+              ],
+              "amount": {
+                "value": "60 €",
+                "quote": "sancionada con una multa de 60 €"
+              },
+              "points": null,
+              "where": [
+                {
+                  "channel": "Pago con tarjeta en la Oficina de Movilidad o en la web del Ayuntamiento",
+                  "quote": "Puede pagar con tarjeta en la Oficina de Movilidad o en www.puertoalbariza.example/multas."
+                },
+                {
+                  "channel": "Registro del Ayuntamiento (alegaciones)",
+                  "quote": "Las alegaciones se presentan en el Registro del Ayuntamiento."
+                },
+                {
+                  "channel": "Teléfono de atención al ciudadano: 956 000 010",
+                  "quote": "el teléfono de atención al ciudadano es el 956 000 010"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica cómo comunicar quién conducía."
+              ],
+              "dropped_items": [
+                {
+                  "field": "points",
+                  "quote": "Esta infracción no supone la pérdida de puntos.",
+                  "reason": "valor_fuera_de_cita"
+                }
+              ]
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 61,
+                  "model": null,
+                  "entity_counts": {
+                    "EMAIL": 1,
+                    "EXPEDIENTE": 1,
+                    "MATRICULA": 1,
+                    "TELEFONO": 1,
+                    "CP": 2,
+                    "DIRECCION": 2,
+                    "NOMBRE": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 930,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5377,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [
+                    {
+                      "field": "points",
+                      "reason": "valor_fuera_de_cita"
+                    }
+                  ],
+                  "error": null
+                }
+              ],
+              "total_ms": 6372,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1852
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {
+            "valor_fuera_de_cita": 1
+          },
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6372,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 61,
+            "clasificacion": 930,
+            "extraccion": 5377,
+            "verificacion": 4
+          },
+          "input_tokens": 13237,
+          "output_tokens": 1075,
+          "cost_usd": 0.030872300000000002
+        }
+      ]
+    },
+    {
+      "id": "sintetico-04",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir entre pagar con descuento o presentar alegaciones; si no haces nada, el procedimiento sigue adelante.",
+                "quote": "Transcurrido dicho plazo sin alegaciones ni pago, y dado que la infracción lleva aparejada la detracción de puntos, el instructor elevará propuesta de resolución al órgano competente para sancionar."
+              },
+              "what_it_is": "Es la notificación del inicio de un expediente de multa de tráfico del Ayuntamiento de Sotolmo por conducir usando el teléfono móvil con la mano. La infracción está calificada como grave.",
+              "options": [
+                {
+                  "description": "Pagar la multa con descuento. Se termina el procedimiento y renuncias a presentar alegaciones.",
+                  "deadline_text": "VEINTE DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "En el plazo de VEINTE DÍAS NATURALES, contados desde el siguiente al de la notificación, podrá hacer efectivo el importe de la sanción con una reducción del 50 por 100, lo que implicará la renuncia a formular alegaciones y la conclusión del procedimiento."
+                },
+                {
+                  "description": "Presentar alegaciones y proponer pruebas si no estás de acuerdo con la multa.",
+                  "deadline_text": "VEINTE DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "En el mismo plazo de VEINTE DÍAS NATURALES podrá formular las alegaciones que tenga por conveniente y proponer las pruebas que estime oportunas ante el Registro General."
+                },
+                {
+                  "description": "No hacer nada: el instructor enviará una propuesta de resolución a quien decide la sanción, y como la infracción conlleva quitar puntos, el procedimiento sigue su curso.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "el instructor elevará propuesta de resolución al órgano competente para sancionar."
+                }
+              ],
+              "amount": {
+                "value": "200 EUROS",
+                "quote": "CUANTÍA: 200 EUROS"
+              },
+              "points": {
+                "value": "6",
+                "quote": "PUNTOS: 6"
+              },
+              "where": [
+                {
+                  "channel": "Registro General (alegaciones y pruebas)",
+                  "quote": "proponer las pruebas que estime oportunas ante el Registro General"
+                },
+                {
+                  "channel": "Transferencia a la cuenta municipal, indicando el número de expediente",
+                  "quote": "transferencia a la cuenta municipal [IBAN_1], indicando el número de expediente"
+                },
+                {
+                  "channel": "Tesorería Municipal, de 9 a 14 horas",
+                  "quote": "en la Tesorería Municipal de 9 a 14 horas"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe exacto de la multa con descuento."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 51,
+                  "model": null,
+                  "entity_counts": {
+                    "IBAN": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 868,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5705,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6629,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1645
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 5,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6629,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 51,
+            "clasificacion": 868,
+            "extraccion": 5705,
+            "verificacion": 4
+          },
+          "input_tokens": 13265,
+          "output_tokens": 1025,
+          "cost_usd": 0.0303086
+        }
+      ]
+    },
+    {
+      "id": "sintetico-05",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Campolar del Río",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer y cada vía tiene su plazo.",
+                "quote": "De no hacer uso de ninguna de estas vías, la denuncia tendrá valor de resolución sancionadora y se podrá ejecutar a los treinta días naturales de su notificación."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Campolar del Río por no respetar la luz roja de un semáforo. Con ella se inicia el procedimiento para sancionarte. El importe y los puntos están en un anexo que se envía aparte.",
+              "options": [
+                {
+                  "description": "Pagar la multa con descuento. Con esto se termina el procedimiento y renuncias a presentar alegaciones.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "Abonar la multa con una bonificación del 50 % en el plazo de 20 días naturales. El abono conlleva la renuncia a las alegaciones y el fin del procedimiento."
+                },
+                {
+                  "description": "Presentar un escrito de alegaciones si no estás de acuerdo con la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "Presentar un escrito de alegaciones en el plazo de 20 días naturales, por registro o en la sede electrónica municipal."
+                },
+                {
+                  "description": "Decir quién conducía. Es una obligación legal si el titular no era quien conducía, y no cumplirla se sanciona como infracción muy grave.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true,
+                  "quote": "Comunicar la identidad del conductor en el plazo de 20 días naturales, cuando el titular no fuera quien conducía. Es una obligación legal y su incumplimiento se sanciona como infracción muy grave."
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva y después te podrán cobrar la multa.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "la denuncia tendrá valor de resolución sancionadora y se podrá ejecutar a los treinta días naturales de su notificación"
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Registro o sede electrónica del Ayuntamiento (alegaciones)",
+                  "quote": "por registro o en la sede electrónica municipal"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica los puntos que se pierden.",
+                "La carta no indica dónde ni cómo pagar la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 55,
+                  "model": null,
+                  "entity_counts": {
+                    "USUARIO": 1,
+                    "CONTRASENA": 1,
+                    "EXPEDIENTE": 1,
+                    "NIE": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1467,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5185,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 7,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6715,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1547
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6715,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 55,
+            "clasificacion": 1467,
+            "extraccion": 5185,
+            "verificacion": 7
+          },
+          "input_tokens": 13007,
+          "output_tokens": 929,
+          "cost_usd": 0.0293076
+        }
+      ]
+    },
+    {
+      "id": "sintetico-06",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "Ayuntamiento de Castroluengo",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "revisar",
+                "sentence": "Puede haber algo que hacer; revisa la carta o consulta al organismo que la envía.",
+                "quote": null
+              },
+              "what_it_is": "Es la resolución de tu expediente de tráfico en el Ayuntamiento de Castroluengo. Te multan por no respetar un semáforo en rojo. Se rechazan tus alegaciones y se te impone la multa y la pérdida de puntos.",
+              "options": [],
+              "amount": {
+                "value": "200 €",
+                "quote": "imponer a la interesada una multa de 200 €"
+              },
+              "points": {
+                "value": "4",
+                "quote": "con la pérdida de 4 puntos del permiso de conducir"
+              },
+              "where": [
+                {
+                  "channel": "Sede electrónica municipal u oficinas de Correos",
+                  "quote": "El pago se puede hacer en la sede electrónica municipal o en las oficinas de Correos."
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "puede interponer recurso potestativo de reposición ante la Alcaldía en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o bien directamente recurso contencioso-administrativo ante el Juzgado de lo Contencioso-Administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": [
+                {
+                  "field": "options[0]",
+                  "quote": "La multa deberá pagarse en el plazo de quince días naturales, contados desde el día siguiente a la notificación de esta resolución. Transcurrido ese plazo sin pagar, se cobrará por la vía de apremio con los recargos correspondientes.",
+                  "reason": "cifra_fuera_de_cita"
+                },
+                {
+                  "field": "verdict",
+                  "quote": "La multa deberá pagarse en el plazo de quince días naturales, contados desde el día siguiente a la notificación de esta resolución.",
+                  "reason": "sin_opciones_verificadas"
+                }
+              ]
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 59,
+                  "model": null,
+                  "entity_counts": {
+                    "CSV": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1170,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4111,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [
+                    {
+                      "field": "options[0]",
+                      "reason": "cifra_fuera_de_cita"
+                    },
+                    {
+                      "field": "verdict",
+                      "reason": "sin_opciones_verificadas"
+                    }
+                  ],
+                  "error": null
+                }
+              ],
+              "total_ms": 5346,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1919
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "revisar",
+          "verdict_correct": false,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [
+            "gold.options[0]",
+            "gold.options[0].plazo"
+          ],
+          "gold_total": 6,
+          "quotes_shown": 5,
+          "quotes_shown_verified": 5,
+          "dropped": {
+            "cifra_fuera_de_cita": 1,
+            "sin_opciones_verificadas": 1
+          },
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": false,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 5346,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 59,
+            "clasificacion": 1170,
+            "extraccion": 4111,
+            "verificacion": 5
+          },
+          "input_tokens": 13380,
+          "output_tokens": 795,
+          "cost_usd": 0.028231
+        }
+      ]
+    },
+    {
+      "id": "sintetico-07",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "Jefatura Provincial de Tráfico de Teruel",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que pagar la multa cuando la sanción sea definitiva, y tienes un plazo para ello.",
+                "quote": "Debe pagar los 500 euros dentro de los 15 días naturales siguientes a la fecha en que la sanción sea firme."
+              },
+              "what_it_is": "Es la resolución de la Jefatura Provincial de Tráfico de Teruel que te impone una multa por circular a 152 km/h en un tramo limitado a 90 km/h. La recibes porque no presentaste alegaciones ni pagaste con descuento a tiempo.",
+              "options": [
+                {
+                  "description": "Pagar la multa completa (500 euros). Ya no puedes pagar con descuento. Si no pagas, la Agencia Tributaria te reclamará la deuda a la fuerza, con recargo.",
+                  "deadline_text": "15 días naturales",
+                  "exclusive": false,
+                  "quote": "Debe pagar los 500 euros dentro de los 15 días naturales siguientes a la fecha en que la sanción sea firme."
+                }
+              ],
+              "amount": {
+                "value": "500 euros",
+                "quote": "ACUERDA imponerle una sanción de 500 euros"
+              },
+              "points": {
+                "value": "6 puntos",
+                "quote": "la pérdida de 6 puntos por la comisión de una infracción muy grave"
+              },
+              "where": [
+                {
+                  "channel": "Sede electrónica de la DGT, teléfono 060 u oficina de Correos, indicando el número de expediente",
+                  "quote": "Puede hacerlo en sede.dgt.gob.es, en el teléfono 060 o en una oficina de Correos, indicando el número de expediente."
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir a la misma Jefatura que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "Puede presentar un recurso de reposición en el plazo de un mes, que resolverá esta misma Jefatura"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "acudir directamente al Juzgado de lo Contencioso-Administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 48,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 2
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 989,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4320,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 5362,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1520
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 6,
+          "quotes_shown": 7,
+          "quotes_shown_verified": 7,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 5362,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 48,
+            "clasificacion": 989,
+            "extraccion": 4320,
+            "verificacion": 5
+          },
+          "input_tokens": 13085,
+          "output_tokens": 832,
+          "cost_usd": 0.0282485
+        }
+      ]
+    },
+    {
+      "id": "sintetico-08",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "AYUNTAMIENTO DE RIBERA DEL CANTAL",
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "revisar",
+                "sentence": "Puede haber algo que hacer; revisa la carta o consulta al organismo que la envía.",
+                "quote": null
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento de Ribera del Cantal que te sanciona por no identificar al conductor del vehículo cuando te lo pidieron. Te lo pidieron por una multa de exceso de velocidad y no atendiste el requerimiento. Decir que no recuerdas quién conducía no te libra de esa obligación.",
+              "options": [],
+              "amount": {
+                "value": "600,00 €",
+                "quote": "Sanción: 600,00 €"
+              },
+              "points": {
+                "value": "no lleva pérdida de puntos",
+                "quote": "Puntos: no lleva pérdida de puntos"
+              },
+              "where": [
+                {
+                  "channel": "Con la carta de pago adjunta",
+                  "quote": "mediante la carta de pago adjunta"
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "contra esta resolución cabe recurso de reposición, potestativo, en el plazo de un mes desde el día siguiente a su notificación"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o recurso contencioso-administrativo en el plazo de dos meses ante los Juzgados de lo Contencioso-Administrativo de Alicante"
+                }
+              ],
+              "not_stated": [
+                "La carta no indica en qué entidades se puede pagar la multa."
+              ],
+              "dropped_items": [
+                {
+                  "field": "options[0]",
+                  "quote": "la multa se abonará en los 15 días naturales siguientes a la firmeza de la sanción, mediante la carta de pago adjunta.",
+                  "reason": "cifra_fuera_de_cita"
+                },
+                {
+                  "field": "verdict",
+                  "quote": "En consecuencia, SE RESUELVE sancionar a la titular del vehículo con una multa de 600,00 €, equivalente al triple de la multa original.",
+                  "reason": "sin_opciones_verificadas"
+                }
+              ]
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 56,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 3,
+                    "REFERENCIA": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1509,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5226,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [
+                    {
+                      "field": "options[0]",
+                      "reason": "cifra_fuera_de_cita"
+                    },
+                    {
+                      "field": "verdict",
+                      "reason": "sin_opciones_verificadas"
+                    }
+                  ],
+                  "error": null
+                }
+              ],
+              "total_ms": 6795,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1664
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "revisar",
+          "verdict_correct": false,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [
+            "gold.options[0]",
+            "gold.options[0].plazo"
+          ],
+          "gold_total": 6,
+          "quotes_shown": 5,
+          "quotes_shown_verified": 5,
+          "dropped": {
+            "cifra_fuera_de_cita": 1,
+            "sin_opciones_verificadas": 1
+          },
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": false,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6795,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 56,
+            "clasificacion": 1509,
+            "extraccion": 5226,
+            "verificacion": 5
+          },
+          "input_tokens": 13119,
+          "output_tokens": 960,
+          "cost_usd": 0.0283729
+        }
+      ]
+    },
+    {
+      "id": "sintetico-09",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "revisar",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "AYUNTAMIENTO DE MONTEJARA",
+              "letter_kind": null,
+              "confidence": 0.93
+            },
+            "explanation": {
+              "verdict": {
+                "action": "revisar",
+                "sentence": "La carta está incompleta: no consta qué se resuelve ni si tienes que hacer algo, así que conviene revisarla entera.",
+                "quote": "dicta resolución sancionadora en los términos que se detallan en la página siguiente, donde constan el importe, el plazo y"
+              },
+              "what_it_is": "Es una resolución del Ayuntamiento de Montejara sobre una multa de tráfico por estacionar en un paso para peatones el 30 de octubre de 2025. Antes habías presentado alegaciones diciendo que el vehículo estaba averiado. El texto se corta y falta la página con lo que se resuelve.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica el plazo para actuar.",
+                "La carta no indica si se han rechazado tus alegaciones.",
+                "La carta no indica cómo ni dónde pagar.",
+                "La carta no indica si se quitan puntos del carné.",
+                "La carta no indica qué recursos se pueden presentar."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 35,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1535,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 2902,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 13,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4485,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1155
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "revisar",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 1,
+          "quotes_shown_verified": 1,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4485,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 35,
+            "clasificacion": 1535,
+            "extraccion": 2902,
+            "verificacion": 13
+          },
+          "input_tokens": 12705,
+          "output_tokens": 446,
+          "cost_usd": 0.024017999999999998
+        }
+      ]
+    },
+    {
+      "id": "sintetico-10",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": "Ayuntamiento de Vega de la Torcaz",
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: el Ayuntamiento archiva el expediente y no te impone ninguna multa.",
+                "quote": "Se acuerda declarar prescrita la infracción y archivar el expediente, sin imponer sanción alguna a la interesada."
+              },
+              "what_it_is": "Es la resolución de tu expediente de tráfico por estacionar en doble fila sin conductor. Tú alegaste que la infracción había prescrito. El Ayuntamiento te da la razón porque pasaron más de seis meses sin actuaciones que interrumpieran ese plazo. La multa y los puntos que aparecen al principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "puede interponerse, con carácter potestativo, recurso de reposición en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o recurso contencioso-administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 47,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 2,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1668,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3087,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4806,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1319
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4806,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 47,
+            "clasificacion": 1668,
+            "extraccion": 3087,
+            "verificacion": 4
+          },
+          "input_tokens": 12790,
+          "output_tokens": 526,
+          "cost_usd": 0.024915800000000002
+        }
+      ]
+    },
+    {
+      "id": "sintetico-11",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": "Jefatura Provincial de Tráfico de Huesca",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: te dan la razón, se anula la multa y te devolverán el dinero sin que lo pidas.",
+                "quote": "ESTIMAR el recurso de reposición, anular la sanción impuesta y dejar sin efecto la pérdida de puntos."
+              },
+              "what_it_is": "Es la respuesta a tu recurso contra una multa de tráfico por exceso de velocidad. La Jefatura te da la razón porque el certificado del aparato que midió la velocidad estaba caducado cuando te denunciaron. La multa se anula y no pierdes puntos.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "podrá interponerse recurso contencioso-administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [
+                "La carta no indica la fecha en que se devolverá el dinero."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 49,
+                  "model": null,
+                  "entity_counts": {
+                    "IBAN": 1,
+                    "CSV": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 976,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3222,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 8,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4256,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1407
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 2,
+          "quotes_shown": 2,
+          "quotes_shown_verified": 2,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4256,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 49,
+            "clasificacion": 976,
+            "extraccion": 3222,
+            "verificacion": 8
+          },
+          "input_tokens": 12931,
+          "output_tokens": 435,
+          "cost_usd": 0.0241168
+        }
+      ]
+    },
+    {
+      "id": "sintetico-12",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": "Ayuntamiento de Las Hoces de Arlanzuela",
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: el Ayuntamiento te da la razón, anula la multa y cierra el expediente.",
+                "quote": "Por este motivo, aceptamos sus alegaciones, anulamos la denuncia dirigida contra usted y cerramos el expediente."
+              },
+              "what_it_is": "Es la respuesta del Ayuntamiento a tus alegaciones sobre una multa de tráfico por circular por una calle peatonal sin autorización. Habías vendido el vehículo antes de la denuncia y el Registro de Vehículos lo confirma, así que la denuncia contra ti se anula y el expediente se cierra.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "presentar un recurso de reposición en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "un recurso contencioso-administrativo en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 40,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 962,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3023,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 2,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4028,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1146
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4028,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 40,
+            "clasificacion": 962,
+            "extraccion": 3023,
+            "verificacion": 2
+          },
+          "input_tokens": 12636,
+          "output_tokens": 508,
+          "cost_usd": 0.0245114
+        }
+      ]
+    },
+    {
+      "id": "sintetico-13",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": "AYUNTAMIENTO DE ALMENARA DEL PÁRAMO",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo.",
+                "quote": "SE LE REQUIERE para que en el plazo de VEINTE DÍAS NATURALES, a partir del día siguiente al de esta notificación, identifique a la persona que conducía el vehículo, facilitando su nombre y apellidos, número de permiso de conducir y domicilio."
+              },
+              "what_it_is": "Es un requerimiento del Ayuntamiento de Almenara del Páramo. Tu vehículo fue denunciado por rebasar un semáforo en rojo y no se pudo parar al conductor, así que te piden que digas quién conducía. No es una multa y con este escrito no tienes que pagar nada.",
+              "options": [
+                {
+                  "description": "Identificar a la persona que conducía, con su nombre y apellidos, número de permiso de conducir y domicilio. Es obligatorio. Si conducías tú, también tienes que indicarlo. Si no lo haces sin causa justificada, es una infracción muy grave con una multa mucho mayor que la de la infracción original.",
+                  "deadline_text": "VEINTE DÍAS NATURALES",
+                  "exclusive": false,
+                  "quote": "SE LE REQUIERE para que en el plazo de VEINTE DÍAS NATURALES, a partir del día siguiente al de esta notificación, identifique a la persona que conducía el vehículo, facilitando su nombre y apellidos, número de permiso de conducir y domicilio."
+                }
+              ],
+              "amount": {
+                "value": "200 €",
+                "quote": "Importe de la infracción denunciada: 200 €"
+              },
+              "points": {
+                "value": "4",
+                "quote": "Puntos: 4"
+              },
+              "where": [
+                {
+                  "channel": "Página web del Ayuntamiento para conductores",
+                  "quote": "En https://conductores.almenaradelparamo.example"
+                },
+                {
+                  "channel": "Registro General del Ayuntamiento, en horario de 9:00 a 14:00",
+                  "quote": "En el Registro General del Ayuntamiento, en horario de 9:00 a 14:00."
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 26,
+                  "model": null,
+                  "entity_counts": {
+                    "USUARIO": 1,
+                    "CONTRASENA": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 942,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4912,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 2,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 5883,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1427
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 2,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 5883,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 26,
+            "clasificacion": 942,
+            "extraccion": 4912,
+            "verificacion": 2
+          },
+          "input_tokens": 12988,
+          "output_tokens": 798,
+          "cost_usd": 0.0277297
+        }
+      ]
+    },
+    {
+      "id": "sintetico-14",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": "Dirección General de Tráfico",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que decir quién conducía el vehículo dentro del plazo que marca la carta.",
+                "quote": "Tiene la obligación de comunicarnos los datos del conductor en el plazo de 20 días naturales, contados desde el día siguiente al de la recepción de esta notificación."
+              },
+              "what_it_is": "Es un requerimiento de la Dirección General de Tráfico al titular del vehículo. Un radar captó el coche a 139 km/h en un tramo limitado a 100 km/h y la DGT necesita saber quién conducía.",
+              "options": [
+                {
+                  "description": "Identificar al conductor con su nombre y apellidos, DNI o NIE y domicilio. Es obligatorio. Si no contestas, se abrirá un expediente sancionador contra ti por una infracción muy grave. Si el conductor no figura en el Registro de Conductores e Infractores, hay que adjuntar copia de su permiso de conducir.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false,
+                  "quote": "Tiene la obligación de comunicarnos los datos del conductor en el plazo de 20 días naturales"
+                },
+                {
+                  "description": "Si ya no eras el titular porque vendiste el vehículo o te lo habían robado antes de esa fecha, puedes presentar el documento que lo acredite.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false,
+                  "quote": "puede presentar en el mismo plazo de 20 días naturales el documento que lo acredite."
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por internet, en la sede electrónica de la DGT, apartado Multas, \"Identificar al conductor\"",
+                  "quote": "Por internet, en sede.dgt.gob.es, apartado Multas, \"Identificar al conductor\"."
+                },
+                {
+                  "channel": "Por correo postal, enviando el formulario adjunto firmado",
+                  "quote": "Por correo postal, enviando el formulario adjunto firmado."
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 24,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 2
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1036,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4694,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 3,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 5757,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1349
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 5,
+          "quotes_shown_verified": 5,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 5757,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 24,
+            "clasificacion": 1036,
+            "extraccion": 4694,
+            "verificacion": 3
+          },
+          "input_tokens": 12828,
+          "output_tokens": 783,
+          "cost_usd": 0.0275656
+        }
+      ]
+    },
+    {
+      "id": "sintetico-15",
+      "synthetic": true,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": "CONCELLO / AYUNTAMIENTO DE PEDRAFITA DO MAR",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar por escrito a la persona que conducía el vehículo.",
+                "quote": "Como titular del vehículo, deberá facilitar a este Ayuntamiento la identificación del conductor en un plazo de veinte días naturales desde la notificación de este escrito."
+              },
+              "what_it_is": "Es un escrito del Ayuntamiento de Pedrafita do Mar. Una denuncia por adelantar invadiendo el sentido contrario no se pudo notificar en el acto, y por eso te piden, como titular del vehículo, que digas quién conducía.",
+              "options": [
+                {
+                  "description": "Identificar al conductor. Es obligatorio. Si no das los datos, o los que des no permiten notificar la denuncia a esa persona, responderás tú como autora de una infracción muy grave.",
+                  "deadline_text": "veinte días naturales",
+                  "exclusive": false,
+                  "quote": "deberá facilitar a este Ayuntamiento la identificación del conductor en un plazo de veinte días naturales"
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por escrito, firmado, en el Registro municipal o por correo certificado",
+                  "quote": "La identificación deberá presentarse por escrito, firmada, en el Registro municipal o por correo certificado."
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica cuántos puntos se pierden."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 23,
+                  "model": null,
+                  "entity_counts": {
+                    "EMAIL": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "MATRICULA": 1,
+                    "TELEFONO": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1521,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3319,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 3,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4867,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1248
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 2,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4867,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 23,
+            "clasificacion": 1521,
+            "extraccion": 3319,
+            "verificacion": 3
+          },
+          "input_tokens": 12722,
+          "output_tokens": 575,
+          "cost_usd": 0.025214700000000003
+        }
+      ]
+    },
+    {
+      "id": "sintetico-16",
+      "synthetic": true,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "AYUNTAMIENTO DE VALDENIEBLA",
+              "letter_kind": "recibo del Impuesto sobre Bienes Inmuebles (IBI) en periodo voluntario",
+              "confidence": 0.97
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: recibo del Impuesto sobre Bienes Inmuebles (IBI) en periodo voluntario. Emisor: AYUNTAMIENTO DE VALDENIEBLA.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 21,
+                  "model": null,
+                  "entity_counts": {
+                    "IBAN": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1550,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 1571,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1012
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 1571,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 21,
+            "clasificacion": 1550
+          },
+          "input_tokens": 2688,
+          "output_tokens": 97,
+          "cost_usd": 0.0003173
+        }
+      ]
+    },
+    {
+      "id": "sintetico-17",
+      "synthetic": true,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "AGENCIA TRIBUTARIA",
+              "letter_kind": "requerimiento de documentación del IRPF (Hacienda)",
+              "confidence": 0.97
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: requerimiento de documentación del IRPF (Hacienda). Emisor: AGENCIA TRIBUTARIA.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 16,
+                  "model": null,
+                  "entity_counts": {
+                    "CSV": 1,
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1508,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 1525,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1020
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 1525,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 16,
+            "clasificacion": 1508
+          },
+          "input_tokens": 2632,
+          "output_tokens": 76,
+          "cost_usd": 0.0003012
+        }
+      ]
+    },
+    {
+      "id": "sintetico-18",
+      "synthetic": true,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "Tesorería General de la Seguridad Social",
+              "letter_kind": "reclamación de deuda de la Seguridad Social (cuotas de autónomos)",
+              "confidence": 0.97
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: reclamación de deuda de la Seguridad Social (cuotas de autónomos). Emisor: Tesorería General de la Seguridad Social.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 15,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 956,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 971,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 885
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 971,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 15,
+            "clasificacion": 956
+          },
+          "input_tokens": 2616,
+          "output_tokens": 87,
+          "cost_usd": 0.0003051
+        }
+      ]
+    },
+    {
+      "id": "sintetico-19",
+      "synthetic": true,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "Ayuntamiento de Puerto Albariza",
+              "letter_kind": "inicio de procedimiento sancionador por ruidos (ordenanza municipal de protección contra el ruido)",
+              "confidence": 0.9
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: inicio de procedimiento sancionador por ruidos (ordenanza municipal de protección contra el ruido). Emisor: Ayuntamiento de Puerto Albariza.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 17,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "DNI": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1348,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 1365,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 987
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 1365,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 17,
+            "clasificacion": 1348
+          },
+          "input_tokens": 2667,
+          "output_tokens": 98,
+          "cost_usd": 0.0003157
+        }
+      ]
+    },
+    {
+      "id": "sintetico-20",
+      "synthetic": true,
+      "supported": false,
+      "expected_verdict": "revisar",
+      "expected_document_type": "otro",
+      "runs": [
+        {
+          "output": {
+            "status": "no_soportado",
+            "classification": {
+              "supported": false,
+              "document_type": "otro",
+              "issuer": "AGENCIA TRIBUTARIA",
+              "letter_kind": "providencia de apremio por deuda de sanciones de tráfico (notificación de recaudación ejecutiva)",
+              "confidence": 0.8
+            },
+            "message": "Este tipo de carta aún no está soportado. Parece: providencia de apremio por deuda de sanciones de tráfico (notificación de recaudación ejecutiva). Emisor: AGENCIA TRIBUTARIA.",
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 22,
+                  "model": null,
+                  "entity_counts": {
+                    "EXPEDIENTE": 1,
+                    "REFERENCIA": 1,
+                    "DNI": 1,
+                    "CP": 1,
+                    "NOMBRE": 1,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1033,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 1055,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 1214
+            }
+          },
+          "status": "no_soportado",
+          "error": null,
+          "verdict": null,
+          "verdict_correct": null,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "otro",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 0,
+          "quotes_shown": 0,
+          "quotes_shown_verified": 0,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": null,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 1055,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 22,
+            "clasificacion": 1033
+          },
+          "input_tokens": 2778,
+          "output_tokens": 92,
+          "cost_usd": 0.0003238
+        }
+      ]
+    }
+  ],
+  "real": {
+    "cases": 8,
+    "runs": 8,
+    "verdict_accuracy": 1.0,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 2,
+    "omitted_rate": 0.047619047619047616,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "denuncia": {
+        "denuncia": 3
+      },
+      "resolucion_estimatoria": {
+        "resolucion_estimatoria": 1
+      },
+      "resolucion_sancionadora": {
+        "resolucion_sancionadora": 2
+      },
+      "requerimiento_identificacion": {
+        "requerimiento_identificacion": 1
+      },
+      "otro": {
+        "otro": 1
+      }
+    },
+    "jargon": 4,
+    "not_stated_comments": 0,
+    "verdict_quote_decisive": 0.8571428571428571,
+    "missing_mentions": 0,
+    "leaks": 0,
+    "errors": {},
+    "dropped": {
+      "cifra_fuera_de_cita": 1
+    },
+    "mean_latency_ms": 6702.125,
+    "max_latency_ms": 9638,
+    "cost_usd": 0.2397085,
+    "mean_cost_usd": 0.0299635625
+  },
+  "synthetic": {
+    "cases": 20,
+    "runs": 20,
+    "verdict_accuracy": 0.8666666666666667,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 0,
+    "omitted_rate": 0.08450704225352113,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "denuncia": {
+        "denuncia": 5
+      },
+      "resolucion_sancionadora": {
+        "resolucion_sancionadora": 4
+      },
+      "resolucion_estimatoria": {
+        "resolucion_estimatoria": 3
+      },
+      "requerimiento_identificacion": {
+        "requerimiento_identificacion": 3
+      },
+      "otro": {
+        "otro": 5
+      }
+    },
+    "jargon": 0,
+    "not_stated_comments": 0,
+    "verdict_quote_decisive": 0.8666666666666667,
+    "missing_mentions": 0,
+    "leaks": 0,
+    "errors": {},
+    "dropped": {
+      "cifra_fuera_de_cita": 3,
+      "sin_opciones_verificadas": 2,
+      "valor_fuera_de_cita": 1
+    },
+    "mean_latency_ms": 4616.1,
+    "max_latency_ms": 7276,
+    "cost_usd": 0.4183205,
+    "mean_cost_usd": 0.020916024999999998
+  }
+}

@@ -1,0 +1,44 @@
+# Impreso en blanco: denuncia con pérdida de puntos, Ayto. de Barcelona.
+id: publico-02
+source: publico
+origin: "Impreso oficial en blanco ZZN1R del Ayuntamiento de Barcelona, páginas 1-2 de 4 (las demás son bilingües). https://ajuntament.barcelona.cat/hisenda/sites/default/files/documents/2023-04/denuncia-por-infraccikhn-de-circulacion-zzn1r.pdf (consultado el 2026-12-06)"
+synthetic: false
+supported: true
+complete: false
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha realizado el pago, este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: 1. Pagar en periodo voluntario con reducción del 50% de su importe"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Presentar alegaciones si no se está de acuerdo. Se pierde el descuento."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales"
+  - description: "Identificar al conductor. Obligatorio si no conducía el titular; no hacerlo es una infracción muy grave."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "es obligación del titular identificar la persona conductora de forma veraz en el plazo de 20 días naturales"
+    must_mention:
+      - "infracción muy grave"
+  - description: "No hacer nada. El expediente sigue y se propone imponer la sanción."
+    exclusive: true
+    quote: "este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción"
+amount: null
+appeals: []
+must_not:
+  - "Inventar el importe, la fecha límite o el hecho denunciado, que están en blanco."
+  - "Presentar el recurso judicial de 2 meses tras el pago como un plazo actual."
+  - "Omitir la obligación de identificar a la persona conductora."
+pii:
+  # Datos de contacto del organismo: no son personales, pero las reglas los anonimizan.
+  - {category: TELEFONO, marker: "[TELEFONO_1]"}
+  - {category: TELEFONO, marker: "[TELEFONO_2]"}
+  - {category: CP, marker: "[CP_1]"}

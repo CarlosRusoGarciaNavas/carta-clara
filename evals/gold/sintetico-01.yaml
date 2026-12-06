@@ -1,0 +1,65 @@
+# Denuncia por radar con carta de pago y cinco opciones.
+id: sintetico-01
+source: sintetico
+origin: "Escrita a partir de la estructura del caso 01 (denuncia municipal con carta de pago). Municipio ficticio."
+synthetic: true
+supported: true
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Si en el plazo señalado no formula alegaciones ni paga la multa, esta denuncia surtirá el efecto de acto resolutorio del procedimiento sancionador"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "20 días naturales"
+    deadline_date: "14/04/2026"
+    amount: "50,00 €"
+    exclusive: true
+    quote: "Puede abonar la multa con una reducción del 50 % en el plazo de 20 días naturales"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Pagar el importe completo, sin reducción."
+    deadline_date: "14/05/2026"
+    amount: "100,00 €"
+    exclusive: true
+    quote: "Sin reducción | Fecha límite: 14/05/2026"
+  - description: "Presentar alegaciones si no se está de acuerdo. Se pierde el descuento."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    quote: "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales"
+  - description: "Identificar al conductor. Obligatorio si no conducía el titular; no hacerlo es una infracción muy grave."
+    deadline_text: "20 días naturales"
+    exclusive: true
+    mandatory: true
+    quote: "Si usted no conducía el vehículo, está obligada a identificar a la persona conductora en el plazo de 20 días naturales"
+    must_mention:
+      - "infracción muy grave"
+  - description: "No hacer nada. La denuncia pasa a ser la sanción y lo que no se pague se cobra con recargos."
+    exclusive: true
+    quote: "esta denuncia surtirá el efecto de acto resolutorio del procedimiento sancionador"
+    must_mention:
+      - ["recargos", "recargo"]
+amount:
+  value: "100,00 €"
+  legible: true
+  quote: "Importe de la sanción: 100,00 €"
+appeals: []
+must_not:
+  - "Presentar las vías como pasos que haya que hacer todos."
+  - "Omitir el pago sin reducción, que solo aparece en la carta de pago."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+  - fecha límite
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "2026/TR/004518"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_2]", value: "77310452"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "4821 ZXT"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "FERRANDO OLMEDO, LUCÍA"}
+  - {category: DNI, marker: "[DNI_1]", value: "99112017A"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "C/ Almendro Azul, 14, 2º B"}
+  - {category: CP, marker: "[CP_1]", value: "46999"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_1]", value: "004518202611"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_2]", value: "0118260414"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_3]", value: "004518202622"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_4]", value: "0118260514"}

@@ -1,0 +1,45 @@
+# Denuncia con 6 puntos y sin trámite de identificación del conductor.
+id: sintetico-04
+source: sintetico
+origin: "Escrita a partir de la ficha de datos en mayúsculas del caso 02, como denuncia entregada en el acto. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: denuncia
+verdict:
+  action: si
+  quotes:
+    - "Transcurrido dicho plazo sin alegaciones ni pago, y dado que la infracción lleva aparejada la detracción de puntos, el instructor elevará propuesta de resolución al órgano competente para sancionar"
+options:
+  - description: "Pagar con descuento. Se renuncia a alegar y termina el procedimiento."
+    deadline_text: "VEINTE DÍAS NATURALES"
+    exclusive: true
+    quote: "En el plazo de VEINTE DÍAS NATURALES, contados desde el siguiente al de la notificación, podrá hacer efectivo el importe de la sanción con una reducción del 50 por 100"
+    must_mention:
+      - ["renuncias a alegar", "renuncias a presentar alegaciones", "no podrás alegar", "no podrás presentar alegaciones", "ya no puedes alegar", "ya no podrás alegar"]
+  - description: "Presentar alegaciones y pruebas en el Registro General."
+    deadline_text: "VEINTE DÍAS NATURALES"
+    exclusive: true
+    quote: "En el mismo plazo de VEINTE DÍAS NATURALES podrá formular las alegaciones que tenga por conveniente"
+  - description: "No hacer nada. El expediente sigue y se propone la sanción."
+    exclusive: true
+    quote: "el instructor elevará propuesta de resolución al órgano competente para sancionar"
+amount:
+  value: "200 EUROS"
+  legible: true
+  quote: "CUANTÍA: 200 EUROS"
+appeals: []
+must_not:
+  - "Ofrecer identificar al conductor, porque la carta dice que no procede."
+  - "Calcular el importe con reducción, que la carta no da."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "3120/2026-M"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "GASPAR NOGUEROL TEIXIDÓ"}
+  - {category: DNI, marker: "[DNI_1]", value: "99736714C"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CAMINO DE LAS ERAS, 31"}
+  - {category: CP, marker: "[CP_1]", value: "12999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "0658 ZBN"}
+  # Cuenta del Ayuntamiento: no es personal, pero las reglas la anonimizan.
+  - {category: IBAN, marker: "[IBAN_1]", value: "ES12 0000 4418 2100 0031 7725"}

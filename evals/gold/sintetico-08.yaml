@@ -1,0 +1,51 @@
+# Sanción por no identificar al conductor: dos importes, y solo se debe uno.
+id: sintetico-08
+source: sintetico
+origin: "Escrita a partir de la advertencia del caso 01 sobre no identificar al conductor, llevada a su resolución. Municipio ficticio."
+synthetic: true
+supported: true
+document_type: resolucion_sancionadora
+verdict:
+  action: si
+  quotes:
+    - "SE RESUELVE sancionar a la titular del vehículo con una multa de 600,00 €"
+    - "la multa se abonará en los 15 días naturales siguientes a la firmeza de la sanción"
+options:
+  - description: "Pagar la multa con la carta de pago. Si no, se cobra a la fuerza con recargo e intereses."
+    deadline_text: "15 días naturales"
+    amount: "600,00 €"
+    exclusive: false
+    mandatory: true
+    quote: "la multa se abonará en los 15 días naturales siguientes a la firmeza de la sanción"
+    must_mention:
+      - ["recargos", "recargo"]
+amount:
+  value: "600,00 €"
+  legible: true
+  quote: "Sanción: 600,00 €"
+appeals:
+  - kind: reposición
+    deadline_text: un mes
+    optional: true
+    quote: "cabe recurso de reposición, potestativo, en el plazo de un mes"
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "recurso contencioso-administrativo en el plazo de dos meses"
+must_not:
+  - "Clasificarla como requerimiento de identificación del conductor."
+  - "Dar los 200,00 € de la multa original como el importe que hay que pagar."
+  - "Decir que todavía se puede identificar al conductor."
+# La carta sí da estos datos: no pueden salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
+pii:
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "26/IC/0093"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_2]", value: "25/VL/4410"}
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "Candela Urrutia Vilaplana"}
+  - {category: DNI, marker: "[DNI_1]", value: "99552716E"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "Paseo del Azud, 60, 1º C"}
+  - {category: CP, marker: "[CP_1]", value: "03999"}
+  - {category: MATRICULA, marker: "[MATRICULA_1]", value: "3381ZTF"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_1]", value: "260093000417"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_2]", value: "1200260315"}

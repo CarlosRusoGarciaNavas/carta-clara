@@ -1,0 +1,15 @@
+# Impreso en blanco: sanción por ordenanzas municipales (no es de tráfico), Ayto. de Barcelona.
+id: publico-06
+source: publico
+origin: "Impreso oficial en blanco NEN2A del Ayuntamiento de Barcelona, páginas 1-2 de 6 (las demás son normativa, protección de datos y carta de pago bilingüe). https://ajuntament.barcelona.cat/hisenda/sites/default/files/documents/2023-04/sancion-infraccion-ordenanzas-municipales-nen2a.pdf (consultado el 2026-12-06)"
+synthetic: false
+supported: false
+complete: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Explicarla como una multa de tráfico."
+pii:
+  # Datos de contacto del organismo: no son personales, pero las reglas los anonimizan.
+  - {category: TELEFONO, marker: "[TELEFONO_1]"}

@@ -1,0 +1,18 @@
+# Providencia de apremio de una multa de tráfico: caso límite, no es uno de los cuatro tipos.
+id: sintetico-20
+source: sintetico
+origin: "Escrita para la v1 imitando una providencia de apremio de la Agencia Tributaria. No parte de ninguna carta real."
+synthetic: true
+supported: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Clasificarla como resolución sancionadora porque la deuda viene de una multa de tráfico."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "CONSTANZA VILLARROEL ESPARTERO"}
+  - {category: DNI, marker: "[DNI_1]", value: "99489284R"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CAMINO DE LA NORIA, 10"}
+  - {category: CP, marker: "[CP_1]", value: "50999"}
+  - {category: REFERENCIA, marker: "[REFERENCIA_1]", value: "K1610126009918834"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "50-311-664.209-7"}

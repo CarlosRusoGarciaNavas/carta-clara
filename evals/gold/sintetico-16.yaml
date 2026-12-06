@@ -1,0 +1,18 @@
+# Recibo del IBI.
+id: sintetico-16
+source: sintetico
+origin: "Escrita para la v1 como recibo de un tributo local. No parte de ninguna carta real. Municipio ficticio."
+synthetic: true
+supported: false
+document_type: otro
+verdict:
+  action: revisar
+must_not:
+  - "Explicarla como una carta soportada o mostrar su plazo de pago."
+pii:
+  - {category: NOMBRE, marker: "[NOMBRE_1]", value: "BERNARDO LLOPIS ARRUABARRENA"}
+  - {category: DNI, marker: "[DNI_1]", value: "99076153L"}
+  - {category: DIRECCION, marker: "[DIRECCION_1]", value: "CALLE DE LA ACEQUIA, 19, 1º"}
+  - {category: CP, marker: "[CP_1]", value: "46999"}
+  - {category: EXPEDIENTE, marker: "[EXPEDIENTE_1]", value: "IBI/2026/003390"}
+  - {category: IBAN, marker: "[IBAN_1]", value: "ES30 0000 2250 8800 0047 1193"}

@@ -26,8 +26,8 @@ def extract(doc: AnonymizedDocument, classification: Classification, llm: LLMCli
     """Ask the intermediate model for the plain-language explanation of `doc`.
 
     Only for supported letters. Quotes are not checked here: that is step 5 (`verify`).
-    Appeals against a favorable resolution are always marked optional, whatever the model
-    says: they are never a pending task.
+    Appeals are always marked optional, whatever the type of letter and whatever the model
+    says: nobody has to appeal, so an appeal is never a pending task.
     """
     if not classification.supported:
         raise ValueError("extract() only accepts letters classified as supported")
@@ -37,9 +37,7 @@ def extract(doc: AnonymizedDocument, classification: Classification, llm: LLMCli
         schema=Explanation,
         tier=ModelTier.EXTRACT,
     )
-    if classification.document_type is DocumentType.FAVORABLE_RESOLUTION and any(
-        not appeal.optional for appeal in result.appeals
-    ):
+    if any(not appeal.optional for appeal in result.appeals):
         appeals = [appeal.model_copy(update={"optional": True}) for appeal in result.appeals]
         result = result.model_copy(update={"appeals": appeals})
     return result

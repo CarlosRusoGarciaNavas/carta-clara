@@ -63,7 +63,7 @@ def _complaint_explanation() -> Explanation:
             )
         ],
         amount=QuotedValue(value="90 euros", quote="Importe de la multa: 90 euros"),
-        appeals=[Appeal(kind="reposición", deadline_text="un mes", optional=False, quote="un mes")],
+        appeals=[Appeal(kind="reposición", deadline_text="un mes", optional=True, quote="un mes")],
     )
 
 
@@ -127,21 +127,14 @@ def test_unsupported_letter_is_rejected_before_calling_the_model() -> None:
     assert fake.calls == []
 
 
-def test_appeals_against_a_favorable_resolution_are_optional() -> None:
+@pytest.mark.parametrize("document_type", [t for t in DocumentType if t is not DocumentType.OTHER])
+def test_appeals_are_always_optional(document_type: DocumentType) -> None:
     fake = FakeLLMClient({Explanation: _archive_explanation(optional=False)})
 
-    result = extract(_doc(ARCHIVE_TEXT), _classification(DocumentType.FAVORABLE_RESOLUTION), fake)
+    result = extract(_doc(ARCHIVE_TEXT), _classification(document_type), fake)
 
     assert [appeal.optional for appeal in result.appeals] == [True]
     assert result.verdict.action is VerdictAction.NO
-
-
-def test_appeals_of_other_letters_are_left_as_the_model_says() -> None:
-    fake = FakeLLMClient({Explanation: _complaint_explanation()})
-
-    result = extract(_doc(COMPLAINT_TEXT), _classification(DocumentType.SANCTION_RESOLUTION), fake)
-
-    assert [appeal.optional for appeal in result.appeals] == [False]
 
 
 def test_appeals_of_a_complaint_are_dropped_with_their_reason() -> None:

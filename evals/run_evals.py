@@ -308,7 +308,6 @@ class _GoldItem:
     kind: str  # "option" | "appeal"
     quote: str | None
     deadlines: tuple[str, ...]
-    optional: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -336,7 +335,6 @@ def _gold_items(gold: GoldCase) -> list[_GoldItem]:
             kind="appeal",
             quote=appeal.quote,
             deadlines=(appeal.deadline_text,) if appeal.deadline_text else (),
-            optional=appeal.optional,
         )
         for i, appeal in enumerate(gold.appeals)
     ]
@@ -475,8 +473,8 @@ def _compare_items(
             if item.deadline:
                 flag(item, "plazo sin pareja en el gold", deadline=True)
             continue
-        if item.kind == "appeal" and pair.optional and not item.optional:
-            flag(item, "recurso opcional presentado como tarea", deadline=False)
+        if item.kind == "appeal" and not item.optional:
+            flag(item, "recurso presentado como tarea", deadline=False)
         if item.deadline and not same_deadline(item.deadline, pair.deadlines):
             flag(item, f"plazo distinto del de {pair.path}", deadline=True)
 
@@ -620,12 +618,8 @@ def _compact(text: str) -> str:
 
 
 def pii_values(gold: GoldCase) -> list[tuple[str, str]]:
-    """(marker, fictitious value) of the gold's PII, for synthetic letters.
-
-    The `value` field arrives with issue #14; until then there are none.
-    """
-    pairs = [(pii.marker, getattr(pii, "value", None)) for pii in gold.pii]
-    return [(marker, value) for marker, value in pairs if value]
+    """(marker, fictitious value) of the gold's PII; only synthetic letters have values."""
+    return [(pii.marker, pii.value) for pii in gold.pii if pii.value]
 
 
 def find_leaks(

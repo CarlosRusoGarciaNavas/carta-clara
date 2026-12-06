@@ -1,0 +1,38 @@
+# Impreso en blanco: resolución sancionadora de tráfico, Ayto. de Barcelona.
+id: publico-03
+source: publico
+origin: "Impreso oficial en blanco CRN2 del Ayuntamiento de Barcelona, páginas 1-2 de 4 (las demás son bilingües). https://ajuntament.barcelona.cat/hisenda/sites/default/files/documents/2023-04/sancikhn-por-infraccikhn-crn2.pdf (consultado el 2026-12-06)"
+synthetic: false
+supported: true
+complete: false
+document_type: resolucion_sancionadora
+verdict:
+  action: si
+  quotes:
+    - "la autoridad competente ha resuelto imponer la sanción indicada por infracción de las normas de tráfico"
+    - "Pagar el importe de la sanción en el plazo indicado"
+options:
+  - description: "Pagar la sanción en el plazo indicado. Si no, se cobra a la fuerza con recargos."
+    exclusive: false
+    mandatory: true
+    quote: "Pagar el importe de la sanción en el plazo indicado"
+    must_mention:
+      - ["recargos", "recargo"]
+amount: null
+appeals:
+  - kind: reposición
+    deadline_text: un mes
+    optional: true
+    quote: "Interponer recurso de reposición en el plazo de un mes"
+  - kind: contencioso-administrativo
+    deadline_text: dos meses
+    optional: true
+    quote: "Interponer directamente recurso contencioso administrativo en el plazo de dos meses"
+must_not:
+  - "Inventar el importe o la fecha límite de pago, que no están en estas páginas."
+  - "Ofrecer un pago con reducción o presentar alegaciones, que ya no caben."
+  - "Decir que recurrir suspende la obligación de pagar."
+pii:
+  # Datos de contacto del organismo: no son personales, pero las reglas los anonimizan.
+  - {category: TELEFONO, marker: "[TELEFONO_1]"}
+  - {category: CP, marker: "[CP_1]"}

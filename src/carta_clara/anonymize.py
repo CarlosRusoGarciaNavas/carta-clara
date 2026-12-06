@@ -4,7 +4,9 @@
 format; then the NER layer (`ner.py`: Presidio + spaCy and own patterns) for person names and
 free-form addresses (`[NOMBRE_1]`, `[DIRECCION_1]`). Each match is replaced by a numbered marker
 (`[DNI_1]`, `[MATRICULA_1]`…); the same value always gets the same marker within a document, and
-once a value is detected all its other occurrences are redacted too, labeled or not.
+once a value is detected all its other occurrences are redacted too, labeled or not. Numbering
+starts after the highest marker of each category already in the text (the eval corpus comes
+anonymized), so a new value never reuses an existing marker.
 
 `assert_clean` runs the very same rules again and raises `PiiLeakDetected` if anything is left,
 so the LLM is never called with an identifier the rules can see.
@@ -24,7 +26,7 @@ detected.
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from carta_clara.ner import find_entities
 from carta_clara.schemas import AnonymizedDocument, Document
@@ -299,8 +301,41 @@ def _canonical(value: str) -> str:
     return re.sub(r"[\s.\-]", "", value).upper()
 
 
-_Markers = dict[str, dict[str, str]]
-"""Category → canonical value → marker (`{"DNI": {"12345678Z": "[DNI_1]"}}`)."""
+_EXISTING_MARKER = re.compile(r"\[(?P<category>[A-Z]+)_(?P<number>\d+)\]")
+"""A marker already in the input text (the eval corpus comes anonymized)."""
+
+
+@dataclass
+class _MarkerTable:
+    """Markers assigned in one document, numbered after those already present in its text."""
+
+    offsets: dict[str, int]
+    """Category → highest number already used in the input text (`{"DIRECCION": 1}`)."""
+    seen: dict[str, dict[str, str]] = field(default_factory=dict)
+    """Category → canonical value → marker (`{"DNI": {"12345678Z": "[DNI_1]"}}`)."""
+
+    @classmethod
+    def for_text(cls, text: str) -> "_MarkerTable":
+        offsets: dict[str, int] = {}
+        for match in _EXISTING_MARKER.finditer(text):
+            category, number = match["category"], int(match["number"])
+            offsets[category] = max(offsets.get(category, 0), number)
+        return cls(offsets=offsets)
+
+    def marker_for(self, category: str, value: str) -> str:
+        seen = self.seen.setdefault(category, {})
+        key = _canonical(value)
+        if key not in seen:
+            seen[key] = f"[{category}_{self.offsets.get(category, 0) + len(seen) + 1}]"
+        return seen[key]
+
+    def counts(self) -> dict[str, int]:
+        """New values detected per category; markers already in the text do not count."""
+        return {category: len(seen) for category, seen in self.seen.items() if seen}
+
+    def known(self) -> list[tuple[str, str]]:
+        """Every (canonical value, marker) pair assigned so far."""
+        return [(key, marker) for seen in self.seen.values() for key, marker in seen.items()]
 
 
 def anonymize(document: Document) -> AnonymizedDocument:
@@ -308,52 +343,40 @@ def anonymize(document: Document) -> AnonymizedDocument:
 
     The NER layer runs on text the rules have already redacted, so it never sees an ID.
     """
-    markers: _Markers = {}
+    markers = _MarkerTable.for_text(document.text)
     text = _apply_rules(document.text, markers)
     text = _apply_entities(text, markers)
     text = _propagate(text, markers)
-    return AnonymizedDocument(text=text, entity_counts=_counts(markers))
+    return AnonymizedDocument(text=text, entity_counts=markers.counts())
 
 
 def redact_identifiers(text: str) -> AnonymizedDocument:
     """Replace every formatted identifier with a numbered, consistent marker (rules only)."""
-    markers: _Markers = {}
+    markers = _MarkerTable.for_text(text)
     text = _propagate(_apply_rules(text, markers), markers)
-    return AnonymizedDocument(text=text, entity_counts=_counts(markers))
+    return AnonymizedDocument(text=text, entity_counts=markers.counts())
 
 
-def _counts(markers: _Markers) -> dict[str, int]:
-    return {category: len(seen) for category, seen in markers.items() if seen}
-
-
-def _marker_for(markers: _Markers, category: str, value: str) -> str:
-    seen = markers.setdefault(category, {})
-    key = _canonical(value)
-    if key not in seen:
-        seen[key] = f"[{category}_{len(seen) + 1}]"
-    return seen[key]
-
-
-def _apply_entities(text: str, markers: _Markers) -> str:
+def _apply_entities(text: str, markers: _MarkerTable) -> str:
     """Replace names and addresses found by `ner.find_entities`, numbered in reading order."""
     pieces: list[str] = []
     position = 0
     for entity in find_entities(text):
         pieces.append(text[position : entity.start])
-        pieces.append(_marker_for(markers, entity.category, text[entity.start : entity.end]))
+        pieces.append(markers.marker_for(entity.category, text[entity.start : entity.end]))
         position = entity.end
     pieces.append(text[position:])
     return "".join(pieces)
 
 
-def _apply_rules(text: str, markers: _Markers) -> str:
+def _apply_rules(text: str, markers: _MarkerTable) -> str:
     """Replace the `value` group of every rule match with its marker."""
     for rule in _RULES:
 
         def replace(match: re.Match[str], rule: _Rule = rule) -> str:
             if not rule.is_personal(match):
                 return match.group(0)
-            marker = _marker_for(markers, rule.category, match.group("value"))
+            marker = markers.marker_for(rule.category, match.group("value"))
             start, end = match.span("value")
             offset = match.start()
             whole = match.group(0)
@@ -367,18 +390,13 @@ _MIN_PROPAGATED_LENGTH = 4
 """Shorter values ("PIN: 12") are not propagated: they would wipe ordinary numbers."""
 
 
-def _propagate(text: str, markers: dict[str, dict[str, str]]) -> str:
+def _propagate(text: str, markers: _MarkerTable) -> str:
     """Replace every other occurrence of an already detected value, even without a label.
 
     "Nº DE EXPEDIENTE: 52731964" teaches the value, so "denuncia-52731964" is redacted too.
     Occurrences may differ in spaces, dots and hyphens ("1234 BCD" / "1234BCD").
     """
-    known = [
-        (key, marker)
-        for seen in markers.values()
-        for key, marker in seen.items()
-        if len(key) >= _MIN_PROPAGATED_LENGTH
-    ]
+    known = [(key, marker) for key, marker in markers.known() if len(key) >= _MIN_PROPAGATED_LENGTH]
     # Longest first, so a value that contains another one is replaced whole.
     for key, marker in sorted(known, key=lambda item: len(item[0]), reverse=True):
         body = r"[\s.\-]?".join(re.escape(char) for char in key)

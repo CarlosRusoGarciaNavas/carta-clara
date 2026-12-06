@@ -204,6 +204,23 @@ def test_does_not_touch_rule_markers() -> None:
     assert result.text == text
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "Domicilio: [DIRECCION_1]\nOficina: con domicilio en calle de las Flores 3, 2º A",
+            "Domicilio: [DIRECCION_1]\nOficina: con domicilio en [DIRECCION_2]",
+        ),
+        (
+            "Titular: [NOMBRE_1]\nInteresado: Juan Pérez Martín",
+            "Titular: [NOMBRE_1]\nInteresado: [NOMBRE_2]",
+        ),
+    ],
+)
+def test_new_marker_is_numbered_after_existing_ones(text: str, expected: str) -> None:
+    assert _anonymize(text) == expected
+
+
 # Invented letter modeled on cases 01 and 02. All personal data is fictional.
 LETTER = """AYUNTAMIENTO DE CHESTE
 Policía Local

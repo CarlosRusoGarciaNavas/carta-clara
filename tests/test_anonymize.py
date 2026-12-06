@@ -127,6 +127,33 @@ def test_redacts_identifier(category: str, text: str, value: str) -> None:
     assert_clean(result.text)
 
 
+# First positive example of each category.
+FIRST_POSITIVES = list(
+    {category: (category, text, value) for category, text, value in reversed(POSITIVES)}.values()
+)
+
+
+@pytest.mark.parametrize(("category", "text", "value"), FIRST_POSITIVES)
+def test_new_marker_is_numbered_after_existing_ones(category: str, text: str, value: str) -> None:
+    previous = f"Anterior: [{category}_1]\n"
+
+    result = redact_identifiers(previous + text)
+
+    assert value not in result.text
+    assert result.text.startswith(previous)
+    assert result.text.count(f"[{category}_1]") == 1
+    assert f"[{category}_2]" in result.text
+    assert result.entity_counts == {category: 1}
+    assert_clean(result.text)
+
+
+def test_numbering_starts_after_the_highest_marker_of_the_same_category() -> None:
+    result = redact_identifiers("[DNI_3], [DNI_1] y [NIE_5]. DNI 12345678Z y DNI 87654321X.")
+
+    assert result.text == "[DNI_3], [DNI_1] y [NIE_5]. DNI [DNI_4] y DNI [DNI_5]."
+    assert result.entity_counts == {"DNI": 2}
+
+
 @pytest.mark.parametrize(("category", "text"), NEGATIVES)
 def test_keeps_text_that_is_not_an_identifier(category: str, text: str) -> None:
     result = redact_identifiers(text)

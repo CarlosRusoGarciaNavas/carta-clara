@@ -1,5 +1,7 @@
 """Build minimal, deterministic PDFs for tests (fictional text, no personal data)."""
 
+import zlib
+
 
 def _escape(text: str) -> bytes:
     escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
@@ -115,3 +117,28 @@ def make_text_then_scan_pdf(text_lines: list[str], scan_lines: list[str]) -> byt
 def make_text_pdf_with_logo(lines: list[str]) -> bytes:
     """A one-page PDF with a text layer and a small logo image, like a letterhead."""
     return _document([(_FONT_AND_IMAGE, _LOGO_IMAGE + _text(lines))])
+
+
+def _compressed_page(chunk: bytes, repeat: int) -> bytes:
+    """A one-page PDF whose content is `chunk` repeated; compressed without building it whole."""
+    compressor = zlib.compressobj(9)
+    content = b"".join(compressor.compress(chunk) for _ in range(repeat)) + compressor.flush()
+    return _build(
+        [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << >> "
+            b"/Contents 4 0 R >>",
+            _stream(content, b"/Filter /FlateDecode "),
+        ]
+    )
+
+
+def make_slow_pdf() -> bytes:
+    """About 20 KB that keep the parser busy for a long time: millions of empty operators."""
+    return _compressed_page(b"q Q\n" * 10_000, 500)
+
+
+def make_expanding_pdf() -> bytes:
+    """About 600 KB that expand to 600 MB of blanks."""
+    return _compressed_page(b" " * 1_000_000, 600)

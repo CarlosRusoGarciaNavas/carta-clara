@@ -77,13 +77,16 @@ ERROR_STATUS: dict[PipelineErrorKind, int] = {
     PipelineErrorKind.FILE_TOO_LARGE: 422,
     PipelineErrorKind.TOO_MANY_PAGES: 422,
     PipelineErrorKind.INVALID_PDF: 422,
+    PipelineErrorKind.PDF_TIMEOUT: 422,
+    PipelineErrorKind.PDF_OUT_OF_MEMORY: 422,
+    PipelineErrorKind.SERVER_BUSY: 503,
     PipelineErrorKind.EMPTY_TEXT: 422,
     PipelineErrorKind.TEXT_TOO_LONG: 422,
     PipelineErrorKind.PII_LEAK: 422,
     PipelineErrorKind.LLM_FAILURE: 503,
 }
-"""HTTP status per pipeline error: the letter cannot be processed (422) or the model is
-unavailable right now (503)."""
+"""HTTP status per pipeline error: the letter cannot be processed (422), or the server is
+busy or the model unavailable right now (503)."""
 
 # Starlette writes uploads over 1 MB to a temporary file; the letter must never touch the disk.
 MultiPartParser.spool_max_size = MAX_BODY_BYTES

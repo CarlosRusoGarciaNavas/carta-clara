@@ -26,9 +26,13 @@ Fuentes, consultadas el 2026-12-06: [límites de la API](https://platform.claude
 | Tamaño del PDF | 5 MB | 422 | `IngestLimits` (`ingest.py`) |
 | Páginas del PDF | 10 | 422 | `IngestLimits` |
 | Longitud del texto (pegado o del PDF) | 30 000 caracteres | 422 | `IngestLimits` |
+| Tiempo para leer un PDF | 10 s | 422 (`pdf_sin_tiempo`) | `IngestLimits` |
+| Memoria para leer un PDF | 384 MB | 422 (`pdf_sin_memoria`) | `IngestLimits` |
+| PDF a la vez | 1; los demás esperan hasta 10 s | 503 (`servidor_ocupado`) | `_pdf_turn` (`ingest.py`); la espera, `IngestLimits` |
 
 - En el límite por IP cuentan todos los envíos, también los que acaban en error. Los rechazados con 429 no alargan la espera.
 - Los contadores por IP y por día están en memoria: se ponen a cero al reiniciar y **exigen un solo worker**. Con `n` workers, cada límite real sería hasta `n` veces mayor.
+- Cada PDF se lee en un proceso aparte. El contenedor necesita la memoria de la app **más 384 MB**; con menos, el sistema podría matar la app antes de que actúe el límite.
 
 ## Proxy del proveedor: `CARTA_CLARA_TRUSTED_PROXY_HOPS`
 
@@ -50,6 +54,7 @@ Una línea JSON por evento, en la salida de error:
 | `pipeline` | Estado, tipo de error y traza: duraciones, modelos, número de marcadores y campos descartados con su motivo |
 | `llm_call` | Modelo, tokens, latencia y motivo de parada |
 | `request_rejected` | Código HTTP (429, 413, 400, o 503 si se alcanzó el límite diario) |
+| `pdf_unexpected_error` | Fallo inesperado al leer un PDF: clase de la excepción y fichero, línea y función, o el código de salida si el proceso murió sin responder |
 | `unhandled_error` | Clase de la excepción y fichero, línea y función; nunca su mensaje, que puede citar la carta |
 
 No contienen texto de cartas, respuestas del modelo ni IP. Por eso la app desactiva el log de acceso de uvicorn y sus mensajes informativos (los de WebSocket llevan la IP), la telemetría de FastAPI y los logs de depuración del SDK de Anthropic. El proveedor de alojamiento puede guardar su propio log de acceso con la IP: hay que revisarlo al elegirlo.

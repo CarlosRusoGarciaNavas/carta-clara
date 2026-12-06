@@ -11,12 +11,10 @@ import logging
 import math
 import os
 import time
-import traceback
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from threading import Lock
 
 from fastapi import Request, Response
@@ -27,7 +25,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from carta_clara.ingest import DEFAULT_LIMITS
 from carta_clara.llm import LLMClient, ModelTier
-from carta_clara.logs import log_event
+from carta_clara.logs import locations, log_event
 
 logger = logging.getLogger(__name__)
 
@@ -332,17 +330,8 @@ def _log_unhandled(exc: Exception) -> None:
         "unhandled_error",
         level=logging.ERROR,
         error=type(exc).__name__,
-        stack=_locations(exc),
+        stack=locations(exc),
     )
-
-
-def _locations(exc: Exception, depth: int = 8) -> list[str]:
-    """The innermost frames as `file:line function`: no source, no values, no message."""
-    frames = list(traceback.walk_tb(exc.__traceback__))[-depth:]
-    return [
-        f"{Path(frame.f_code.co_filename).name}:{line} {frame.f_code.co_name}"
-        for frame, line in frames
-    ]
 
 
 class RequestGuardMiddleware:

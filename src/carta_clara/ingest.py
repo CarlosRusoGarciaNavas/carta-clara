@@ -4,15 +4,27 @@ Error messages never include text from the letter (no letter text in logs).
 """
 
 import io
+import json
+import logging
 import re
+import signal
+import subprocess
+import sys
+import threading
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 import pdfplumber
+from pdfminer.psexceptions import PSException
 from pdfplumber.page import Page
+from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
 
+from carta_clara.logs import log_event
+from carta_clara.pdf_worker import OUT_OF_MEMORY_EXIT_CODE
 from carta_clara.schemas import Document, SourceKind
+
+logger = logging.getLogger(__name__)
 
 
 class IngestError(Exception):
@@ -51,6 +63,27 @@ class InvalidPdf(IngestError):
         super().__init__("El fichero no es un PDF válido.")
 
 
+class PdfTimeout(IngestError):
+    """Parsing the PDF takes longer than the time limit."""
+
+    def __init__(self) -> None:
+        super().__init__("El PDF supera el tiempo máximo de análisis.")
+
+
+class PdfMemoryExceeded(IngestError):
+    """Parsing the PDF needs more memory than the limit."""
+
+    def __init__(self) -> None:
+        super().__init__("El PDF supera la memoria máxima de análisis.")
+
+
+class PdfBusy(IngestError):
+    """Other PDFs were being parsed and the turn of this one did not come in time."""
+
+    def __init__(self) -> None:
+        super().__init__("Se están analizando otros PDF.")
+
+
 class EmptyText(IngestError):
     """The pasted text is empty once normalized."""
 
@@ -69,14 +102,29 @@ class TextTooLong(IngestError):
 
 @dataclass(frozen=True)
 class IngestLimits:
-    """Cost-control limits; `max_text_chars` applies to pasted text and to PDFs."""
+    """Cost-control limits; `max_text_chars` applies to pasted text and to PDFs.
+
+    `max_pdf_seconds` and `max_pdf_memory_bytes` bound the process that parses a PDF. A dense
+    10-page PDF, already over `max_text_chars`, needs about 1 s and 140 MB.
+    """
 
     max_bytes: int = 5 * 1024 * 1024
     max_pages: int = 10
     max_text_chars: int = 30_000
+    max_pdf_seconds: float = 10
+    max_pdf_memory_bytes: int = 384 * 1024 * 1024
 
 
 DEFAULT_LIMITS = IngestLimits()
+
+_pdf_turn = threading.Lock()
+"""One PDF at a time: the memory of simultaneous PDFs would add up."""
+
+_WORKER_ERRORS: dict[str, type[IngestError]] = {
+    error.__name__: error
+    for error in (InvalidPdf, ScannedPdfNotSupported, TextTooLong, TooManyPages)
+}
+"""Errors of `parse_pdf`, by the name the worker process sends."""
 
 SCANNED_IMAGE_COVERAGE = 0.8
 """A page is treated as scanned when a single image covers at least this share of its area."""
@@ -130,16 +178,68 @@ def from_text(text: str, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
 
 
 def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
-    """Extract and normalize the text layer of a PDF.
+    """Extract the text of a PDF with `parse_pdf`, in a process with limited time and memory.
+
+    Raises `FileTooLarge` (checked before parsing), the errors of `parse_pdf`, `PdfTimeout`,
+    `PdfMemoryExceeded` or `PdfBusy`. An unexpected failure of the parser is logged (class and
+    place only) and raises `InvalidPdf`.
+    """
+    if len(data) > limits.max_bytes:
+        raise FileTooLarge(len(data), limits.max_bytes)
+    if not _pdf_turn.acquire(timeout=limits.max_pdf_seconds):
+        raise PdfBusy()
+    try:
+        # Pipes only, so the letter stays in memory. `run` kills the process on timeout.
+        worker = subprocess.run(
+            [sys.executable, "-m", "carta_clara.pdf_worker", json.dumps(asdict(limits))],
+            input=data,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,  # a traceback may quote the letter
+            timeout=limits.max_pdf_seconds,
+        )
+    except subprocess.TimeoutExpired:
+        raise PdfTimeout() from None
+    finally:
+        _pdf_turn.release()
+    return _read_answer(worker.returncode, worker.stdout)
+
+
+def _read_answer(exit_code: int, output: bytes) -> Document:
+    """The document sent by the worker process, or the typed error that explains its failure."""
+    # SIGKILL without a timeout: the system ran out of memory before the limit was reached.
+    killed = sys.platform != "win32" and exit_code == -signal.SIGKILL
+    if exit_code == OUT_OF_MEMORY_EXIT_CODE or killed:
+        raise PdfMemoryExceeded()
+    if exit_code != 0:
+        log_event(logger, "pdf_unexpected_error", level=logging.ERROR, exit_code=exit_code)
+        raise InvalidPdf()
+    answer = json.loads(output)
+    if "unexpected" in answer:
+        log_event(
+            logger,
+            "pdf_unexpected_error",
+            level=logging.ERROR,
+            error=answer["unexpected"],
+            stack=answer["stack"],
+        )
+        raise InvalidPdf()
+    if "error" in answer:
+        raise _WORKER_ERRORS[answer["error"]](**answer["details"])
+    return Document.model_validate(answer["document"])
+
+
+def parse_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
+    """Extract and normalize the text layer of a PDF, in this process.
+
+    Nothing bounds its time or memory here: the app must call `from_pdf`.
 
     Vertical or rotated text (margin bands with the verification code or the electronic
     signature) is discarded: it comes out reversed, so anonymization could not see it.
 
-    Raises `FileTooLarge` (checked before parsing), `InvalidPdf`, `TooManyPages`,
-    `TextTooLong` or `ScannedPdfNotSupported` when no page has extractable horizontal text.
+    Raises `InvalidPdf`, `TooManyPages`, `TextTooLong` or `ScannedPdfNotSupported` when no page
+    has extractable horizontal text. Running out of memory raises `MemoryError`. Any other
+    exception is unexpected: a bug, or a malformed PDF that breaks the parser (IndexError…).
     """
-    if len(data) > limits.max_bytes:
-        raise FileTooLarge(len(data), limits.max_bytes)
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             page_count = len(pdf.pages)
@@ -151,13 +251,29 @@ def from_pdf(data: bytes, limits: IngestLimits = DEFAULT_LIMITS) -> Document:
     except IngestError:
         raise
     except Exception as exc:
-        # A malformed PDF can break the parser with almost any exception (IndexError, TypeError…).
-        raise InvalidPdf() from exc
+        raise _parser_error(exc) from None
     text = normalize("\n\n".join(_strip_repeated_lines(pages)))
     if not text:
         raise ScannedPdfNotSupported()
     _check_length(text, limits)
     return Document(text=text, source=SourceKind.PDF, page_count=page_count)
+
+
+def _parser_error(exc: Exception) -> Exception:
+    """What a parser failure means: no memory, a damaged PDF or the original exception.
+
+    pdfplumber wraps any exception of pdfminer, even `MemoryError`, in `PdfminerException`.
+    """
+    cause: BaseException | None = exc
+    while cause is not None:
+        if isinstance(cause, MemoryError):
+            return MemoryError()
+        cause = cause.__context__
+    if isinstance(exc, PdfminerException) and isinstance(exc.__context__, Exception):
+        exc = exc.__context__
+    if isinstance(exc, PSException | MalformedPDFException):
+        return InvalidPdf()
+    return exc
 
 
 def _is_upright(obj: dict[str, Any]) -> bool:

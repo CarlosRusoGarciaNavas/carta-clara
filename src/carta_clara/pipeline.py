@@ -20,6 +20,9 @@ from carta_clara.ingest import (
     IngestError,
     IngestLimits,
     InvalidPdf,
+    PdfBusy,
+    PdfMemoryExceeded,
+    PdfTimeout,
     ScannedPdfNotSupported,
     TextTooLong,
     TooManyPages,
@@ -51,6 +54,11 @@ ERROR_MESSAGES: dict[PipelineErrorKind, str] = {
     PipelineErrorKind.FILE_TOO_LARGE: "El fichero es demasiado grande.",
     PipelineErrorKind.TOO_MANY_PAGES: "El PDF tiene demasiadas páginas.",
     PipelineErrorKind.INVALID_PDF: "El fichero no es un PDF válido.",
+    PipelineErrorKind.PDF_TIMEOUT: "El PDF es demasiado complejo para analizarlo.",
+    PipelineErrorKind.PDF_OUT_OF_MEMORY: "El PDF es demasiado complejo para analizarlo.",
+    PipelineErrorKind.SERVER_BUSY: (
+        "Ahora mismo estamos procesando otras cartas. Inténtalo de nuevo en un momento."
+    ),
     PipelineErrorKind.EMPTY_TEXT: "El texto de la carta está vacío.",
     PipelineErrorKind.TEXT_TOO_LONG: "El texto de la carta es demasiado largo.",
     PipelineErrorKind.PII_LEAK: (
@@ -67,6 +75,9 @@ _INGEST_ERRORS: dict[type[IngestError], PipelineErrorKind] = {
     FileTooLarge: PipelineErrorKind.FILE_TOO_LARGE,
     TooManyPages: PipelineErrorKind.TOO_MANY_PAGES,
     InvalidPdf: PipelineErrorKind.INVALID_PDF,
+    PdfTimeout: PipelineErrorKind.PDF_TIMEOUT,
+    PdfMemoryExceeded: PipelineErrorKind.PDF_OUT_OF_MEMORY,
+    PdfBusy: PipelineErrorKind.SERVER_BUSY,
     EmptyText: PipelineErrorKind.EMPTY_TEXT,
     TextTooLong: PipelineErrorKind.TEXT_TOO_LONG,
 }
@@ -123,8 +134,9 @@ def explain(
     """Run the whole pipeline on pasted text (`str`) or a PDF (`bytes`).
 
     The anonymization safety check runs before the first LLM call (and again inside the
-    client). Known failures (scanned or invalid PDF, empty text, size limits, detected leak,
-    LLM failure) become an `ErrorResult`; any other exception is a bug and propagates.
+    client). Known failures (scanned, invalid or too complex PDF, busy server, empty text,
+    size limits, detected leak, LLM failure) become an `ErrorResult`; any other exception is a
+    bug and propagates.
     """
     tracer = _Tracer()
     started = time.perf_counter()

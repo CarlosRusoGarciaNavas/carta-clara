@@ -10,18 +10,19 @@ import json
 import logging
 import re
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
-from pdf_factory import make_image_pdf, make_text_pdf
+from pdf_factory import make_expanding_pdf, make_image_pdf, make_slow_pdf, make_text_pdf
 
-from carta_clara.ingest import DEFAULT_LIMITS
+from carta_clara.ingest import DEFAULT_LIMITS, IngestLimits, _pdf_turn
 from carta_clara.llm import FakeLLMClient, LLMError
 from carta_clara.ner import build_analyzer
-from carta_clara.pipeline import ERROR_MESSAGES
+from carta_clara.pipeline import ERROR_MESSAGES, explain
 from carta_clara.schemas import (
     Appeal,
     Channel,
@@ -527,6 +528,62 @@ def test_invalid_forms_do_not_echo_the_letter(
     assert 'role="alert"' in response.text
     assert "estacionar" not in response.text
     _assert_no_personal_data(response.text)
+
+
+# --- Protection: malicious PDFs --------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("make_pdf", "limits", "kind"),
+    [
+        (make_slow_pdf, IngestLimits(max_pdf_seconds=2), PipelineErrorKind.PDF_TIMEOUT),
+        (make_expanding_pdf, DEFAULT_LIMITS, PipelineErrorKind.PDF_OUT_OF_MEMORY),
+        (lambda: b"no soy un pdf", DEFAULT_LIMITS, PipelineErrorKind.INVALID_PDF),
+    ],
+    ids=["time", "memory", "damaged"],
+)
+def test_malicious_pdf_is_rejected_and_the_app_keeps_working(
+    client: TestClient,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    make_pdf: Callable[[], bytes],
+    limits: IngestLimits,
+    kind: PipelineErrorKind,
+) -> None:
+    llm = _fake()
+    caplog.set_level(logging.INFO, logger="carta_clara")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("carta_clara.web.app.explain", partial(explain, limits=limits))
+        response = client.post(
+            "/explicar", files={"archivo": ("c.pdf", make_pdf(), "application/pdf")}
+        )
+
+    assert response.status_code == 422
+    assert f'data-error="{kind.value}"' in response.text
+    assert ERROR_MESSAGES[kind] in response.text
+    assert llm.calls == []
+    # Each reason is different in the log.
+    assert [(e["event"], e["error"]) for e in _events(caplog)] == [("pipeline", kind.value)]
+
+    assert client.get("/").status_code == 200
+    pdf = make_text_pdf([LETTER_LINES])
+    response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+    assert response.status_code == 200
+
+
+def test_busy_server(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    llm = _fake()
+    limits = IngestLimits(max_pdf_seconds=0.05)
+    monkeypatch.setattr("carta_clara.web.app.explain", partial(explain, limits=limits))
+
+    with _pdf_turn:
+        pdf = make_text_pdf([LETTER_LINES])
+        response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+
+    assert response.status_code == 503
+    assert ERROR_MESSAGES[PipelineErrorKind.SERVER_BUSY] in response.text
+    assert llm.calls == []
 
 
 # --- Protection: logs -----------------------------------------------------------------------

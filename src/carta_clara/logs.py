@@ -7,7 +7,9 @@ model ids), never text from a letter, from the model or from an exception messag
 import json
 import logging
 import sys
+import traceback
 from datetime import UTC, datetime
+from pathlib import Path
 
 _HANDLER_NAME = "carta_clara_json"
 
@@ -33,6 +35,15 @@ def log_event(
         time = datetime.now(UTC).isoformat(timespec="milliseconds")
         record = {"time": time, "level": logging.getLevelName(level), "event": event, **fields}
         logger.log(level, "%s", json.dumps(record, ensure_ascii=False))
+
+
+def locations(exc: Exception, depth: int = 8) -> list[str]:
+    """The innermost frames as `file:line function`: no source, no values, no message."""
+    frames = list(traceback.walk_tb(exc.__traceback__))[-depth:]
+    return [
+        f"{Path(frame.f_code.co_filename).name}:{line} {frame.f_code.co_name}"
+        for frame, line in frames
+    ]
 
 
 def configure_logging() -> None:

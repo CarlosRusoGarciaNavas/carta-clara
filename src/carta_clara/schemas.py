@@ -130,7 +130,10 @@ class Channel(_Model):
 class Appeal(_Model):
     """An available appeal."""
 
-    kind: str = Field(description="Tipo de recurso, p. ej. 'reposición'.")
+    kind: str = Field(
+        description="Tipo de recurso, con una explicación breve entre paréntesis, p. ej. "
+        "'reposición (pedir al mismo organismo que revise su decisión)'."
+    )
     deadline_text: str | None = Field(
         default=None, description="Plazo tal como lo expresa la carta, sin calcular fechas."
     )
@@ -151,7 +154,9 @@ class Explanation(_Model):
     where: list[Channel] = Field(default_factory=list)
     appeals: list[Appeal] = Field(default_factory=list)
     not_stated: list[str] = Field(
-        default_factory=list, description="Datos relevantes que la carta no indica."
+        default_factory=list,
+        description="Datos relevantes que no están en la carta: una frase «La carta no indica…» "
+        "por dato, sin cifras ni comentarios.",
     )
 
     @classmethod
@@ -323,10 +328,13 @@ class GoldSource(StrEnum):
 
 
 class GoldVerdict(_Model):
-    """Expected verdict and the quote that supports it."""
+    """Expected verdict and the sentences that decide it."""
 
     action: VerdictAction
-    quote: str | None = None
+    quotes: list[str] = Field(
+        default_factory=list,
+        description="Equally valid deciding sentences: the shown quote must contain one whole.",
+    )
 
 
 class GoldOption(_Model):
@@ -341,6 +349,10 @@ class GoldOption(_Model):
     exclusive: bool
     mandatory: bool = False
     quote: str | None = None
+    must_mention: list[str | Annotated[list[str], Field(min_length=1)]] = Field(
+        default_factory=list,
+        description="Data the shown description must include; a list gives equivalent wordings.",
+    )
 
 
 class GoldAmount(_Model):
@@ -419,6 +431,10 @@ class GoldCase(_Model):
     amount: GoldAmount | None = None
     appeals: list[GoldAppeal] = Field(default_factory=list)
     must_not: list[str] = Field(min_length=1)
+    not_stated_must_not: list[str] = Field(
+        default_factory=list,
+        description="Data the letter does give, as it names them: `not_stated` cannot list them.",
+    )
     pii: list[GoldPii] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -429,7 +445,7 @@ class GoldCase(_Model):
 
     def literals(self) -> list[str]:
         """Every quote and literal value (deadline, date, amount) that must be in the letter."""
-        candidates = [self.verdict.quote]
+        candidates: list[str | None] = [*self.verdict.quotes]
         if self.amount:
             candidates += [self.amount.value, self.amount.quote]
         for option in self.options:

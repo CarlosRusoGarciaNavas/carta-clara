@@ -36,7 +36,7 @@
       <ol class="options">
         {% for option in exclusive %}
         <li class="option">
-          <p class="option-description">{{ option.description }}</p>
+          <p class="option-description">{{ option.description | bold_action }}</p>
           {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
           {{ quote(option.quote) }}
         </li>
@@ -48,7 +48,7 @@
       <ul class="options">
         {% for option in others %}
         <li class="option">
-          <p class="option-description">{{ option.description }}</p>
+          <p class="option-description">{{ option.description | bold_action }}</p>
           {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
           {{ quote(option.quote) }}
         </li>

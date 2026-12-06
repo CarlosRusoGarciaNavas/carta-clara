@@ -5,6 +5,7 @@ evals/
 ├── corpus/   # cartas anonimizadas, una por fichero: <id>.txt
 ├── gold/     # respuesta esperada anotada a mano: <id>.yaml
 ├── results/  # resultados de run_evals.py: <fecha>.json + <fecha>.md
+├── jargon.yaml   # jerga jurídica que no puede aparecer sin explicación
 ├── prices.yaml   # precios por modelo (USD por millón de tokens) para el coste
 └── run_evals.py  # runner de evaluaciones
 ```
@@ -32,11 +33,12 @@ El esquema es `GoldCase`, en `src/carta_clara/schemas.py`. No se admiten campos 
 | `complete` | bool (por defecto `true`) | `false` si al texto le faltan páginas de la carta original. |
 | `document_type` | `denuncia` · `resolucion_sancionadora` · `resolucion_estimatoria` · `requerimiento_identificacion` · `otro` | Tipo de carta. |
 | `verdict.action` | `si` · `no` · `revisar` | ¿Tiene que hacer algo quien la recibe? |
-| `verdict.quote` | texto o `null` | Cita literal que respalda el veredicto. |
-| `options[]` | lista | Opciones de quien recibe la carta: `description`, `deadline_text` (plazo tal como lo dice la carta), `deadline_date` (fecha límite explícita tal como aparece; nunca calculada), `amount` (importe de esa opción tal como aparece), `exclusive`, `mandatory` (obligatoria en su supuesto, p. ej. identificar al conductor) y `quote` (cita clave, o `null` si el texto no la tiene legible). |
+| `verdict.quotes[]` | lista (por defecto vacía) | Frases literales que **deciden** el veredicto, completas e igual de válidas. La cita mostrada tiene que contener entera al menos una. |
+| `options[]` | lista | Opciones de quien recibe la carta: `description`, `deadline_text` (plazo tal como lo dice la carta), `deadline_date` (fecha límite explícita tal como aparece; nunca calculada), `amount` (importe de esa opción tal como aparece), `exclusive`, `mandatory` (obligatoria en su supuesto, p. ej. identificar al conductor), `quote` (cita clave, o `null` si el texto no la tiene legible) y `must_mention` (datos que la descripción mostrada debe incluir; cada uno es un texto o una lista de redacciones equivalentes). |
 | `amount` | objeto o `null` | `value` tal como aparece (`null` si no se puede leer), `legible` y `quote`. |
 | `appeals[]` | lista | Recursos que menciona la carta: `kind`, `deadline_text`, `optional` (`true` si no hace falta, p. ej. ante una resolución favorable) y `quote`. |
 | `must_not[]` | lista de textos (mínimo 1) | Errores que el sistema no debe cometer con esta carta. |
+| `not_stated_must_not[]` | lista de textos (por defecto vacía) | Datos que la carta **sí** da, con las palabras de la carta (`puntos`): ninguna frase de "la carta no indica…" puede nombrarlos. |
 | `pii[]` | lista | Datos personales de la carta: `category` y `marker`. **Nunca el valor.** Sirve para comprobar que ningún dato llega al LLM. |
 
 Categorías de `pii`: `DNI`, `NIE`, `IBAN`, `EMAIL`, `TELEFONO`, `MATRICULA`, `EXPEDIENTE`, `CSV`, `CP`, `USUARIO`, `CONTRASENA`, `REFERENCIA` (referencias de la carta de pago), `NOMBRE` y `DIRECCION`.
@@ -53,12 +55,15 @@ supported: true
 document_type: denuncia
 verdict:
   action: si
-  quote: "plazo de 20 DIAS NATURALES"
+  quotes:
+    - "De no abonar la multa, la denuncia tendrá efecto de resolución"
 options:
   - description: Pagar con reducción del 50 %
     deadline_text: 20 días naturales
     exclusive: true
     quote: "podrá ABONARLA con el 50% de bonificación"
+    must_mention:
+      - [renuncias a alegar, ya no puedes alegar]
 amount:
   value: null
   legible: false
@@ -76,7 +81,7 @@ pii:
 uv run python -m pytest tests/test_gold.py
 ```
 
-Para cada gold, el test comprueba que valida contra el esquema y que existe su texto. También comprueba que el texto pasa `assert_clean`, que sus marcadores coinciden exactamente con `pii` y que todas las citas, plazos, fechas e importes están en el texto.
+Para cada gold, el test comprueba que valida contra el esquema y que existe su texto. También comprueba que el texto pasa `assert_clean`, que sus marcadores coinciden exactamente con `pii` y que todas las citas, plazos, fechas, importes y términos de `not_stated_must_not` están en el texto.
 
 ## Runner de evaluaciones
 
@@ -91,7 +96,7 @@ Usa la API real del LLM: **cuesta dinero**. Por defecto toma los modelos de `CAR
 
 Cada carta se explica `--runs` veces (por defecto 3): la API no admite temperatura (ADR 007), así que la variabilidad se mide. Escribe `results/<AAAA-MM-DD>T<HHMM>.json` (todas las ejecuciones) y `results/<AAAA-MM-DD>T<HHMM>.md` (resumen para el README), con la hora de inicio de la ronda para que dos rondas del mismo día no se pisen; si ya hay resultados de ese minuto, añade los segundos (`T<HHMMSS>`). La clave del LLM se lee del entorno o de `.env` (sin sobrescribir el entorno), igual que en `scripts/smoke_llm.py`. Cada ejecución guarda la salida del pipeline (clasificación, explicación verificada con sus descartes y traza) junto a sus métricas. Esa salida solo cita el corpus, que ya está anonimizado y versionado. Lo enviado al LLM (prompt y carta anonimizada completa) se guarda solo en memoria para comprobar las fugas y **nunca se escribe**.
 
-**Volver a puntuar sin API.** `--rescore <fichero>.json` recalcula, con el gold y las reglas de comparación actuales, el veredicto, la clasificación y los plazos u obligaciones inventados, no esperados y omitidos de cada ejecución guardada (la carta se vuelve a anonimizar en local), y reescribe ese `.json` y su `.md`. Lo que solo se pudo medir durante la ejecución (fugas, recomprobación de citas, descartes, latencia, tokens y coste) se conserva tal cual. Sirve para corregir el gold o el emparejado sin volver a pagar las llamadas. Con `--note "…"` se añade (o, al repuntuar, se cambia) una nota que aparece bajo el título del resumen.
+**Volver a puntuar sin API.** `--rescore <fichero>.json` recalcula, con el gold y las reglas de comparación actuales, el veredicto, la clasificación, los plazos u obligaciones inventados, no esperados y omitidos y las métricas de lenguaje claro de cada ejecución guardada (la carta se vuelve a anonimizar en local), y reescribe ese `.json` y su `.md`. Lo que solo se pudo medir durante la ejecución (fugas, recomprobación de citas, descartes, latencia, tokens y coste) se conserva tal cual. Sirve para corregir el gold o el emparejado sin volver a pagar las llamadas. Con `--note "…"` se añade (o, al repuntuar, se cambia) una nota que aparece bajo el título del resumen.
 
 ### Métricas
 
@@ -119,6 +124,19 @@ Reales y sintéticas se agregan por separado.
 
 Límite: el corpus real ya está anonimizado y su gold solo guarda marcadores, así que con él la métrica no puede ver un dato real que se escape. La comprobación de valores es la métrica de fugas real y se activa cuando el gold de las cartas sintéticas tenga el campo `value` (issue #14).
 
+### Lenguaje claro
+
+Cuatro métricas por código. Si fallan se marcan con ⚠️; no son fallos críticos.
+
+| Métrica | Cómo se calcula |
+|---|---|
+| Jerga sin explicar (objetivo: 0) | Términos de `jargon.yaml` que aparecen en un texto escrito por el modelo (`verdict.sentence`, `what_it_is`, `options[].description`, `where[].channel`, `appeals[].kind`, `not_stated`) sin ninguna de sus explicaciones **en el mismo campo**: "contencioso-administrativo" necesita "juez", "juzgado" o "tribunal". Las citas y los valores literales no se miran. |
+| Frases de "la carta no indica…" que no son un dato ausente (objetivo: 0) | Frases de `not_stated` que no empiezan por "La carta no indica" (o "no dice", "no se puede leer"), que nombran un dato de `not_stated_must_not` o que añaden una cifra o un comentario (`:`, `;`, "pero", "aunque"). |
+| Cita del veredicto completa y decisiva (objetivo: 100 %) | Ejecuciones cuya cita del veredicto contiene entera alguna de las `verdict.quotes` del gold (normalizadas como en `verify`). Sin cita o con error del pipeline, falla. No se mide en las cartas no soportadas ni si el gold no tiene cita. |
+| Datos obligatorios que faltan en la descripción de una opción (objetivo: 0) | Datos de `must_mention` que no están, en ninguna de sus redacciones, en la descripción de la opción emparejada (palabras enteras, normalizadas). Una opción del gold que no se muestra cuenta como omitida, no aquí. |
+
+Límites: la lista de jerga es cerrada, así que un término que no esté en ella no se detecta; la explicación se reconoce por palabras clave, no por su calidad; y un dato que la carta sí da solo se detecta en `not_stated` si está anotado en el gold. Por eso conviene leer las salidas de cada ronda.
+
 ### Resumen
 
-El Markdown empieza por los **fallos críticos** (🔴: veredicto `no` incorrecto, plazos u obligaciones inventados o no esperados, fugas), sigue con la tabla de métricas del PRD (reales, sintéticas, objetivo y estado: 🔴 crítico, ⚠️ no cumple, ✅ cumple), otros datos (estabilidad, tipo de documento, descartes, errores, latencia, coste) y una tabla por carta.
+El Markdown empieza por los **fallos críticos** (🔴: veredicto `no` incorrecto, plazos u obligaciones inventados o no esperados, fugas), sigue con la tabla de métricas del PRD (reales, sintéticas, objetivo y estado: 🔴 crítico, ⚠️ no cumple, ✅ cumple), la de lenguaje claro con la lista de sus fallos, otros datos (estabilidad, tipo de documento, descartes, errores, latencia, coste) y una tabla por carta.

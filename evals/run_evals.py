@@ -27,6 +27,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from difflib import SequenceMatcher
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -41,11 +42,13 @@ from carta_clara.pipeline import explain
 from carta_clara.schemas import (
     DocumentType,
     ErrorResult,
+    Explanation,
     GoldCase,
     PipelineStep,
     Result,
     SupportedResult,
     VerdictAction,
+    VerifiedExplanation,
 )
 from carta_clara.verify import canonical, figures, normalize, quote_in_text
 
@@ -54,6 +57,7 @@ CORPUS_DIR = EVALS_DIR / "corpus"
 GOLD_DIR = EVALS_DIR / "gold"
 RESULTS_DIR = EVALS_DIR / "results"
 PRICES_FILE = EVALS_DIR / "prices.yaml"
+JARGON_FILE = EVALS_DIR / "jargon.yaml"
 
 DEFAULT_RUNS = 3
 """Runs per letter: the API takes no temperature (ADR 007), so variability is measured."""
@@ -72,6 +76,13 @@ TARGET_OMITTED = 0.05
 TARGET_QUOTES = 1.0
 TARGET_CLASSIFICATION = 0.95
 TARGET_LEAKS = 0
+
+# --- Plain-language targets -----------------------------------------------------------------
+
+TARGET_JARGON = 0
+TARGET_NOT_STATED = 0
+TARGET_VERDICT_QUOTE = 1.0
+TARGET_MISSING_MENTIONS = 0
 
 CRITICAL = "🔴"
 WARNING = "⚠️"
@@ -162,6 +173,21 @@ class RunResult(BaseModel):
     quotes_shown: int = 0
     quotes_shown_verified: int = 0
     dropped: dict[str, int] = Field(default_factory=dict)
+    jargon: list[str] = Field(
+        default_factory=list, description="Legal terms the model wrote without explaining them."
+    )
+    not_stated_comments: list[str] = Field(
+        default_factory=list,
+        description="`not_stated` lines that are not just a datum missing from the letter.",
+    )
+    verdict_quote_decisive: bool | None = Field(
+        default=None,
+        description="The verdict's quote contains a whole gold one (None: gold has none).",
+    )
+    missing_mentions: list[str] = Field(
+        default_factory=list,
+        description="Data of the gold's `must_mention` absent from the option's description.",
+    )
     leaks: list[str] = Field(default_factory=list)
     total_ms: int
     step_ms: dict[str, int] = Field(default_factory=dict)
@@ -213,9 +239,28 @@ class CaseResult(BaseModel):
                 failures.append(f"ejecución {i}: fuga ({leak})")
         return failures
 
+    @property
+    def plain_language_failures(self) -> list[str]:
+        """Plain-language failures of the case, as Spanish labels for the summary."""
+        failures: list[str] = []
+        for i, run in enumerate(self.runs, start=1):
+            failures += [f"ejecución {i}: jerga sin explicar ({item})" for item in run.jargon]
+            failures += [
+                f"ejecución {i}: no es un dato ausente ({item})" for item in run.not_stated_comments
+            ]
+            if run.verdict_quote_decisive is False:
+                failures.append(
+                    f"ejecución {i}: la cita del veredicto no contiene entera la frase decisiva"
+                )
+            failures += [
+                f"ejecución {i}: falta un dato en la descripción ({item})"
+                for item in run.missing_mentions
+            ]
+        return failures
+
 
 class GroupMetrics(BaseModel):
-    """PRD metrics over a group of letters (real or synthetic)."""
+    """PRD and plain-language metrics over a group of letters (real or synthetic)."""
 
     cases: int
     runs: int
@@ -229,6 +274,10 @@ class GroupMetrics(BaseModel):
     classification_accuracy: float | None
     document_type_accuracy: float | None
     document_type_confusion: dict[str, dict[str, int]]
+    jargon: int
+    not_stated_comments: int
+    verdict_quote_decisive: float | None
+    missing_mentions: int
     leaks: int
     errors: dict[str, int]
     dropped: dict[str, int]
@@ -459,6 +508,110 @@ def gold_total(gold: GoldCase) -> int:
     return sum(1 + (1 if item.deadlines else 0) for item in _gold_items(gold))
 
 
+# --- Plain language -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class JargonTerm:
+    """A legal term and what counts as explaining it, as patterns over normalized text."""
+
+    name: str
+    pattern: re.Pattern[str]
+    explained_by: tuple[re.Pattern[str], ...]
+
+
+@cache
+def load_jargon(path: Path = JARGON_FILE) -> tuple[JargonTerm, ...]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return tuple(
+        JargonTerm(
+            name=name,
+            pattern=re.compile(term["pattern"]),
+            explained_by=tuple(re.compile(p) for p in term["explained_by"]),
+        )
+        for name, term in data.items()
+    )
+
+
+_NOT_STATED_START = re.compile(
+    r"(?:la carta no (?:indica|dice)|(?:en la carta )?no se puede leer)\b"
+)
+_COMMENT = re.compile(r"[:;]|\b(?:pero|aunque)\b")
+
+
+def _written_texts(explanation: Explanation | VerifiedExplanation) -> list[tuple[str, str]]:
+    """(path, text) of what the model writes in its own words (no quotes or literal values)."""
+    return [
+        ("verdict.sentence", explanation.verdict.sentence),
+        ("what_it_is", explanation.what_it_is),
+        *((f"options[{i}].description", o.description) for i, o in enumerate(explanation.options)),
+        *((f"where[{i}].channel", c.channel) for i, c in enumerate(explanation.where)),
+        *((f"appeals[{i}].kind", a.kind) for i, a in enumerate(explanation.appeals)),
+        *((f"not_stated[{i}]", line) for i, line in enumerate(explanation.not_stated)),
+    ]
+
+
+def find_jargon(explanation: Explanation | VerifiedExplanation) -> list[str]:
+    """Terms of `jargon.yaml` used without an explanation in the same field."""
+    found: list[str] = []
+    for path, text in _written_texts(explanation):
+        normalized = normalize(text)
+        found += [
+            f"{path}: {term.name}"
+            for term in load_jargon()
+            if term.pattern.search(normalized)
+            and not any(p.search(normalized) for p in term.explained_by)
+        ]
+    return found
+
+
+def find_not_stated_comments(lines: Sequence[str], stated: Sequence[str] = ()) -> list[str]:
+    """`not_stated` lines that are not just a missing datum, with the reason.
+
+    `stated`: data the letter does give (the gold's `not_stated_must_not`).
+    """
+    found: list[str] = []
+    for i, line in enumerate(lines):
+        normalized = normalize(line)
+        given = [term for term in stated if _contains_words(normalized, normalize(term))]
+        if not _NOT_STATED_START.match(normalized):
+            reason = "no empieza por «La carta no indica»"
+        elif given:
+            reason = f"la carta sí da el dato: {', '.join(given)}"
+        elif _COMMENT.search(normalized) or figures(line):
+            reason = "añade un comentario o una cifra"
+        else:
+            continue
+        found.append(f"not_stated[{i}]: {reason}")
+    return found
+
+
+def is_decisive_quote(shown: str | None, decisive: Sequence[str]) -> bool:
+    """The shown verdict quote contains one of the gold's deciding sentences, whole."""
+    return shown is not None and any(quote_in_text(d, normalize(shown)) for d in decisive)
+
+
+def find_missing_mentions(result: SupportedResult, gold: GoldCase) -> list[str]:
+    """Data of each gold option's `must_mention` that its shown description leaves out.
+
+    Options are paired as in `match_items`. A gold option that is not shown is not checked
+    here: it already counts as omitted.
+    """
+    pairs = match_items(_shown_items(result), _gold_items(gold))
+    gold_options = {f"gold.options[{i}]": option for i, option in enumerate(gold.options)}
+    missing: list[str] = []
+    for i, shown in enumerate(result.explanation.options):
+        pair = pairs.get(f"options[{i}]")
+        if pair is None:
+            continue
+        description = normalize(shown.description)
+        for datum in gold_options[pair.path].must_mention:
+            wordings = [datum] if isinstance(datum, str) else datum
+            if not any(_contains_words(description, normalize(w)) for w in wordings):
+                missing.append(f"options[{i}].description: {wordings[0]}")
+    return missing
+
+
 # --- Leaks ----------------------------------------------------------------------------------
 
 
@@ -561,8 +714,16 @@ def compare_with_gold(result: Result, gold: GoldCase, letter: str) -> dict[str, 
     verdict = result.explanation.verdict.action if isinstance(result, SupportedResult) else None
     invented: list[str] = []
     unexpected: list[str] = []
+    jargon: list[str] = []
+    comments: list[str] = []
+    verdict_quote: str | None = None
+    missing_mentions: list[str] = []
     if isinstance(result, SupportedResult):
         invented, unexpected, omitted = _compare_items(result, gold, letter)
+        jargon = find_jargon(result.explanation)
+        comments = find_not_stated_comments(result.explanation.not_stated, gold.not_stated_must_not)
+        verdict_quote = result.explanation.verdict.quote
+        missing_mentions = find_missing_mentions(result, gold)
     else:
         omitted = [item.path for item in _gold_items(gold)]
         omitted += [f"{item.path}.plazo" for item in _gold_items(gold) if item.deadlines]
@@ -579,6 +740,14 @@ def compare_with_gold(result: Result, gold: GoldCase, letter: str) -> dict[str, 
         "unexpected": unexpected,
         "omitted": omitted,
         "gold_total": gold_total(gold),
+        "jargon": jargon,
+        "not_stated_comments": comments,
+        "verdict_quote_decisive": (
+            is_decisive_quote(verdict_quote, gold.verdict.quotes)
+            if gold.supported and gold.verdict.quotes
+            else None
+        ),
+        "missing_mentions": missing_mentions,
     }
 
 
@@ -692,7 +861,7 @@ def _ratio(numerator: int, denominator: int) -> float | None:
 
 
 def aggregate(cases: Sequence[CaseResult]) -> GroupMetrics | None:
-    """PRD metrics over `cases` (None if there are none)."""
+    """PRD and plain-language metrics over `cases` (None if there are none)."""
     if not cases:
         return None
     runs = [run for case in cases for run in case.runs]
@@ -703,6 +872,7 @@ def aggregate(cases: Sequence[CaseResult]) -> GroupMetrics | None:
         for run in case.runs:
             predicted = run.document_type.value if run.document_type else run.status
             row[predicted] = row.get(predicted, 0) + 1
+    decisive = [r.verdict_quote_decisive for r in runs if r.verdict_quote_decisive is not None]
     latencies = [run.total_ms for run in runs]
     costs = [run.cost_usd for run in runs]
     known_costs = [c for c in costs if c is not None]
@@ -722,6 +892,10 @@ def aggregate(cases: Sequence[CaseResult]) -> GroupMetrics | None:
         classification_accuracy=_ratio(sum(r.supported_correct for r in runs), len(runs)),
         document_type_accuracy=_ratio(sum(r.document_type_correct for r in runs), len(runs)),
         document_type_confusion=confusion,
+        jargon=sum(len(run.jargon) for run in runs),
+        not_stated_comments=sum(len(run.not_stated_comments) for run in runs),
+        verdict_quote_decisive=_ratio(sum(decisive), len(decisive)),
+        missing_mentions=sum(len(run.missing_mentions) for run in runs),
         leaks=sum(len(run.leaks) for run in runs),
         errors=dict(Counter(run.error for run in runs if run.error)),
         dropped=dict(sorted(sum((Counter(r.dropped) for r in runs), Counter()).items())),
@@ -771,18 +945,79 @@ def _usd(value: float | None) -> str:
     return "—" if value is None else f"{value:.4f} $"
 
 
-def _metric_rows(real: GroupMetrics | None, synthetic: GroupMetrics | None) -> list[str]:
+_MetricRow = tuple[str, Callable[[GroupMetrics], str], str, str]
+"""Name, cell renderer, target and status of one metric."""
+
+
+def _group_status(
+    real: GroupMetrics | None,
+    synthetic: GroupMetrics | None,
+    get: Callable[[GroupMetrics], Any],
+    target: float,
+    **kw: bool,
+) -> str:
+    """Worst status of the two groups."""
+    marks = [_status(get(g), target, **kw) for g in (real, synthetic) if g is not None]
+    for mark in (CRITICAL, WARNING, OK):
+        if mark in marks:
+            return mark
+    return "—"
+
+
+def _metric_table(
+    rows: Sequence[_MetricRow], real: GroupMetrics | None, synthetic: GroupMetrics | None
+) -> list[str]:
     def cell(group: GroupMetrics | None, render: Callable[[GroupMetrics], str]) -> str:
         return "—" if group is None else render(group)
 
-    def status(get: Callable[[GroupMetrics], Any], target: float, **kw: bool) -> str:
-        marks = [_status(get(g), target, **kw) for g in (real, synthetic) if g is not None]
-        for mark in (CRITICAL, WARNING, OK):
-            if mark in marks:
-                return mark
-        return "—"
+    return [
+        "| Métrica | Reales | Sintéticas | Objetivo v1 | Estado |",
+        "|---|---|---|---|---|",
+        *(
+            f"| {name} | {cell(real, render)} | {cell(synthetic, render)} | {target} | {mark} |"
+            for name, render, target, mark in rows
+        ),
+    ]
 
-    rows: list[tuple[str, Callable[[GroupMetrics], str], str, str]] = [
+
+def _plain_language_rows(real: GroupMetrics | None, synthetic: GroupMetrics | None) -> list[str]:
+    def status(get: Callable[[GroupMetrics], Any], target: float, *, at_least: bool) -> str:
+        return _group_status(real, synthetic, get, target, at_least=at_least, critical=False)
+
+    rows: list[_MetricRow] = [
+        (
+            "Términos de jerga sin explicar",
+            lambda g: str(g.jargon),
+            "0",
+            status(lambda g: g.jargon, TARGET_JARGON, at_least=False),
+        ),
+        (
+            "Frases de «la carta no indica…» que no son un dato ausente",
+            lambda g: str(g.not_stated_comments),
+            "0",
+            status(lambda g: g.not_stated_comments, TARGET_NOT_STATED, at_least=False),
+        ),
+        (
+            "Cita del veredicto completa y decisiva (ejecuciones)",
+            lambda g: _pct(g.verdict_quote_decisive),
+            "100 %",
+            status(lambda g: g.verdict_quote_decisive, TARGET_VERDICT_QUOTE, at_least=True),
+        ),
+        (
+            "Datos obligatorios que faltan en la descripción de una opción",
+            lambda g: str(g.missing_mentions),
+            "0",
+            status(lambda g: g.missing_mentions, TARGET_MISSING_MENTIONS, at_least=False),
+        ),
+    ]
+    return _metric_table(rows, real, synthetic)
+
+
+def _metric_rows(real: GroupMetrics | None, synthetic: GroupMetrics | None) -> list[str]:
+    def status(get: Callable[[GroupMetrics], Any], target: float, **kw: bool) -> str:
+        return _group_status(real, synthetic, get, target, **kw)
+
+    rows: list[_MetricRow] = [
         (
             "Veredicto de acción correcto (todas las ejecuciones)",
             lambda g: _pct(g.verdict_accuracy),
@@ -838,15 +1073,7 @@ def _metric_rows(real: GroupMetrics | None, synthetic: GroupMetrics | None) -> l
             status(lambda g: g.leaks, TARGET_LEAKS, at_least=False, critical=True),
         ),
     ]
-    lines = [
-        "| Métrica | Reales | Sintéticas | Objetivo v1 | Estado |",
-        "|---|---|---|---|---|",
-    ]
-    for name, render, target, mark in rows:
-        lines.append(
-            f"| {name} | {cell(real, render)} | {cell(synthetic, render)} | {target} | {mark} |"
-        )
-    return lines
+    return _metric_table(rows, real, synthetic)
 
 
 def _other_rows(real: GroupMetrics | None, synthetic: GroupMetrics | None) -> list[str]:
@@ -923,6 +1150,11 @@ def render_markdown(report: EvalReport) -> str:
             f"{OK} Ninguno (veredicto `no` incorrecto, plazos u obligaciones inventados o no "
             "esperados, fugas)."
         )
+    plain_language = [
+        f"- {WARNING} **{case.id}** — {failure}"
+        for case in report.cases
+        for failure in case.plain_language_failures
+    ]
     lines += [
         "",
         "## Métricas del PRD",
@@ -931,6 +1163,11 @@ def render_markdown(report: EvalReport) -> str:
         "",
         f"{CRITICAL} fallo crítico · {WARNING} no cumple el objetivo · {OK} cumple.",
         "",
+        "## Lenguaje claro",
+        "",
+        *_plain_language_rows(report.real, report.synthetic),
+        "",
+        *([*plain_language, ""] if plain_language else []),
         "## Otros datos",
         "",
         *_other_rows(report.real, report.synthetic),

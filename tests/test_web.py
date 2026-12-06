@@ -264,6 +264,29 @@ def test_deadline_starting_with_fecha_limite_has_no_plazo_prefix() -> None:
     assert "Plazo:" not in html
 
 
+@pytest.mark.parametrize(
+    ("description", "html"),
+    [
+        (
+            "Pagar con descuento (50,00€). Renuncias a alegar.",
+            "<strong>Pagar con descuento (50,00€).</strong> Renuncias a alegar.",
+        ),
+        (
+            "No hacer nada: la denuncia pasa a ser la sanción. Hay recargos.",
+            "<strong>No hacer nada:</strong> la denuncia pasa a ser la sanción. Hay recargos.",
+        ),
+        ("Pagar la multa completa.", "<strong>Pagar la multa completa.</strong>"),
+        ("Pagar <b>. Ya & <i>", "<strong>Pagar &lt;b&gt;.</strong> Ya &amp; &lt;i&gt;"),
+    ],
+)
+def test_only_the_action_of_an_option_is_bold(description: str, html: str) -> None:
+    option = EXPLANATION.options[0].model_copy(update={"description": description})
+    for exclusive in (True, False):
+        shown = option.model_copy(update={"exclusive": exclusive})
+        page = _render_explanation(EXPLANATION.model_copy(update={"options": [shown]}))
+        assert f'<p class="option-description">{html}</p>' in page
+
+
 # --- Unsupported ----------------------------------------------------------------------------
 
 

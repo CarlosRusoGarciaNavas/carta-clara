@@ -35,6 +35,7 @@ from carta_clara.llm import FakeLLMClient, LLMError, LLMUsage, ModelTier
 from carta_clara.prompts import load_prompt
 from carta_clara.schemas import (
     Appeal,
+    Channel,
     Classification,
     DocumentType,
     Explanation,
@@ -60,15 +61,18 @@ def _classification(gold: GoldCase, document_type: DocumentType | None = None) -
 
 def _explanation(gold: GoldCase) -> Explanation:
     """The answer the gold expects (descriptions without figures, so none is dropped)."""
-    assert gold.verdict.quote is not None
+    assert gold.verdict.quotes
     return Explanation(
         verdict=Verdict(
-            action=gold.verdict.action, sentence="Respuesta esperada.", quote=gold.verdict.quote
+            action=gold.verdict.action, sentence="Respuesta esperada.", quote=gold.verdict.quotes[0]
         ),
         what_it_is="Carta de tráfico.",
         options=[
             Option(
-                description="Opción de la carta.",
+                description=" ".join(
+                    ["Opción de la carta."]
+                    + [f"{d if isinstance(d, str) else d[0]}." for d in option.must_mention]
+                ),
                 deadline_text=option.deadline_text or option.deadline_date,
                 exclusive=option.exclusive,
                 quote=option.quote,
@@ -118,6 +122,9 @@ def test_gold_answer_meets_every_metric(case_id: str) -> None:
         assert result.leaks == []
         assert result.dropped == {}
         assert result.quotes_shown == result.quotes_shown_verified > 0
+        assert result.jargon == result.not_stated_comments == []
+        assert result.verdict_quote_decisive is True
+    assert case.plain_language_failures == []
 
 
 def test_full_run_report_has_no_critical_failures() -> None:
@@ -150,7 +157,9 @@ def test_wrong_no_verdict_is_critical_and_marked_red() -> None:
     explanation = _explanation(gold).model_copy(
         update={
             "verdict": Verdict(
-                action=VerdictAction.NO, sentence="No hay que hacer nada.", quote=gold.verdict.quote
+                action=VerdictAction.NO,
+                sentence="No hay que hacer nada.",
+                quote=gold.verdict.quotes[0],
             )
         }
     )
@@ -350,6 +359,198 @@ def test_quote_similarity_uses_longest_shared_run() -> None:
     assert quote_similarity("pagar la multa", "presentar alegaciones") == 0.0
 
 
+# --- Plain language -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "terms"),
+    [
+        # Seen with the real API before #67.
+        ("Solo podrás ir al contencioso-administrativo.", ["contencioso-administrativo"]),
+        ("La sanción es firme y renuncias a alegar.", ["firme"]),
+        ("Si no pagas, se cobrará por apremio con recargos e intereses.", ["apremio"]),
+        ("Se estiman tus alegaciones y se archiva el expediente.", ["estimar"]),
+        ("recurso de reposición potestativo", ["reposición", "potestativo"]),
+        ("El agente no ratifica la denuncia.", ["ratificar"]),
+        # Explained in the same field, or plain words.
+        ("recurso contencioso-administrativo (pedir a un juez que revise la decisión)", []),
+        ("recurso de reposición (pedir al mismo organismo que revise su decisión)", []),
+        ("La sanción es firme, es decir, definitiva.", []),
+        ("Te dan la razón y la multa se archiva. Lleva la firma del alcalde.", []),
+    ],
+)
+def test_unexplained_jargon_is_found(text: str, terms: list[str]) -> None:
+    gold, _ = CASES["caso-02"]
+    explanation = _explanation(gold).model_copy(update={"what_it_is": text})
+
+    assert run_evals.find_jargon(explanation) == [f"what_it_is: {term}" for term in terms]
+
+
+def test_jargon_is_looked_for_in_every_written_text_but_not_in_quotes() -> None:
+    gold, _ = CASES["caso-01"]
+    explanation = _explanation(gold)
+    assert run_evals.find_jargon(explanation) == []  # its quotes do have jargon
+    assert "resolutorio" in explanation.options[4].quote
+
+    explanation.verdict.sentence = "Hay apremio."
+    explanation.options[1].description = "Hay apremio."
+    explanation.where = [Channel(channel="Oficina de apremio", quote="q")]
+    explanation.appeals = [Appeal(kind="apremio", optional=True, quote="q")]
+    explanation.not_stated = ["La carta no indica el apremio."]
+
+    assert run_evals.find_jargon(explanation) == [
+        "verdict.sentence: apremio",
+        "options[1].description: apremio",
+        "where[0].channel: apremio",
+        "appeals[0].kind: apremio",
+        "not_stated[0]: apremio",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("line", "reason"),
+    [
+        # Seen with the real API before #67.
+        (
+            "La carta no indica cuántos puntos se pierden: figura 0 puntos.",
+            "la carta sí da el dato: puntos",
+        ),
+        ("La carta indica 0 puntos en la denuncia.", "no empieza por «La carta no indica»"),
+        ("La carta no indica el horario, pero hay un teléfono.", "añade un comentario o una cifra"),
+        ("La carta no indica qué pasa tras 30 días.", "añade un comentario o una cifra"),
+        ("La carta no indica el horario del Registro.", None),
+    ],
+)
+def test_not_stated_comments_are_found(line: str, reason: str | None) -> None:
+    found = run_evals.find_not_stated_comments([line], ["puntos"])
+
+    assert found == ([f"not_stated[0]: {reason}"] if reason else [])
+
+
+@pytest.mark.parametrize(
+    ("case_id", "quote", "decisive"),
+    [
+        # Cut at the PDF's line break; the start of the sentence; the end without the "NO".
+        (
+            "caso-02",
+            "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el",
+            False,
+        ),
+        ("caso-02", "Estimar lo solicitado por el interesado", False),
+        ("caso-02", "procediendo al archivo de las actuaciones sin más trámite", False),
+        (
+            "caso-02",
+            "por tanto que NO se prosiga con el expediente\nsancionador, procediendo al archivo "
+            "de las actuaciones sin más trámite.",
+            True,
+        ),
+        # The second deciding sentence the gold accepts, whole and cut short.
+        (
+            "caso-01",
+            "La denuncia surtirá efecto de acto resolutorio del procedimiento y podrá ejecutarse "
+            "la sanción",
+            True,
+        ),
+        ("caso-01", "La denuncia surtirá efecto", False),
+        # One of the options, not what decides that there is something to do.
+        (
+            "caso-01",
+            "podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES",
+            False,
+        ),
+    ],
+)
+def test_verdict_quote_must_contain_the_deciding_sentence(
+    case_id: str, quote: str, decisive: bool
+) -> None:
+    gold, text = CASES[case_id]
+    assert quote_in_text(normalize(quote), normalize(text))
+    explanation = _explanation(gold)
+    explanation.verdict = explanation.verdict.model_copy(update={"quote": quote})
+
+    assert _evaluate(case_id, explanation).runs[0].verdict_quote_decisive is decisive
+
+
+def test_verdict_quote_without_answer_or_gold_quote() -> None:
+    gold, text = CASES["caso-02"]
+    failed = evaluate_case(
+        gold, text, FakeLLMClient({}, error=LLMError("fallo")), runs=1, prices=PRICES
+    )
+    assert failed.runs[0].verdict_quote_decisive is False
+
+    no_quote = gold.model_copy(update={"verdict": gold.verdict.model_copy(update={"quotes": []})})
+    fields = compare_with_gold(failed.runs[0].output, no_quote, "")
+    assert fields["verdict_quote_decisive"] is None
+
+
+def test_missing_mentions_are_found_in_the_paired_option() -> None:
+    gold, _ = CASES["caso-01"]
+    explanation = _explanation(gold)
+    explanation.options[0].description = "Pagar con descuento. Ya no puedes alegar."  # equivalent
+    explanation.options[3].description = "Identificar al conductor, con una multa mayor."
+    explanation.options[4].description = "No hacer nada. Después podrás recurrir ante un juez."
+    explanation.options.reverse()  # paired by quote, not by position
+
+    assert _evaluate("caso-01", explanation).runs[0].missing_mentions == [
+        "options[0].description: recargos",
+        "options[1].description: infracción muy grave",
+    ]
+
+
+def test_omitted_option_is_not_also_a_missing_mention() -> None:
+    gold, _ = CASES["caso-01"]
+    explanation = _explanation(gold)
+    explanation.options.pop()
+
+    result = _evaluate("caso-01", explanation).runs[0]
+
+    assert result.omitted == ["gold.options[4]"]
+    assert result.missing_mentions == []
+
+
+def test_summary_shows_the_plain_language_metrics() -> None:
+    gold, _ = CASES["caso-01"]
+    explanation = _explanation(gold)
+    explanation.options[4].description = "No hacer nada."
+    explanation.what_it_is = "Una sanción firme."
+    explanation.not_stated = ["La carta no indica los puntos: figura 0 puntos."]
+    explanation.verdict = explanation.verdict.model_copy(update={"quote": "Importe Multa: 100,00€"})
+    case = _evaluate("caso-01", explanation)
+
+    markdown = render_markdown(run_evals.build_report([case], runs=1, models={}, date="d"))
+
+    section = markdown.split("## Lenguaje claro")[1].split("## Otros datos")[0]
+    for row in (
+        "| Términos de jerga sin explicar | 1 | — | 0 | ⚠️ |",
+        "| Frases de «la carta no indica…» que no son un dato ausente | 1 | — | 0 | ⚠️ |",
+        "| Cita del veredicto completa y decisiva (ejecuciones) | 0 % | — | 100 % | ⚠️ |",
+        "| Datos obligatorios que faltan en la descripción de una opción | 1 | — | 0 | ⚠️ |",
+        "ejecución 1: falta un dato en la descripción (options[4].description: recargos)",
+        "ejecución 1: jerga sin explicar (what_it_is: firme)",
+        "ejecución 1: no es un dato ausente (not_stated[0]: la carta sí da el dato: puntos)",
+        "ejecución 1: la cita del veredicto no contiene entera la frase decisiva",
+    ):
+        assert row in section
+    assert case.critical == []  # plain language is never a critical failure
+
+
+def test_rescore_adds_the_plain_language_metrics_to_older_results(tmp_path: Path) -> None:
+    json_path = _saved_report(tmp_path)
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    fields = ("jargon", "not_stated_comments", "verdict_quote_decisive", "missing_mentions")
+    for holder in [data["real"], *(run_ for case in data["cases"] for run_ in case["runs"])]:
+        for field in fields:
+            del holder[field]
+    json_path.write_text(json.dumps(data), encoding="utf-8")
+
+    rescore_file(json_path)
+
+    report = EvalReport.model_validate_json(json_path.read_text(encoding="utf-8"))
+    assert report.real is not None
+    assert report.real.jargon == report.real.not_stated_comments == 0
+    assert report.real.verdict_quote_decisive == 1.0
+
+
 # --- Leaks ----------------------------------------------------------------------------------
 
 
@@ -405,7 +606,9 @@ class _AlternatingClient(FakeLLMClient):
     """Gives "si" and "revisar" on alternate extractions (an unstable model), with usage."""
 
     def __init__(self, gold: GoldCase) -> None:
-        review = Verdict(action=VerdictAction.REVIEW, sentence="Revisa.", quote=gold.verdict.quote)
+        review = Verdict(
+            action=VerdictAction.REVIEW, sentence="Revisa.", quote=gold.verdict.quotes[0]
+        )
         self._answers = [
             _explanation(gold),
             _explanation(gold).model_copy(update={"verdict": review}),
@@ -491,7 +694,7 @@ def test_saved_runs_keep_the_output_but_not_what_was_sent(tmp_path: Path) -> Non
 
     first = report.cases[0].runs[0].output
     assert isinstance(first, SupportedResult)
-    assert first.explanation.verdict.quote == CASES["caso-01"][0].verdict.quote
+    assert first.explanation.verdict.quote == CASES["caso-01"][0].verdict.quotes[0]
     # Neither the prompts nor the whole letter (what was sent to the LLM) are written.
     for prompt in (load_prompt("classify"), load_prompt("extract")):
         longest_line = max(prompt.splitlines(), key=len)

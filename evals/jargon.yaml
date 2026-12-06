@@ -1,0 +1,43 @@
+# Jerga jurídica que no puede aparecer sin explicación en los textos que escribe el modelo
+# (las citas literales no se miran). Ver "Lenguaje claro" en evals/README.md.
+#
+# Por término:
+#   pattern       expresión regular sobre el texto normalizado con `verify.normalize`
+#                 (minúsculas, sin tildes y sin guiones entre letras)
+#   explained_by  expresiones que cuentan como explicación si están en el mismo campo
+contencioso-administrativo:
+  pattern: '\bcontencios[oa]'
+  explained_by: ['\bjuez\b', '\bjueza\b', '\bjuzgados?\b', '\btribunal(es)?\b']
+reposición:
+  pattern: '\breposicion\b'
+  explained_by: ['\brevis(e|en|ar)\b', '\bcambi(e|en|ar)\b']
+potestativo:
+  pattern: '\bpotestativ[oa]s?\b'
+  explained_by: ['\bopcional(es)?\b', '\bvoluntari[oa]s?\b']
+apremio:
+  pattern: '\bapremio\b'
+  explained_by: ['\bcobro forzoso\b', '\ba la fuerza\b']
+firme:
+  pattern: '\bfirmes?\b|\bfirmeza\b'
+  explained_by: ['\bdefinitiv[oa]s?\b']
+vía administrativa:
+  pattern: '\bvia administrativa\b'
+  explained_by: ['\bante el (mismo |propio )?(ayuntamiento|organismo)\b']
+estimar:
+  pattern: '\b(des)?estim(a|an|ar|ado|ada|ados|adas|acion|atoria|atorio|o|aron)\b'
+  explained_by: ['\bla razon\b', '\bacept(a|an|ar|ado|ada|ados|adas|o|aron)\b', '\brechaz\w+']
+ratificar:
+  pattern: '\bratific\w+'
+  explained_by: ['\bconfirm\w+', '\bmantien\w+', '\bmantener\b', '\bmantuvo\b']
+incoación:
+  pattern: '\bincoa\w*'
+  explained_by: ['\binici\w+', '\bempiez\w+', '\babr(e|en|ir)\b']
+detraer:
+  pattern: '\bdetra\w+'
+  explained_by: ['\bquit\w+', '\bpierd\w+', '\bperder\b']
+ejecutar la sanción:
+  pattern: '\bejecut\w+|\bejecucion\b'
+  explained_by: ['\bcobr\w+']
+acto resolutorio:
+  pattern: '\bresolutori[oa]s?\b'
+  explained_by: ['\bdecision\b', '\bdefinitiv[oa]s?\b']

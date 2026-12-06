@@ -51,6 +51,11 @@ class TestGoldFile:
         missing = [literal for literal in case.literals() if not quote_in_text(literal, source)]
         assert missing == []
 
+    def test_data_forbidden_in_not_stated_are_in_text(self, path: Path) -> None:
+        case = _load(path)
+        source = normalize(_corpus_text(case))
+        assert [t for t in case.not_stated_must_not if not quote_in_text(t, source)] == []
+
 
 def _minimal(**overrides: Any) -> dict[str, Any]:
     data: dict[str, Any] = {
@@ -59,7 +64,7 @@ def _minimal(**overrides: Any) -> dict[str, Any]:
         "synthetic": False,
         "supported": True,
         "document_type": "denuncia",
-        "verdict": {"action": "si", "quote": "plazo de 20 días"},
+        "verdict": {"action": "si", "quotes": ["plazo de 20 días"]},
         "must_not": ["Inventar el importe."],
     }
     return data | overrides

@@ -27,6 +27,10 @@ _WEB_DIR = Path(__file__).resolve().parent
 MARKER = re.compile(r"\[[A-Z]+_\d+\]")
 """An anonymization marker (`[NOMBRE_1]`, `[REFERENCIA_2]`) inside a verified quote."""
 
+_ACTION = re.compile(r"(.+?(?:[:;]|\.(?=\s+[A-ZÁÉÍÓÚÑ¿¡])))\s+(.+)", re.DOTALL)
+"""First clause of a description and the rest. A full stop only ends it before a capital
+letter, so most abbreviations do not."""
+
 HIDDEN_DATA_HTML = Markup('<span class="hidden-data">(dato personal oculto)</span>')
 """What a marker is shown as: the person does not need to know the marker scheme."""
 
@@ -56,7 +60,20 @@ def hide_markers(text: str) -> Markup:
     return HIDDEN_DATA_HTML.join(escape(part) for part in parts)
 
 
+def bold_action(description: str) -> Markup:
+    """Escape an option's description, with only the action (its first clause) in bold.
+
+    "Pagar con descuento (45 €). Ya no puedes alegar." → the first sentence is bold. A
+    description with a single clause is all action.
+    """
+    match = _ACTION.match(description)
+    action, rest = match.groups() if match else (description, "")
+    html = Markup("<strong>{}</strong>").format(action)
+    return html + Markup(" ") + escape(rest) if rest else html
+
+
 templates.env.filters["hide_markers"] = hide_markers
+templates.env.filters["bold_action"] = bold_action
 
 
 @cache

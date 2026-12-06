@@ -1,0 +1,909 @@
+{
+  "date": "2026-12-06",
+  "runs_per_case": 3,
+  "models": {
+    "classify": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5"
+  },
+  "note": "Ronda 1 de la #67: lenguaje claro en el prompt de extracción (jerga explicada, not_stated solo con datos ausentes, cita del veredicto completa y decisiva). Solo los casos 01 y 02.",
+  "cases": [
+    {
+      "id": "caso-01",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste contra tu moto por circular a 41 km/h en un tramo limitado a 30 km/h. La multa es de 100,00€ y puedes pagarla con descuento o presentar alegaciones.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Se termina el procedimiento, la sanción queda definitiva y renuncias a alegar.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta opción pierdes el descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Caso de disconformidad con la denuncia puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías; si no lo haces, te pueden abrir otro expediente por una infracción muy grave, con una multa del doble o triple.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva y se podrá cobrar la multa. Si no pagas, se cobrará a la fuerza con recargos e intereses.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en oficinas de Correos",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "a través de la sede electrónica de esta Administración https://cheste.sedelectronica.es/info.0"
+                },
+                {
+                  "channel": "Teléfono de atención al ciudadano",
+                  "quote": "El teléfono de atención al ciudadano es 942 093 123"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 136,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1433,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 8091,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 10,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9670,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 9670,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 136,
+            "clasificacion": 1433,
+            "extraccion": 8091,
+            "verificacion": 10
+          },
+          "input_tokens": 20009,
+          "output_tokens": 1483,
+          "cost_usd": 0.0420534
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste contra tu moto por circular a 41 km/h en un tramo limitado a 30 km/h. Se te propone una multa de 100,00€ y puedes pagarla con descuento, alegar o identificar al conductor.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). El procedimiento termina, la sanción es definitiva y renuncias a alegar.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta vía, pierdes el descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Caso de disconformidad con la denuncia puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, te pueden abrir otro expediente por una infracción muy grave, con una multa mayor.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva y se podrá cobrar la multa. Después podrás recurrir ante un juez.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "o a través de la sede electrónica de esta Administración https://cheste.sedelectronica.es/info.0"
+                },
+                {
+                  "channel": "Identificar al conductor por internet en la dirección indicada en la carta",
+                  "quote": "https://integrador.vialine.es/identificacionConductores"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 140,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1135,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 8111,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 9,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9396,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [
+            "options[4].description: recargos"
+          ],
+          "leaks": [],
+          "total_ms": 9396,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 140,
+            "clasificacion": 1135,
+            "extraccion": 8111,
+            "verificacion": 9
+          },
+          "input_tokens": 20009,
+          "output_tokens": 1485,
+          "cost_usd": 0.0420734
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste contra tu moto por circular a 41 km/h en un tramo limitado a 30 km/h. Se te propone una multa y puedes pagarla, alegar o identificar al conductor.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Termina el procedimiento, la sanción es definitiva y renuncias a alegar.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta vía pierdes el descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, te pueden abrir otro expediente por una infracción muy grave, con multa del doble o triple.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción definitiva y se podrá cobrar la multa. Después podrás recurrir ante un juez.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR, o en Correos",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "en el Ayuntamiento de CHESTE sito en el Registro General del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Identificar al conductor en el Registro General del Ayuntamiento o en la sede electrónica",
+                  "quote": "En el Registro General del Ayuntamiento, sito el Registro General del Ayuntamiento de Cheste"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 131,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1206,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 7671,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 9,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9018,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [
+            "options[4].description: recargos"
+          ],
+          "leaks": [],
+          "total_ms": 9018,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 131,
+            "clasificacion": 1206,
+            "extraccion": 7671,
+            "verificacion": 9
+          },
+          "input_tokens": 20009,
+          "output_tokens": 1484,
+          "cost_usd": 0.0420634
+        }
+      ]
+    },
+    {
+      "id": "caso-02",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: te dan la razón y se archiva el expediente de la multa.",
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula. Por eso la multa no sigue adelante y el expediente se archiva.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "puede interponer alternativamente o recurso de reposición potestativo, en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o recurso contenciosoadministrativo, ante la Sección de lo Contencioso- Administrativo del Tribunal de Instancia de Valencia, en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 65,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1494,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3355,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4919,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4919,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 65,
+            "clasificacion": 1494,
+            "extraccion": 3355,
+            "verificacion": 4
+          },
+          "input_tokens": 15710,
+          "output_tokens": 590,
+          "cost_usd": 0.0285686
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: te dan la razón y la multa se archiva.",
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una multa de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula, así que la multa se archiva. La sanción y los puntos del principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "puede interponer alternativamente o recurso de reposición potestativo, en el plazo de un mes a contar desde el día siguiente a la recepción de esta notificación"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "o recurso contenciosoadministrativo, ante la Sección de lo Contencioso- Administrativo del Tribunal de Instancia de Valencia, en el plazo de dos meses"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 67,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1383,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3478,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4933,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4933,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 67,
+            "clasificacion": 1383,
+            "extraccion": 3478,
+            "verificacion": 4
+          },
+          "input_tokens": 15710,
+          "output_tokens": 620,
+          "cost_usd": 0.0288686
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: te dan la razón y se archiva el expediente de la multa.",
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una multa de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula. Por eso la multa no sigue adelante y el expediente se archiva.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "recurso de reposición potestativo, en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "en el plazo de dos meses a contar desde el día siguiente a la recepción de la presente notificación"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 63,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1383,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3313,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4765,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 4765,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 63,
+            "clasificacion": 1383,
+            "extraccion": 3313,
+            "verificacion": 4
+          },
+          "input_tokens": 15710,
+          "output_tokens": 548,
+          "cost_usd": 0.0281486
+        }
+      ]
+    }
+  ],
+  "real": {
+    "cases": 2,
+    "runs": 6,
+    "verdict_accuracy": 1.0,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 0,
+    "omitted_rate": 0.0,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "denuncia": {
+        "denuncia": 3
+      },
+      "resolucion_estimatoria": {
+        "resolucion_estimatoria": 3
+      }
+    },
+    "jargon": 0,
+    "not_stated_comments": 0,
+    "verdict_quote_decisive": 1.0,
+    "missing_mentions": 2,
+    "leaks": 0,
+    "errors": {},
+    "dropped": {},
+    "mean_latency_ms": 7116.833333333333,
+    "max_latency_ms": 9670,
+    "cost_usd": 0.211776,
+    "mean_cost_usd": 0.035296
+  },
+  "synthetic": null
+}

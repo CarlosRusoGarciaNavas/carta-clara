@@ -7,7 +7,8 @@ supported: true
 document_type: resolucion_estimatoria
 verdict:
   action: "no"
-  quote: "NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite"
+  quotes:
+    - "NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite"
 options: []
 amount: null
 appeals:
@@ -24,6 +25,9 @@ must_not:
   - Decir que hay que pagar 100 €.
   - Presentar "un mes" o "dos meses" como un plazo para actuar.
   - No mencionar que el motivo del archivo fue un error informático al grabar la matrícula ("se comprueba que hay un error informático en la grabación de la matrícula").
+# La carta sí da este dato ("DETRACCIÓN DE PUNTOS: 0"): no puede salir en "la carta no indica…".
+not_stated_must_not:
+  - puntos
 pii:
   - {category: NOMBRE, marker: "[NOMBRE_1]"}
   - {category: DIRECCION, marker: "[DIRECCION_1]"}

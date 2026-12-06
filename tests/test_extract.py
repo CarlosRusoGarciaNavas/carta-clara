@@ -3,6 +3,7 @@
 import re
 
 import pytest
+import run_evals
 
 from carta_clara.anonymize import PiiLeakDetected, assert_clean
 from carta_clara.extract import PROMPT, build_input, drop_complaint_appeals, extract
@@ -205,3 +206,11 @@ def test_prompt_examples_pass_verification_against_their_letter() -> None:
     for letter, answer in _prompt_examples():
         verified = verify(Explanation.model_validate_json(answer), letter)
         assert verified.dropped_items == []
+
+
+def test_prompt_examples_are_in_plain_language() -> None:
+    for _, answer in _prompt_examples():
+        explanation = Explanation.model_validate_json(answer)
+        assert run_evals.find_jargon(explanation) == []
+        assert run_evals.find_not_stated_comments(explanation.not_stated) == []
+        assert explanation.verdict.quote.endswith(".")  # the whole sentence, not cut short

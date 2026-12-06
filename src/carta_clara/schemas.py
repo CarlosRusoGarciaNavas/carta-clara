@@ -180,7 +180,7 @@ class VerifiedVerdict(_Model):
 
 
 class DropReason(StrEnum):
-    """Why an item was dropped during verification."""
+    """Why an item was dropped: by verification, or by a product rule after extraction."""
 
     QUOTE_NOT_FOUND = "cita_no_encontrada"
     VALUE_NOT_IN_QUOTE = "valor_fuera_de_cita"
@@ -192,10 +192,13 @@ class DropReason(StrEnum):
     the letter."""
     NO_VERIFIED_OPTIONS = "sin_opciones_verificadas"
     """A `si` verdict with no verified option left to back it (all dropped, or none given)."""
+    APPEAL_IN_COMPLAINT = "recurso_en_denuncia"
+    """An appeal in a `denuncia`: there is no resolution to appeal yet, so any appeal the
+    letter mentions is against a future act, not a current deadline."""
 
 
 class DroppedItem(_Model):
-    """An item removed because it could not be verified against the letter.
+    """An item removed because it could not be verified or breaks a product rule.
 
     Kept in memory only (for the response trace and evals); never logged.
     """

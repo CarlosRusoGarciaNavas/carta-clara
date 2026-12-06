@@ -5,13 +5,14 @@ import re
 import pytest
 
 from carta_clara.anonymize import PiiLeakDetected, assert_clean
-from carta_clara.extract import PROMPT, build_input, extract
+from carta_clara.extract import PROMPT, build_input, drop_complaint_appeals, extract
 from carta_clara.llm import FakeLLMClient, ModelTier
 from carta_clara.schemas import (
     AnonymizedDocument,
     Appeal,
     Classification,
     DocumentType,
+    DropReason,
     Explanation,
     Option,
     QuotedValue,
@@ -137,9 +138,34 @@ def test_appeals_against_a_favorable_resolution_are_optional() -> None:
 def test_appeals_of_other_letters_are_left_as_the_model_says() -> None:
     fake = FakeLLMClient({Explanation: _complaint_explanation()})
 
-    result = extract(_doc(COMPLAINT_TEXT), _classification(DocumentType.COMPLAINT), fake)
+    result = extract(_doc(COMPLAINT_TEXT), _classification(DocumentType.SANCTION_RESOLUTION), fake)
 
     assert [appeal.optional for appeal in result.appeals] == [False]
+
+
+def test_appeals_of_a_complaint_are_dropped_with_their_reason() -> None:
+    explanation = _complaint_explanation()
+
+    result, dropped = drop_complaint_appeals(explanation, DocumentType.COMPLAINT)
+
+    assert result.appeals == []
+    assert result.options == explanation.options
+    assert [(d.field, d.reason) for d in dropped] == [
+        ("appeals[0]", DropReason.APPEAL_IN_COMPLAINT)
+    ]
+    assert dropped[0].quote == explanation.appeals[0].quote
+
+
+@pytest.mark.parametrize(
+    "document_type", [t for t in DocumentType if t is not DocumentType.COMPLAINT]
+)
+def test_appeals_of_other_types_are_kept(document_type: DocumentType) -> None:
+    explanation = _complaint_explanation()
+
+    result, dropped = drop_complaint_appeals(explanation, document_type)
+
+    assert result == explanation
+    assert dropped == []
 
 
 def test_text_with_identifier_never_reaches_the_model() -> None:

@@ -12,7 +12,7 @@ from contextlib import contextmanager
 
 from carta_clara.anonymize import PiiLeakDetected, anonymize, assert_clean
 from carta_clara.classify import classify, unsupported_message
-from carta_clara.extract import extract
+from carta_clara.extract import drop_complaint_appeals, extract
 from carta_clara.ingest import (
     DEFAULT_LIMITS,
     FileTooLarge,
@@ -156,8 +156,10 @@ def _run(
             trace=trace,
         )
 
-    with tracer.step(PipelineStep.EXTRACT, model=llm.model_for(ModelTier.EXTRACT)):
+    with tracer.step(PipelineStep.EXTRACT, model=llm.model_for(ModelTier.EXTRACT)) as record:
         explanation = extract(anonymized, classification, llm)
+        explanation, dropped = drop_complaint_appeals(explanation, classification.document_type)
+        record.dropped = [DroppedSummary(field=item.field, reason=item.reason) for item in dropped]
 
     with tracer.step(PipelineStep.VERIFY) as record:
         verified = verify(explanation, anonymized.text)

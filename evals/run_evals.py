@@ -6,11 +6,11 @@ Usage (calls the real LLM API, which costs money):
 
 Rescore saved results against the current gold, without calling the API:
 
-    uv run python evals/run_evals.py --rescore evals/results/<date>.json
+    uv run python evals/run_evals.py --rescore evals/results/<date>T<HHMM>.json
 
 Each letter in `evals/corpus/` is explained `--runs` times and compared with its gold in
-`evals/gold/`. Results go to `evals/results/<date>.json` plus a Markdown summary ready for the
-README. Real and synthetic letters are reported separately.
+`evals/gold/`. Results go to `evals/results/<date>T<HHMM>.json` plus a Markdown summary
+ready for the README. Real and synthetic letters are reported separately.
 
 Each run keeps the pipeline's output (classification, verified explanation with its dropped
 items, trace), so it can be rescored. That output only quotes the corpus, which is already
@@ -34,6 +34,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 from carta_clara.anonymize import PiiLeakDetected, anonymize, find_identifiers
+from carta_clara.env import load_dotenv
 from carta_clara.ingest import from_text
 from carta_clara.llm import AnthropicClient, LLMClient, LLMUsage, ModelTier
 from carta_clara.pipeline import explain
@@ -238,7 +239,7 @@ class GroupMetrics(BaseModel):
 
 
 class EvalReport(BaseModel):
-    """Everything written to `evals/results/<date>.json`."""
+    """Everything written to `evals/results/<date>T<HHMM>.json`."""
 
     date: str
     runs_per_case: int
@@ -962,11 +963,14 @@ def load_cases(
 
 
 def write_report(report: EvalReport, output_dir: Path, now: datetime) -> tuple[Path, Path]:
-    """Write `<date>.json` and `<date>.md` (with `-HHMMSS` if that date already exists)."""
+    """Write `<date>T<HHMM>.json` and its `.md` (`<date>T<HHMMSS>` if that minute exists).
+
+    The time keeps two rounds of the same day apart; it is the round's start time.
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
-    stem = now.strftime("%Y-%m-%d")
+    stem = now.strftime("%Y-%m-%dT%H%M")
     if (output_dir / f"{stem}.json").exists():
-        stem = now.strftime("%Y-%m-%d-%H%M%S")
+        stem = now.strftime("%Y-%m-%dT%H%M%S")
     json_path = output_dir / f"{stem}.json"
     md_path = output_dir / f"{stem}.md"
     _write(json_path, report.model_dump_json(indent=2) + "\n")
@@ -1048,6 +1052,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"Resultados: {json_path}\nResumen:    {md_path}")
         return
 
+    load_dotenv()
     logging.basicConfig(level=logging.WARNING)
     models = {
         tier: model

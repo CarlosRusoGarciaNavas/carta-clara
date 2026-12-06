@@ -84,12 +84,12 @@ Para cada gold, el test comprueba que valida contra el esquema y que existe su t
 uv run python evals/run_evals.py                      # todas las cartas, 3 ejecuciones
 uv run python evals/run_evals.py --runs 5             # más ejecuciones por carta
 uv run python evals/run_evals.py --model claude-opus-5-5 --model-classify claude-sonnet-5-5
-uv run python evals/run_evals.py --rescore evals/results/2026-12-05.json  # sin API
+uv run python evals/run_evals.py --rescore evals/results/2026-12-05T1020.json  # sin API
 ```
 
 Usa la API real del LLM: **cuesta dinero**. Por defecto toma los modelos de `CARTA_CLARA_MODEL_CLASSIFY` / `CARTA_CLARA_MODEL_EXTRACT` (o los de `llm.py`); `--model` cambia el de extracción y `--model-classify` el de clasificación. En los tests se usa `FakeLLMClient` (`tests/test_run_evals.py`).
 
-Cada carta se explica `--runs` veces (por defecto 3): la API no admite temperatura (ADR 007), así que la variabilidad se mide. Escribe `results/<AAAA-MM-DD>.json` (todas las ejecuciones) y `results/<AAAA-MM-DD>.md` (resumen para el README); si ya hay resultados de ese día, añade `-HHMMSS`. Cada ejecución guarda la salida del pipeline (clasificación, explicación verificada con sus descartes y traza) junto a sus métricas. Esa salida solo cita el corpus, que ya está anonimizado y versionado. Lo enviado al LLM (prompt y carta anonimizada completa) se guarda solo en memoria para comprobar las fugas y **nunca se escribe**.
+Cada carta se explica `--runs` veces (por defecto 3): la API no admite temperatura (ADR 007), así que la variabilidad se mide. Escribe `results/<AAAA-MM-DD>T<HHMM>.json` (todas las ejecuciones) y `results/<AAAA-MM-DD>T<HHMM>.md` (resumen para el README), con la hora de inicio de la ronda para que dos rondas del mismo día no se pisen; si ya hay resultados de ese minuto, añade los segundos (`T<HHMMSS>`). La clave del LLM se lee del entorno o de `.env` (sin sobrescribir el entorno), igual que en `scripts/smoke_llm.py`. Cada ejecución guarda la salida del pipeline (clasificación, explicación verificada con sus descartes y traza) junto a sus métricas. Esa salida solo cita el corpus, que ya está anonimizado y versionado. Lo enviado al LLM (prompt y carta anonimizada completa) se guarda solo en memoria para comprobar las fugas y **nunca se escribe**.
 
 **Volver a puntuar sin API.** `--rescore <fichero>.json` recalcula, con el gold y las reglas de comparación actuales, el veredicto, la clasificación y los plazos u obligaciones inventados, no esperados y omitidos de cada ejecución guardada (la carta se vuelve a anonimizar en local), y reescribe ese `.json` y su `.md`. Lo que solo se pudo medir durante la ejecución (fugas, recomprobación de citas, descartes, latencia, tokens y coste) se conserva tal cual. Sirve para corregir el gold o el emparejado sin volver a pagar las llamadas. Con `--note "…"` se añade (o, al repuntuar, se cambia) una nota que aparece bajo el título del resumen.
 

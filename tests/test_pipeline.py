@@ -18,6 +18,7 @@ from carta_clara.ner import build_analyzer
 from carta_clara.pipeline import ERROR_MESSAGES, explain
 from carta_clara.schemas import (
     AnonymizedDocument,
+    Appeal,
     Classification,
     Document,
     DocumentType,
@@ -307,6 +308,29 @@ def test_yes_with_all_options_dropped_becomes_review() -> None:
         ("options[0]", DropReason.QUOTE_NOT_FOUND),
         ("verdict", DropReason.NO_VERIFIED_OPTIONS),
     ]
+
+
+def test_appeals_of_a_complaint_are_dropped_and_traced() -> None:
+    appeal = Appeal(
+        kind="contencioso-administrativo",
+        deadline_text="dos meses",
+        optional=False,
+        quote="recurso contencioso-administrativo en el plazo de dos meses",
+    )
+    explanation = _explanation().model_copy(update={"appeals": [appeal]})
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: explanation})
+
+    result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.explanation.appeals == []
+    assert result.explanation.verdict.action is VerdictAction.YES
+    extract_step = next(s for s in result.trace.steps if s.step is PipelineStep.EXTRACT)
+    assert [(d.field, d.reason) for d in extract_step.dropped] == [
+        ("appeals[0]", DropReason.APPEAL_IN_COMPLAINT)
+    ]
+    # The trace keeps the path and the reason, never the appeal's quote.
+    assert appeal.quote not in result.trace.model_dump_json()
 
 
 def test_every_error_kind_has_a_message() -> None:

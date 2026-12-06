@@ -191,25 +191,42 @@ def test_appeals_of_favorable_resolution_as_tasks_are_unexpected() -> None:
     assert f"{CRITICAL} **caso-02** — ejecución 1: no esperado (options[0]" in markdown
 
 
+_FUTURE_APPEAL = Appeal(
+    kind="contencioso-administrativo",
+    deadline_text="dos meses",
+    optional=True,
+    quote="posibilidad de interponer contencioso - administrativo ante el Juzgado "
+    "competente en el plazo de dos meses desde la fecha del pago",
+)
+
+
 def test_unappealable_appeal_in_complaint_is_unexpected() -> None:
     # The baseline's critical failure: an optional appeal against the future resolution,
-    # with its term, in a complaint whose gold has no appeals.
+    # with its term, in a complaint whose gold has no appeals. The pipeline now drops it
+    # (`drop_complaint_appeals`), so it is put back into the output to test the scoring.
+    gold, text = CASES["caso-01"]
+    assert quote_in_text(_FUTURE_APPEAL.quote, normalize(text))
+    output = _evaluate("caso-01", _explanation(gold)).runs[0].output
+    assert isinstance(output, SupportedResult)
+    explanation = output.explanation.model_copy(update={"appeals": [_FUTURE_APPEAL]})
+    shown = output.model_copy(update={"explanation": explanation})
+
+    invented, unexpected, _ = run_evals._compare_items(shown, gold, run_evals.letter_text(text))
+
+    assert invented == []
+    assert unexpected == ["appeals[0]: plazo sin pareja en el gold"]
+
+
+def test_appeal_in_complaint_never_reaches_the_scoring() -> None:
     gold, _ = CASES["caso-01"]
     explanation = _explanation(gold)
-    explanation.appeals = [
-        Appeal(
-            kind="contencioso-administrativo",
-            deadline_text="dos meses",
-            optional=True,
-            quote="posibilidad de interponer contencioso - administrativo ante el Juzgado "
-            "competente en el plazo de dos meses desde la fecha del pago",
-        )
-    ]
-    assert quote_in_text(explanation.appeals[0].quote, normalize(CASES["caso-01"][1]))
+    explanation.appeals = [_FUTURE_APPEAL]
+
     result = _evaluate("caso-01", explanation).runs[0]
 
-    assert result.invented == []
-    assert result.unexpected == ["appeals[0]: plazo sin pareja en el gold"]
+    assert isinstance(result.output, SupportedResult)
+    assert result.output.explanation.appeals == []
+    assert result.unexpected == []
 
 
 def test_flags_not_in_the_letter_are_invented() -> None:
@@ -453,14 +470,17 @@ def _saved_report(tmp_path: Path) -> Path:
     return json_path
 
 
-def test_report_files_are_named_by_date(tmp_path: Path) -> None:
+def test_report_files_are_named_by_date_and_time(tmp_path: Path) -> None:
     json_path = _saved_report(tmp_path)
     report = EvalReport.model_validate_json(json_path.read_text(encoding="utf-8"))
     again, md_again = write_report(report, tmp_path, datetime(2026, 12, 5, 10, 0, 1))
 
-    assert json_path.name == "2026-12-05.json"
-    assert (tmp_path / "2026-12-05.md").is_file()
-    assert (again.name, md_again.name) == ("2026-12-05-100001.json", "2026-12-05-100001.md")
+    later, _ = write_report(report, tmp_path, datetime(2026, 12, 5, 14, 30, 0))
+
+    assert json_path.name == "2026-12-05T1000.json"
+    assert (tmp_path / "2026-12-05T1000.md").is_file()
+    assert (again.name, md_again.name) == ("2026-12-05T100001.json", "2026-12-05T100001.md")
+    assert later.name == "2026-12-05T1430.json"
     for path in (json_path, json_path.with_suffix(".md")):
         assert b"\r" not in path.read_bytes()  # LF on every platform
 

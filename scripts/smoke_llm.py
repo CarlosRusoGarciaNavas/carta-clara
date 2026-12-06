@@ -11,11 +11,10 @@ or in the environment, or an `ant auth login` profile.
 
 import argparse
 import logging
-import os
-from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from carta_clara.env import load_dotenv
 from carta_clara.llm import AnthropicClient, ModelTier
 from carta_clara.schemas import Classification
 
@@ -49,26 +48,12 @@ class SmokeExtraction(BaseModel):
     amount_quote: str = Field(description="Frase literal de la carta con el importe.")
 
 
-def _load_dotenv(path: Path) -> None:
-    """Minimal `.env` loader (KEY=VALUE lines); existing variables win."""
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        value = value.strip().strip('"').strip("'")
-        if value:
-            os.environ.setdefault(key.strip(), value)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--extract", action="store_true", help="also call the extraction model")
     args = parser.parse_args()
 
-    _load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpx2").setLevel(logging.WARNING)

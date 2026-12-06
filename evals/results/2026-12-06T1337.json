@@ -1,0 +1,886 @@
+{
+  "date": "2026-12-06",
+  "runs_per_case": 3,
+  "models": {
+    "classify": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5"
+  },
+  "note": "Ronda intermedia de la #61, solo prompt (sin la regla por código de las denuncias), 1.ª versión: citas de la carta de pago hasta el importe y recursos fuera de las denuncias. Desaparecen los recursos y los descartes por cifra_fuera_de_cita, pero la opción «no hacer nada» sale con el plazo de ejecución (TREINTA días) o con otra cita. Solo los casos 01 y 02.",
+  "cases": [
+    {
+      "id": "caso-01",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.98
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su propio plazo.",
+                "quote": "podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES"
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste por circular a 41 km/h en un tramo limitado a 30 km/h. Se te notifica el inicio del procedimiento y la propuesta de sanción como titular del vehículo.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Termina el procedimiento, la sanción queda firme, renuncias a alegar y ya no cabe recurso administrativo; solo el contencioso-administrativo.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta opción pierdes el derecho al descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, te pueden abrir un expediente por infracción muy grave, con sanción del doble o triple de la original.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción y podrá ejecutarse. Si no pagas, se cobrará por apremio con recargos e intereses.",
+                  "deadline_text": "TREINTA días naturales",
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento y podrá ejecutarse la sanción transcurridos TREINTA días naturales desde la notificación de esta"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste (Carpeta Ciudadana)",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR, o en Correos",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "o a través de la sede electrónica de esta Administración https://cheste.sedelectronica.es/info.0"
+                },
+                {
+                  "channel": "Atención al ciudadano: teléfono 942 093 123",
+                  "quote": "El teléfono de atención al ciudadano es 942 093 123"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 139,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 2042,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 10783,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 10,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 12975,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [
+            "options[4]: plazo distinto del de gold.options[4]"
+          ],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 12975,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 139,
+            "clasificacion": 2042,
+            "extraccion": 10783,
+            "verificacion": 10
+          },
+          "input_tokens": 18508,
+          "output_tokens": 1515,
+          "cost_usd": 0.039371399999999994
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su propio plazo.",
+                "quote": "podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES"
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste por circular a 41 km/h en un tramo limitado a 30 km/h. Con ella se inicia el procedimiento sancionador y se te propone una sanción.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Termina el procedimiento, la sanción queda firme y renuncias a alegar.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta vía pierdes el derecho a la bonificación.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, te pueden abrir un expediente por infracción muy grave, sancionada con el doble o triple de la sanción original.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción y se podrá ejecutar. Si no pagas, se cobrará por el procedimiento de apremio, con recargos e intereses.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV."
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": null,
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR, o en Correos",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en su sede electrónica",
+                  "quote": "en el Ayuntamiento de CHESTE sito en el Registro General del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Identificación del conductor por la web de identificación o en el Registro General del Ayuntamiento",
+                  "quote": "En el Registro General del Ayuntamiento, sito el Registro General del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Teléfono de atención al ciudadano 942 093 123",
+                  "quote": "El teléfono de atención al ciudadano es 942 093 123"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica cuántos puntos se pierden: pone 0 puntos y dice que, si la infracción los conlleva, se detraerán cuando la sanción sea firme."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 137,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1244,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 9248,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 13,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 10642,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [
+            "options[4]: opción sin pareja en el gold"
+          ],
+          "omitted": [
+            "gold.options[4]"
+          ],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 10642,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 137,
+            "clasificacion": 1244,
+            "extraccion": 9248,
+            "verificacion": 13
+          },
+          "input_tokens": 18508,
+          "output_tokens": 1605,
+          "cost_usd": 0.0402999
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Cheste",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su propio plazo y, si no haces nada, la denuncia pasa a ser sanción.",
+                "quote": "Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado"
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Cheste contra el vehículo de tu titularidad por circular a 41 km/h en un tramo limitado a 30 km/h. Con ella se inicia el procedimiento sancionador y se te propone una sanción.",
+              "options": [
+                {
+                  "description": "Pagar con descuento (50,00€). Termina el procedimiento, la sanción es firme y renuncias a alegar. Solo cabe después recurso contencioso-administrativo.",
+                  "deadline_text": "Fecha límite: 23/04/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 23/04/2026 | Referencia: [REFERENCIA_1] | Identificación: [REFERENCIA_2] | Importe total: 50,00€"
+                },
+                {
+                  "description": "Pagar la multa completa, sin descuento (100,00€).",
+                  "deadline_text": "Fecha límite: 23/05/2026",
+                  "exclusive": true,
+                  "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026 | Referencia: [REFERENCIA_3] | Identificación: [REFERENCIA_4] | Importe total: 100,00€"
+                },
+                {
+                  "description": "Presentar alegaciones o aportar pruebas si no estás de acuerdo con la denuncia. Si eliges esta vía pierdes el descuento.",
+                  "deadline_text": "VEINTE DIAS NATURALES",
+                  "exclusive": true,
+                  "quote": "puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES"
+                },
+                {
+                  "description": "Identificar al conductor. Es obligatorio si tú no conducías. Si no lo haces, puedes ser sancionado por infracción muy grave, con el doble o triple de la sanción original.",
+                  "deadline_text": "20 DÍAS NATURALES",
+                  "exclusive": true,
+                  "quote": "Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS NATURALES, identificar a la persona conductora responsable de la infracción"
+                },
+                {
+                  "description": "No hacer nada: la denuncia pasa a ser la sanción y se podrá ejecutar. Si no pagas, se cobrará por apremio con recargos e intereses. Después solo cabe recurso contencioso-administrativo.",
+                  "deadline_text": null,
+                  "exclusive": true,
+                  "quote": "La denuncia surtirá efecto de acto resolutorio del procedimiento"
+                }
+              ],
+              "amount": {
+                "value": "100,00€",
+                "quote": "Importe Multa: 100,00€"
+              },
+              "points": {
+                "value": "0",
+                "quote": "Puntos: 0"
+              },
+              "where": [
+                {
+                  "channel": "Pago por internet en la sede electrónica del Ayuntamiento de Cheste, con tarjeta de crédito",
+                  "quote": "A través de internet en la sede electrónica del Ayuntamiento de Cheste"
+                },
+                {
+                  "channel": "Pago presencial en sucursales de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR, o en oficinas de CORREOS",
+                  "quote": "Presencialmente en cualquier sucursal de CAIXABANK, BBVA, CAJA RURAL DE CHESTE, BANCO DE SANTANDER o CAIXA POPULAR o en las oficinas de CORREOS"
+                },
+                {
+                  "channel": "Alegaciones en el Registro General del Ayuntamiento de Cheste o en la sede electrónica",
+                  "quote": "o a través de la sede electrónica de esta Administración https://cheste.sedelectronica.es/info.0"
+                },
+                {
+                  "channel": "Atención al ciudadano por teléfono 942 093 123",
+                  "quote": "El teléfono de atención al ciudadano es 942 093 123"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 137,
+                  "model": null,
+                  "entity_counts": {
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1087,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 8411,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 9,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9645,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 9877
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 9645,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 137,
+            "clasificacion": 1087,
+            "extraccion": 8411,
+            "verificacion": 9
+          },
+          "input_tokens": 18508,
+          "output_tokens": 1511,
+          "cost_usd": 0.0393599
+        }
+      ]
+    },
+    {
+      "id": "caso-02",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "no",
+      "expected_document_type": "resolucion_estimatoria",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: se estima tu alegación y se archiva el expediente sancionador.",
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el"
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia por circular a 41 km/h donde el límite era 30 km/h. Tras tus alegaciones, el agente no ratifica la denuncia porque hay un error informático en la grabación de la matrícula, así que se archiva el expediente. La sanción y los datos del principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición potestativo",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "recurso de reposición potestativo, en el plazo de un mes a contar desde"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "en el plazo de dos meses a contar desde el día siguiente a la recepción de la"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 65,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1448,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3086,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4603,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 4603,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 65,
+            "clasificacion": 1448,
+            "extraccion": 3086,
+            "verificacion": 4
+          },
+          "input_tokens": 14209,
+          "output_tokens": 464,
+          "cost_usd": 0.024306599999999998
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: se estima tu alegación y se archiva el expediente sancionador.",
+                "quote": "Estimar lo solicitado por el interesado"
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no ratifica la denuncia porque hay un error informático en la grabación de la matrícula, así que se archiva el expediente. La sanción y los datos del principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición potestativo",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "recurso de reposición potestativo, en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "en el plazo de dos meses a contar desde el día siguiente a la recepción de la presente notificación"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 66,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1458,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3295,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4824,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 4824,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 66,
+            "clasificacion": 1458,
+            "extraccion": 3295,
+            "verificacion": 5
+          },
+          "input_tokens": 14209,
+          "output_tokens": 457,
+          "cost_usd": 0.024236599999999997
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_estimatoria",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "no",
+                "sentence": "No tienes que hacer nada: se estiman tus alegaciones y se archiva el expediente sancionador.",
+                "quote": "procediendo al archivo de las actuaciones sin más trámite"
+              },
+              "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Has recibido la carta porque presentaste alegaciones. El agente no se ratifica en la denuncia porque hubo un error informático en la grabación de la matrícula, así que se archiva el expediente. La sanción y los datos del principio son los de la denuncia y ya no se aplican.",
+              "options": [],
+              "amount": null,
+              "points": null,
+              "where": [],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición potestativo",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "recurso de reposición potestativo, en el plazo de un mes"
+                },
+                {
+                  "kind": "recurso contencioso-administrativo",
+                  "deadline_text": "dos meses",
+                  "optional": true,
+                  "quote": "en el plazo de dos meses a contar desde el día siguiente a la recepción de la presente notificación"
+                }
+              ],
+              "not_stated": [],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 71,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1545,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 3213,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 4834,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 4366
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "no",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_estimatoria",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 4,
+          "quotes_shown": 3,
+          "quotes_shown_verified": 3,
+          "dropped": {},
+          "leaks": [],
+          "total_ms": 4834,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 71,
+            "clasificacion": 1545,
+            "extraccion": 3213,
+            "verificacion": 4
+          },
+          "input_tokens": 14209,
+          "output_tokens": 478,
+          "cost_usd": 0.0244466
+        }
+      ]
+    }
+  ],
+  "real": {
+    "cases": 2,
+    "runs": 6,
+    "verdict_accuracy": 1.0,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 2,
+    "omitted_rate": 0.02564102564102564,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "denuncia": {
+        "denuncia": 3
+      },
+      "resolucion_estimatoria": {
+        "resolucion_estimatoria": 3
+      }
+    },
+    "leaks": 0,
+    "errors": {},
+    "dropped": {},
+    "mean_latency_ms": 7920.5,
+    "max_latency_ms": 12975,
+    "cost_usd": 0.192021,
+    "mean_cost_usd": 0.0320035
+  },
+  "synthetic": null
+}

@@ -1,0 +1,54 @@
+name: Evals
+
+# Manual only: every round calls the real LLM API and costs money.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: Cartas separadas por comas, p. ej. caso-01,caso-02 (vacío = todas)
+        required: false
+        type: string
+      runs:
+        description: Ejecuciones por carta
+        required: false
+        type: number
+        default: 3
+      model:
+        description: Modelo de extracción (vacío = el configurado por defecto)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASES: ${{ inputs.cases }}
+          RUNS: ${{ inputs.runs }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          : "${ANTHROPIC_API_KEY:?Falta el secreto ANTHROPIC_API_KEY en el repositorio}"
+          uv run python evals/run_evals.py --output-dir eval-output \
+            ${CASES:+--cases "$CASES"} ${RUNS:+--runs "$RUNS"} ${MODEL:+--model "$MODEL"}
+      # The runner fails on critical failures or pipeline errors, after writing the results:
+      # publish them anyway.
+      - name: Publish job summary
+        if: ${{ !cancelled() }}
+        run: cat eval-output/*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evals
+          path: eval-output/
+          if-no-files-found: error

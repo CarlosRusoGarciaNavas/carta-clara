@@ -2,15 +2,18 @@
 
 Usage (calls the real LLM API, which costs money):
 
-    uv run python evals/run_evals.py [--runs 3] [--model M] [--model-classify M]
+    uv run python evals/run_evals.py [--runs 3] [--cases ID,ID] [--model M] [--model-classify M]
 
 Rescore saved results against the current gold, without calling the API:
 
     uv run python evals/run_evals.py --rescore evals/results/<date>T<HHMM>.json
 
-Each letter in `evals/corpus/` is explained `--runs` times and compared with its gold in
-`evals/gold/`. Results go to `evals/results/<date>T<HHMM>.json` plus a Markdown summary
-ready for the README. Real and synthetic letters are reported separately.
+Each letter in `evals/corpus/` (or only those in `--cases`) is explained `--runs` times and
+compared with its gold in `evals/gold/`. Results go to `evals/results/<date>T<HHMM>.json`
+plus a Markdown summary ready for the README. Real and synthetic letters are reported separately.
+
+After writing the results, the exit code is 1 if there is any critical failure or pipeline
+error (0 otherwise, 2 for wrong arguments).
 
 Each run keeps the pipeline's output (classification, verified explanation with its dropped
 items, trace), so it can be rescored. That output only quotes the corpus, which is already
@@ -1181,6 +1184,24 @@ def load_gold(path: Path) -> GoldCase:
     return GoldCase.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
+def parse_case_ids(value: str) -> list[str]:
+    """Split the comma-separated ids of `--cases`; spaces around them are ignored."""
+    ids = [case_id.strip() for case_id in value.split(",") if case_id.strip()]
+    if not ids:
+        raise argparse.ArgumentTypeError("indica al menos una carta")
+    return ids
+
+
+def select_cases(
+    cases: Sequence[tuple[GoldCase, str]], ids: Sequence[str]
+) -> list[tuple[GoldCase, str]]:
+    """Keep only the cases in `ids`, in corpus order; `ValueError` if an id does not exist."""
+    unknown = sorted(set(ids) - {gold.id for gold, _ in cases})
+    if unknown:
+        raise ValueError(f"cartas que no existen en el corpus: {', '.join(unknown)}")
+    return [(gold, text) for gold, text in cases if gold.id in ids]
+
+
 def load_cases(
     gold_dir: Path = GOLD_DIR, corpus_dir: Path = CORPUS_DIR
 ) -> list[tuple[GoldCase, str]]:
@@ -1261,9 +1282,24 @@ def run(
     return build_report(results, runs=runs, models=models, date=date, note=note)
 
 
+def finish(report: EvalReport, json_path: Path, md_path: Path) -> None:
+    """Print where the results are; exit with 1 on critical failures or pipeline errors."""
+    print(f"Resultados: {json_path}\nResumen:    {md_path}")
+    critical = sum(len(case.critical) for case in report.cases)
+    errors = sum(1 for case in report.cases for result in case.runs if result.error)
+    if critical or errors:
+        raise SystemExit(f"Fallos críticos: {critical}. Errores del pipeline: {errors}.")
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help="ejecuciones por carta")
+    parser.add_argument(
+        "--cases",
+        type=parse_case_ids,
+        metavar="ID,ID",
+        help="solo estas cartas, separadas por comas (por defecto, todas)",
+    )
     parser.add_argument("--model", help="modelo de extracción (por defecto, el configurado)")
     parser.add_argument("--model-classify", help="modelo de clasificación")
     parser.add_argument("--output-dir", type=Path, default=RESULTS_DIR)
@@ -1278,10 +1314,20 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.runs < 1:
         parser.error("--runs debe ser al menos 1")
+    if args.rescore and args.cases:
+        parser.error("--cases no se puede usar con --rescore")
     if args.rescore:
         json_path, md_path = rescore_file(args.rescore, note=args.note)
-        print(f"Resultados: {json_path}\nResumen:    {md_path}")
+        report = EvalReport.model_validate_json(json_path.read_text(encoding="utf-8"))
+        finish(report, json_path, md_path)
         return
+
+    cases = load_cases()
+    if args.cases:
+        try:
+            cases = select_cases(cases, args.cases)
+        except ValueError as exc:
+            parser.error(str(exc))
 
     load_dotenv()
     logging.basicConfig(level=logging.WARNING)
@@ -1295,9 +1341,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     }
     now = datetime.now()
     llm = AnthropicClient(models=models)
-    report = run(load_cases(), llm, runs=args.runs, now=now, note=args.note)
+    report = run(cases, llm, runs=args.runs, now=now, note=args.note)
     json_path, md_path = write_report(report, args.output_dir, now)
-    print(f"Resultados: {json_path}\nResumen:    {md_path}")
+    finish(report, json_path, md_path)
 
 
 if __name__ == "__main__":

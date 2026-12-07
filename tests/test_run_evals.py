@@ -14,6 +14,7 @@ import yaml
 from run_evals import (
     CRITICAL,
     OK,
+    WARNING,
     EvalReport,
     RecordingLLMClient,
     SentText,
@@ -817,3 +818,109 @@ def test_rescore_accepts_aggregates_from_an_older_runner(tmp_path: Path) -> None
 
     report = EvalReport.model_validate_json(json_path.read_text(encoding="utf-8"))
     assert report.real is not None and report.real.unexpected == 0
+
+
+# --- Choosing the letters (--cases) -----------------------------------------------------------
+
+
+def _main_with(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fake: FakeLLMClient, *args: str
+) -> None:
+    """Run the CLI once per letter with a fake LLM, writing to `tmp_path`."""
+    monkeypatch.setattr(run_evals, "load_dotenv", lambda: None)
+    monkeypatch.setattr(run_evals, "AnthropicClient", lambda **_: fake)
+    run_evals.main(["--runs", "1", "--output-dir", str(tmp_path), *args])
+
+
+def _run_main(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *args: str) -> list[str]:
+    """Run the CLI with a failing LLM and return the ids of the evaluated letters."""
+    with pytest.raises(SystemExit):
+        _main_with(monkeypatch, tmp_path, FakeLLMClient({}, error=LLMError("fake")), *args)
+    (path,) = tmp_path.glob("*.json")
+    return [case["id"] for case in json.loads(path.read_text(encoding="utf-8"))["cases"]]
+
+
+def test_cases_option_runs_only_those_letters(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ids = _run_main(monkeypatch, tmp_path, "--cases", "caso-02, caso-01")
+    assert ids == ["caso-01", "caso-02"]
+
+
+def test_without_cases_option_every_letter_runs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    assert _run_main(monkeypatch, tmp_path) == list(CASES)
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["--cases", "caso-01,caso-99"], "cartas que no existen en el corpus: caso-99"),
+        (["--cases", " , "], "indica al menos una carta"),
+        (["--cases", "caso-01", "--rescore", "x.json"], "--cases no se puede usar con --rescore"),
+    ],
+)
+def test_bad_cases_option_fails_before_creating_the_client(
+    args: list[str],
+    message: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def no_client(**_: object) -> None:
+        pytest.fail("the LLM client must not be created")
+
+    monkeypatch.setattr(run_evals, "AnthropicClient", no_client)
+    with pytest.raises(SystemExit) as exit_info:
+        run_evals.main(args)
+    assert exit_info.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+# --- Exit code ------------------------------------------------------------------------------
+
+
+def _wrong_no(gold: GoldCase) -> FakeLLMClient:
+    verdict = Verdict(
+        action=VerdictAction.NO, sentence="No hay que hacer nada.", quote=gold.verdict.quotes[0]
+    )
+    return _fake(gold, _explanation(gold).model_copy(update={"verdict": verdict}))
+
+
+def test_exit_is_clean_without_critical_failures_or_errors(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    gold, _ = CASES["caso-01"]
+    # Plain-language warnings do not fail the round.
+    explanation = _explanation(gold).model_copy(update={"not_stated": ["Comentario suelto."]})
+    _main_with(monkeypatch, tmp_path, _fake(gold, explanation), "--cases", gold.id)
+
+    (md_path,) = tmp_path.glob("*.md")
+    assert WARNING in md_path.read_text(encoding="utf-8").split("## Lenguaje claro")[1]
+
+
+@pytest.mark.parametrize(
+    ("fake", "message"),
+    [
+        (_wrong_no(CASES["caso-01"][0]), "Fallos críticos: 1. Errores del pipeline: 0."),
+        (
+            FakeLLMClient({}, error=LLMError("fake")),
+            "Fallos críticos: 0. Errores del pipeline: 1.",
+        ),
+    ],
+    ids=["critical", "pipeline-error"],
+)
+def test_exit_fails_after_writing_the_results(
+    fake: FakeLLMClient, message: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        _main_with(monkeypatch, tmp_path, fake, "--cases", "caso-01")
+
+    # A string code is printed to stderr and the process exits with 1.
+    assert exit_info.value.code == message
+    (json_path,) = tmp_path.glob("*.json")
+    assert json_path.with_suffix(".md").read_text(encoding="utf-8").startswith("# Evaluación")
+
+    with pytest.raises(SystemExit) as exit_info:
+        run_evals.main(["--rescore", str(json_path)])
+    assert exit_info.value.code == message

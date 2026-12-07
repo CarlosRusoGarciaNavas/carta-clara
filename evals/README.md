@@ -127,15 +127,31 @@ Para cada gold, el test comprueba que valida contra el esquema y que existe su t
 ```bash
 uv run python evals/run_evals.py                      # todas las cartas, 3 ejecuciones
 uv run python evals/run_evals.py --runs 5             # más ejecuciones por carta
+uv run python evals/run_evals.py --cases caso-01,caso-02 --runs 1  # solo esas cartas
 uv run python evals/run_evals.py --model claude-opus-5-5 --model-classify claude-sonnet-5-5
 uv run python evals/run_evals.py --rescore evals/results/2026-12-05T1020.json  # sin API
 ```
 
-Usa la API real del LLM: **cuesta dinero**. Por defecto toma los modelos de `CARTA_CLARA_MODEL_CLASSIFY` / `CARTA_CLARA_MODEL_EXTRACT` (o los de `llm.py`); `--model` cambia el de extracción y `--model-classify` el de clasificación. En los tests se usa `FakeLLMClient` (`tests/test_run_evals.py`).
+Usa la API real del LLM: **cuesta dinero**. Por defecto toma los modelos de `CARTA_CLARA_MODEL_CLASSIFY` / `CARTA_CLARA_MODEL_EXTRACT` (o los de `llm.py`); `--model` cambia el de extracción y `--model-classify` el de clasificación. `--cases` limita la ronda a las cartas indicadas, separadas por comas; si alguna no existe, da error antes de llamar a la API. En los tests se usa `FakeLLMClient` (`tests/test_run_evals.py`).
 
 Cada carta se explica `--runs` veces (por defecto 3): la API no admite temperatura (ADR 007), así que la variabilidad se mide. Escribe `results/<AAAA-MM-DD>T<HHMM>.json` (todas las ejecuciones) y `results/<AAAA-MM-DD>T<HHMM>.md` (resumen para el README), con la hora de inicio de la ronda para que dos rondas del mismo día no se pisen; si ya hay resultados de ese minuto, añade los segundos (`T<HHMMSS>`). La clave del LLM se lee del entorno o de `.env` (sin sobrescribir el entorno), igual que en `scripts/smoke_llm.py`. Cada ejecución guarda la salida del pipeline (clasificación, explicación verificada con sus descartes y traza) junto a sus métricas. Esa salida solo cita el corpus, que ya está anonimizado y versionado. Lo enviado al LLM (prompt y carta anonimizada completa) se guarda solo en memoria para comprobar las fugas y **nunca se escribe**.
 
 **Volver a puntuar sin API.** `--rescore <fichero>.json` recalcula, con el gold y las reglas de comparación actuales, el veredicto, la clasificación, los plazos u obligaciones inventados, no esperados y omitidos y las métricas de lenguaje claro de cada ejecución guardada (la carta se vuelve a anonimizar en local), y reescribe ese `.json` y su `.md`. Lo que solo se pudo medir durante la ejecución (fugas, recomprobación de citas, descartes, latencia, tokens y coste) se conserva tal cual. Sirve para corregir el gold o el emparejado sin volver a pagar las llamadas. Con `--note "…"` se añade (o, al repuntuar, se cambia) una nota que aparece bajo el título del resumen.
+
+**Código de salida.** Después de guardar los resultados, el runner termina con 1 si hay algún fallo crítico 🔴 o error del pipeline, también con `--rescore`. Los avisos ⚠️ no cuentan. Con argumentos incorrectos termina con 2.
+
+### En GitHub Actions
+
+El workflow `evals.yml` lanza las evals en GitHub. Solo se ejecuta a mano, porque cuesta dinero: una ronda completa (todas las cartas, 3 ejecuciones) ronda los 2 $ con los modelos por defecto.
+
+- **Desde la web:** Actions → Evals → *Run workflow*. Los tres campos son opcionales y equivalen a las opciones del runner: `cases` (por defecto, todas), `runs` (por defecto, 3) y `model` (extracción).
+- **Desde la terminal:** `gh workflow run evals.yml` o, para una prueba barata, `gh workflow run evals.yml -f cases=caso-01,caso-02 -f runs=1`.
+
+El resumen aparece en la página de la ejecución. El artefacto `evals` contiene el `.md` y el `.json`, que sirve para `--rescore`. La ronda no se guarda en `results/`: para versionarla, descarga el artefacto y haz commit de los dos ficheros.
+
+Necesita el secreto `ANTHROPIC_API_KEY` en el repositorio (`gh secret set ANTHROPIC_API_KEY`), con la clave de desarrollo y evals, no la de producción (`docs/03-operacion.md`).
+
+El job queda en rojo si hay algún fallo crítico 🔴 o error del pipeline; el resumen y el artefacto se publican igualmente. Los avisos ⚠️ no lo ponen en rojo.
 
 ### Métricas
 

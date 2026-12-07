@@ -13,12 +13,23 @@
 - **Privacidad**: los datos personales se eliminan antes de llamar al modelo y no se guarda nada.
 - **Evaluaciones publicadas**: métricas de fidelidad sobre un corpus anotado a mano.
 
+## Ejecutar con Docker
+
+Necesitas Docker y una clave de la [API de Anthropic](https://platform.claude.com). Cada carta analizada consume saldo de esa clave.
+
+```bash
+docker build -t carta-clara .
+docker run --rm -e ANTHROPIC_API_KEY=tu-clave -p 127.0.0.1:8000:8000 carta-clara
+```
+
+Abre <http://localhost:8000>. Más detalles en [Operación](docs/03-operacion.md#ejecutar-con-docker).
+
 ## Documentación
 
 - [Descubrimiento](docs/00-descubrimiento.md)
 - [PRD v1](docs/01-prd.md)
 - [Arquitectura](docs/02-arquitectura.md) y [decisiones (ADR)](docs/adr/)
-- [Operación](docs/03-operacion.md): límites, gasto y logs en producción
+- [Operación](docs/03-operacion.md): Docker, límites, gasto y logs
 
 ## Aviso
 

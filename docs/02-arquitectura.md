@@ -108,7 +108,7 @@ Casos dudosos (ante la duda se anonimiza):
 | Caso 01 | mismas detecciones | mismas detecciones |
 | Caso 02 | — | 1 detección más de dos palabras sin confirmar si es un nombre |
 
-`lg` no detecta claramente más y necesita más del doble de RAM, que es el recurso escaso en el despliegue previsto (ADR 005).
+`lg` no detecta claramente más y necesita más del doble de RAM, que es lo que más encarece un servidor (ADR 005).
 
 ¹ El tiempo depende de la máquina: 150–180 ms en una medición y 210–240 ms en otra, con la misma carta. Para el caso 02 (~4 500 caracteres), 75–115 ms.
 
@@ -206,11 +206,11 @@ evals/
 | PDF | `pdfplumber` | — |
 | Validación | Pydantic | — |
 | Tooling | `uv`, `ruff`, `pytest`, pre-commit | — |
-| Despliegue | Docker en un PaaS con plan gratuito o barato | 005 |
+| Ejecución | Imagen Docker en local; sin despliegue público en la v1 | 005 |
 
 ## Seguridad y coste
 
-Configuración para producción, valores de los límites y contenido de los logs: `03-operacion.md`. Implementado en `web/protection.py` y `logs.py`.
+Ejecución con Docker, configuración para publicar la app, valores de los límites y contenido de los logs: `03-operacion.md`. Implementado en `web/protection.py` y `logs.py`.
 
 - Sin base de datos ni almacenamiento: todo en memoria durante la petición. Starlette vuelca a un fichero temporal las subidas de más de 1 MB; se sube ese umbral por encima del tamaño máximo para que la carta no toque el disco.
 - **Logs** en JSON, sin texto de cartas ni IP. Un error inesperado no llega a uvicorn, que registraría su mensaje (puede citar la carta): se anotan solo la clase y el lugar. Por el mismo motivo se desactiva la telemetría de FastAPI, activa por defecto.

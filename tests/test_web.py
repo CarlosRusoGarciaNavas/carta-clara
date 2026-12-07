@@ -597,6 +597,30 @@ def _events(caplog: pytest.LogCaptureFixture) -> list[dict[str, object]]:
     ]
 
 
+@pytest.mark.parametrize(
+    ("env", "url"),
+    [
+        ({"UVICORN_HOST": "0.0.0.0", "UVICORN_PORT": "8000"}, "http://0.0.0.0:8000"),
+        ({}, None),
+    ],
+)
+def test_startup_is_logged_with_the_url(
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    env: dict[str, str],
+    url: str | None,
+) -> None:
+    for name in ("UVICORN_HOST", "UVICORN_PORT"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+
+    with TestClient(app):
+        pass
+
+    assert [(e["event"], e["url"]) for e in _events(caplog)] == [("startup", url)]
+
+
 def _assert_no_letter_in_logs(caplog: pytest.LogCaptureFixture) -> None:
     """No logger, of any library and at any level, wrote a distinctive word of the letter."""
     logs = caplog.text.lower()

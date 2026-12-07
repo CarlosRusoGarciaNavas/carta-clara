@@ -1,6 +1,25 @@
 # Carta Clara — Operación
 
-Qué hay que configurar antes de publicar la app y qué límites aplica en producción.
+Cómo ejecutar la app con Docker, qué límites aplica y qué habría que configurar antes de publicarla.
+
+La v1 **no se publica** (ADR 005). El límite de gasto y el proxy del proveedor solo son obligatorios para el despliegue público, previsto en la v2 (#87).
+
+## Ejecutar con Docker
+
+```bash
+docker build -t carta-clara .
+docker run --rm -e ANTHROPIC_API_KEY=tu-clave -p 127.0.0.1:8000:8000 carta-clara
+```
+
+La app está en <http://localhost:8000>. El log muestra una línea `startup` con la dirección **dentro** del contenedor (`http://0.0.0.0:8000`), no la que hay que abrir.
+
+- **`127.0.0.1:`** limita el acceso a tu equipo. Con `-p 8000:8000`, cualquiera de tu red podría usar la app y gastar tu clave.
+- **Otro puerto:** cambia el primero, p. ej. `-p 127.0.0.1:9000:8000`.
+- **Memoria:** reserva 1 GB (`--memory 1g` si quieres fijar el tope). Con PDF maliciosos se midió un pico de 734 MiB.
+- **Tamaño de la imagen:** unos 230 MB comprimida y 700 MB en disco. Casi todo son spaCy, su modelo y NumPy.
+- **Arranque:** el `Dockerfile` fija un solo worker y `--no-proxy-headers`. No los cambies: los límites por IP y por día dependen de ellos.
+- **Límite por IP en local:** Docker puede presentar todas las conexiones con la misma IP, así que los 10 envíos por hora pueden ser compartidos. Reiniciar el contenedor los pone a cero.
+- **Contenido:** la imagen solo lleva la app y sus dependencias. `.dockerignore` es una lista de permitidos: `.env`, `private/` y el corpus no entran ni en el contexto de build.
 
 ## Límite de gasto en Anthropic (obligatorio antes de publicar)
 
@@ -41,7 +60,7 @@ En un PaaS, la conexión llega desde su proxy, y la IP del visitante va en `X-Fo
 - `0` (por defecto): se usa la IP de la conexión. Detrás de un proxy, todos los visitantes compartirían el mismo límite.
 - `n`: se usa la n-ésima IP de la cabecera empezando por la derecha. Lo que hay más a la izquierda lo puede inventar el visitante.
 
-Arranca uvicorn con **`--no-proxy-headers`** y no definas `FORWARDED_ALLOW_IPS`. Por defecto, uvicorn sustituye la IP de la conexión por la de `X-Forwarded-For` si quien conecta es de confianza (`127.0.0.1`, o todos con `FORWARDED_ALLOW_IPS=*`), y una cabecera falsa se saltaría el límite.
+Arranca uvicorn con **`--no-proxy-headers`** (el `Dockerfile` ya lo hace) y no definas `FORWARDED_ALLOW_IPS`. Por defecto, uvicorn sustituye la IP de la conexión por la de `X-Forwarded-For` si quien conecta es de confianza (`127.0.0.1`, o todos con `FORWARDED_ALLOW_IPS=*`), y una cabecera falsa se saltaría el límite.
 
 Un valor **mayor** que el real permite saltarse el límite con una cabecera falsa. Compruébalo tras desplegar: envía 11 veces el formulario vacío con un `X-Forwarded-For` distinto cada vez; la última respuesta debe ser 429.
 
@@ -51,6 +70,7 @@ Una línea JSON por evento, en la salida de error:
 
 | Evento | Contenido |
 |---|---|
+| `startup` | La app está lista. URL en la que escucha, tomada de `UVICORN_HOST` y `UVICORN_PORT` (las define el `Dockerfile`); `null` si no están definidas |
 | `pipeline` | Estado, tipo de error y traza: duraciones, modelos, número de marcadores y campos descartados con su motivo |
 | `llm_call` | Modelo, tokens, latencia y motivo de parada |
 | `request_rejected` | Código HTTP (429, 413, 400, o 503 si se alcanzó el límite diario) |

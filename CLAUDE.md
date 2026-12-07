@@ -37,6 +37,8 @@ uv run pytest                    # tests deterministas
 uv run ruff check . && uv run ruff format --check .
 uv run python evals/run_evals.py # evals (usa la API del LLM: cuesta dinero) — disponible desde la issue #13
 uv run fastapi dev src/carta_clara/web/app.py  # web
+docker build -t carta-clara .    # imagen (detalles en docs/03-operacion.md)
+docker run --rm -e ANTHROPIC_API_KEY=… -p 127.0.0.1:8000:8000 carta-clara
 ```
 
 **Windows con Smart App Control:** bloquea los `.exe` sin firmar que `uv` genera en `.venv\Scripts` (error "os error 4551"), así que `uv run pytest` o `uv run pre-commit` fallan. Ejecuta las herramientas como módulos con el `python.exe` firmado (`uv run ruff` sí funciona):

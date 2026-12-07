@@ -7,6 +7,7 @@ handling of unexpected errors are in `protection.py`. The page works without Jav
 """
 
 import logging
+import os
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -92,6 +93,16 @@ busy or the model unavailable right now (503)."""
 MultiPartParser.spool_max_size = MAX_BODY_BYTES
 
 
+def listening_url() -> str | None:
+    """Address the server listens on, or `None` if it was not set through the environment.
+
+    The app does not know uvicorn's options: this reads the variables that set them in the
+    `Dockerfile`.
+    """
+    host, port = os.environ.get("UVICORN_HOST"), os.environ.get("UVICORN_PORT")
+    return f"http://{host}:{port}" if host and port else None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Set up the logs and the empty counters when the server starts."""
@@ -99,6 +110,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.daily_limiter = DailyLimiter(daily_limit())
     app.state.proxy_hops = trusted_proxy_hops()
     app.state.rate_limiter = RateLimiter()
+    log_event(logger, "startup", url=listening_url())
     yield
 
 

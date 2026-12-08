@@ -1,30 +1,132 @@
 {% extends "base.html" %}
+{% macro check() -%}
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle class="icon-disc" cx="12" cy="12" r="10"/><path d="M7.5 12.2l3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+{% macro lock() -%}
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+{%- endmacro %}
 {% block content %}
-<h1>¿Tengo que hacer algo con esta multa?</h1>
-<p class="lead" id="como-funciona">Sube la carta de tu multa de tráfico (PDF con texto) o pega su texto. Te explicamos qué es, qué opciones tienes y en qué plazo, con la frase exacta de la carta que lo dice.</p>
-
-<form class="letter-form card card-floating" action="/explicar" method="post" enctype="multipart/form-data"
-      hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
-      hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
-  <div class="field">
-    <label for="archivo">Sube la carta en PDF</label>
-    <p class="hint" id="archivo-ayuda">PDF con texto seleccionable (por ejemplo, descargado de la sede electrónica). Hasta {{ limits.max_bytes // (1024 * 1024) }} MB y {{ limits.max_pages }} páginas.</p>
-    <input type="file" id="archivo" name="archivo" accept="application/pdf,.pdf" aria-describedby="archivo-ayuda">
+<div class="wrap hero">
+  <div class="hero-text">
+    <p class="badge badge-accent">Multas de tráfico · ayuntamientos y DGT</p>
+    <h1>¿Tienes que hacer algo con esta carta?</h1>
+    <p class="hero-lead">Súbela y te lo decimos en una frase. Después, tus opciones y sus plazos, cada uno con la frase exacta de la carta que lo dice.</p>
   </div>
-  <p class="or">o</p>
-  <div class="field">
-    <label for="texto">Pega el texto de la carta</label>
+
+  {# `#resultado`: without JavaScript, the new page opens at the result, not at the top. #}
+  <form class="letter-form card card-floating" action="/explicar#resultado" method="post" enctype="multipart/form-data"
+        hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
+        hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
+    <h2>Explica mi carta</h2>
+    {# The native input stays visible: without JavaScript, only it shows the chosen file. #}
+    <label class="dropzone" for="archivo">
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"/></svg>
+      <span class="dropzone-title" id="archivo-titulo">Elegir el PDF</span>
+      <span class="hint" id="archivo-ayuda">PDF con texto, como el que descargas de la sede electrónica. Hasta {{ limits.max_bytes // (1024 * 1024) }} MB y {{ limits.max_pages }} páginas.</span>
+      <input type="file" id="archivo" name="archivo" accept="application/pdf,.pdf" aria-labelledby="archivo-titulo" aria-describedby="archivo-ayuda">
+    </label>
+    <label class="separator" for="texto">o pega el texto de la carta</label>
     {# No `maxlength`: it would silently cut a long letter when pasting it. #}
+    <textarea id="texto" name="texto" rows="5" aria-describedby="texto-ayuda"></textarea>
     <p class="hint" id="texto-ayuda">Hasta {{ "{:,}".format(limits.max_text_chars) | replace(",", ".") }} caracteres.</p>
-    <textarea id="texto" name="texto" rows="8" aria-describedby="texto-ayuda"></textarea>
-  </div>
-  <button type="submit" class="btn btn-primary">Explicar la carta</button>
-  <p id="cargando" class="loading" role="status">Analizando la carta… puede tardar unos segundos.</p>
-  <p id="fallo-red" class="alert" role="alert" hidden>No hemos podido conectar con el servicio. Inténtalo de nuevo.</p>
-  <p class="privacy-note" id="privacidad">Antes de analizarla quitamos tu nombre, DNI, dirección y matrícula. No guardamos ni la carta ni la respuesta.</p>
-</form>
+    <button type="submit" class="btn btn-primary">Explicar mi carta</button>
+    <p id="cargando" class="loading" role="status">Analizando la carta… puede tardar unos segundos.</p>
+    <p id="fallo-red" class="alert" role="alert" hidden>No hemos podido conectar con el servicio. Inténtalo de nuevo.</p>
+    <p class="privacy-note" id="privacidad">{{ lock() }}<span>Antes de analizarla sustituimos tu nombre, DNI, dirección y matrícula, y comprobamos que no quede ningún DNI ni matrícula reconocible antes de enviar nada. Es automático y puede fallar. No guardamos ni la carta ni la respuesta.</span></p>
+  </form>
 
+  {# After the form, as on mobile; on wide screens it sits under the title.
+     `role`: Safari drops the list semantics of lists without markers. #}
+  <ul class="guarantees" role="list">
+    <li>{{ check() }}<span>Veredicto claro: tienes que hacer algo, no tienes que hacer nada o revisa la carta.</span></li>
+    <li>{{ check() }}<span>Comprobamos que cada plazo e importe está en tu carta: si no lo encontramos, no lo mostramos.</span></li>
+    <li>{{ check() }}<span>Sustituimos tus datos personales por etiquetas antes de enviar el texto a la IA. No guardamos ni la carta ni la respuesta.</span></li>
+  </ul>
+</div>
+
+{# Right after the form: without JavaScript the whole page comes back with the result here. #}
 <section id="resultado" class="result" aria-live="polite" tabindex="-1">
   {% if result is defined or notice is defined %}{% include "_resultado.html" %}{% endif %}
+</section>
+
+{# Fixed illustration with an invented letter. The stylesheet hides it when there is a result,
+   so its verdict is never taken for the real one. #}
+<section class="home-section example" aria-labelledby="ejemplo-titulo">
+  <div class="wrap">
+    <h2 id="ejemplo-titulo">De la carta a la respuesta</h2>
+    <p class="section-lead">Cada opción lleva la frase de tu carta que la respalda. Así puedes comprobarla tú.</p>
+    <figure class="example-figure">
+      <figcaption class="badge">Ejemplo inventado</figcaption>
+      <div class="example-letter">
+        <p class="example-letterhead">Ayuntamiento de Villanueva del Ejemplo · Denuncia de tráfico</p>
+        <p>Motivo: parar el vehículo sobre la acera.</p>
+        <p>Si paga <mark>hasta el 15/03/2027, el importe reducido es de 45,00 euros</mark>.</p>
+        <p>Si no está conforme, <mark>dispone de 20 días naturales para formular alegaciones</mark>.</p>
+        <p>Titular: <span class="hidden-data">NOMBRE_1</span> · DNI: <span class="hidden-data">DNI_1</span> · Matrícula: <span class="hidden-data">MATRICULA_1</span></p>
+      </div>
+      <svg class="example-arrow" aria-hidden="true" width="72" height="24" viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h64"/><path d="M58 5l9 7-9 7"/></svg>
+      <div class="example-answer">
+        <p class="example-verdict">Sí, tienes que hacer algo</p>
+        <p class="example-option"><strong>Pagar con descuento: 45,00 €</strong> <span class="badge">Hasta el 15/03/2027</span></p>
+        <p class="example-option"><strong>Presentar alegaciones</strong> <span class="badge">20 días naturales</span></p>
+        <p class="example-note">{{ lock() }}<span>Los datos personales se sustituyen por etiquetas antes del análisis.</span></p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="home-section" id="como-funciona" aria-labelledby="como-funciona-titulo">
+  <div class="wrap">
+    <h2 id="como-funciona-titulo">Cómo funciona</h2>
+    <p class="section-lead">Suele tardar unos segundos.</p>
+    <ol class="steps" role="list">
+      <li class="card">
+        <span class="step-number" aria-hidden="true">1</span>
+        <div>
+          <h3>Sube la carta</h3>
+          <p>Una denuncia, una resolución o un requerimiento para identificar al conductor, en castellano.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="step-number" aria-hidden="true">2</span>
+        <div>
+          <h3>Sustituimos tus datos</h3>
+          <p>Nombre, DNI, dirección, matrícula y expediente se sustituyen por etiquetas antes de enviar el texto al modelo de IA.</p>
+        </div>
+      </li>
+      <li class="card">
+        <span class="step-number" aria-hidden="true">3</span>
+        <div>
+          <h3>Te explicamos tus opciones</h3>
+          <p>Primero el veredicto. Después tus opciones, plazos e importes, con la frase de la carta que los respalda.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="comprobado-titulo">
+  <div class="wrap">
+    <div class="checked">
+      <div>
+        <h2 id="comprobado-titulo">Comprobado, no supuesto</h2>
+        <p>La IA lee la carta y el código comprueba que cada cita está en ella. La IA puede interpretarla mal: compruébalo siempre en la carta original.</p>
+      </div>
+      <div class="checked-points">
+        <div>
+          <h3>Citas verificadas</h3>
+          <p>Cada cita se busca en tu carta. Si no aparece, descartamos esa opción o ese dato.</p>
+        </div>
+        <div>
+          <h3>Ante la duda, «revisa»</h3>
+          <p>Si no podemos comprobar la cita del veredicto, te pedimos que revises la carta.</p>
+        </div>
+        <div>
+          <h3>Probado con 28 cartas</h3>
+          <p>2 son reales, 6 son impresos públicos y 20 son inventadas. Los resultados y sus límites están publicados con el código.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 {% endblock %}

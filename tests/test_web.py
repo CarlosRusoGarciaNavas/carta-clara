@@ -12,6 +12,7 @@ import re
 import tempfile
 from collections.abc import Callable, Iterator
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -45,6 +46,8 @@ from carta_clara.web.protection import (
     UNEXPECTED_ERROR,
     DailyLimiter,
 )
+
+EVALS_DIR = Path(__file__).resolve().parents[1] / "evals"
 
 LEGAL_NOTICE = "Carta Clara no ofrece asesoramiento legal. Ante cualquier duda, consulta"
 PRIVACY_NOTICE = "No guardamos ni la carta ni la respuesta."
@@ -173,6 +176,77 @@ def test_index_shows_form_and_notices(client: TestClient) -> None:
     _assert_notices(response.text)
 
 
+def test_form_submits_the_same_fields_to_the_same_route(client: TestClient) -> None:
+    html = client.get("/").text
+    form = html[html.index("<form") : html.index("</form>")]
+
+    assert 'action="/explicar#resultado" method="post" enctype="multipart/form-data"' in form
+    assert re.findall(r'\sname="([^"]+)"', form) == ["archivo", "texto"]
+    for field in ("archivo", "texto"):
+        assert len(re.findall(rf'<label [^>]*for="{field}"', form)) == 1
+    assert "maxlength" not in form
+    assert re.findall(r"<button type=\"submit\"[^>]*>([^<]+)<", form) == ["Explicar mi carta"]
+
+
+def test_home_sections_in_order(client: TestClient) -> None:
+    """The result goes right after the form: without JavaScript it must not end up last."""
+    html = client.get("/").text
+    blocks = [
+        "¿Tienes que hacer algo con esta carta?</h1>",
+        "</form>",
+        'id="resultado"',
+        "De la carta a la respuesta</h2>",
+        "Cómo funciona</h2>",
+        "Comprobado, no supuesto</h2>",
+    ]
+    positions = [html.index(block) for block in blocks]
+
+    assert positions == sorted(positions)
+
+
+def test_illustration_is_invented_and_never_next_to_a_result(client: TestClient) -> None:
+    html = client.get("/").text
+    figure = html[html.index("<figure") : html.index("</figure>")]
+    letter = figure[figure.index("example-letter") : figure.index("<svg")]
+    phrases = re.findall(r"<mark>([^<]+)</mark>", letter)
+    corpus = [path.read_text(encoding="utf-8") for path in (EVALS_DIR / "corpus").glob("*.txt")]
+
+    assert "Ejemplo inventado" in figure
+    assert re.findall(r'class="hidden-data">([^<]+)<', letter) == [
+        "NOMBRE_1",
+        "DNI_1",
+        "MATRICULA_1",
+    ]
+    assert len(phrases) == 2
+    assert corpus
+    assert not [phrase for phrase in phrases if any(phrase in text for text in corpus)]
+    css = client.get("/static/style.css").text
+    assert ".result:has(> *) ~ .example { display: none; }" in css
+
+
+def test_home_does_not_promise_what_the_app_does_not_do(client: TestClient) -> None:
+    """Dragging the PDF (#70) and the example letter (#69) change this test when they arrive."""
+    html = client.get("/").text
+
+    assert "arrastra" not in html.lower()
+    assert "carta de ejemplo" not in html.lower()
+    # Personal data is replaced, not deleted.
+    assert not re.search(r"borra|elimina", html.lower())
+
+
+def test_home_cites_the_real_size_of_the_corpus(client: TestClient) -> None:
+    html = client.get("/").text
+    names = [path.stem for path in (EVALS_DIR / "gold").glob("*.yaml")]
+    real, public, synthetic = (
+        sum(name.startswith(source) for name in names)
+        for source in ("caso-", "publico-", "sintetico-")
+    )
+
+    assert real + public + synthetic == len(names)
+    assert f"Probado con {len(names)} cartas" in html
+    assert f"{real} son reales, {public} son impresos públicos y {synthetic} son inventadas" in html
+
+
 def test_static_assets_are_served(client: TestClient) -> None:
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/static/htmx.min.js").status_code == 200
@@ -183,8 +257,12 @@ def test_header_and_footer(client: TestClient) -> None:
     header = html[html.index("<header") : html.index("</header>")]
     footer = html[html.index("<footer") : html.index("</footer>")]
 
-    for link in ("Cómo funciona", "Privacidad", "Código"):
+    for link in ("Cómo funciona", "Privacidad"):
         assert f">{link}</a>" in header
+    code_link = re.search(r"<a ([^>]*)>Código<span class=\"visually-hidden\">([^<]+)<", header)
+    assert code_link
+    assert 'target="_blank" rel="noopener"' in code_link[1]
+    assert "se abre en otra pestaña" in code_link[2]
     assert LEGAL_NOTICE in footer
     assert "Código abierto · Licencia MIT" in footer
 
@@ -239,9 +317,12 @@ def _contrast(first: str, second: str) -> float:
 @pytest.mark.parametrize(
     ("foreground", "backgrounds", "minimum"),
     [
-        ("tinta", "blanco fondo si-fondo no-fondo revisar-fondo vencido-fondo", 4.5),
-        ("texto-2", "blanco fondo revisar-fondo", 4.5),
+        ("tinta", "acento-suave blanco fondo si-fondo no-fondo revisar-fondo vencido-fondo", 4.5),
+        ("texto-2", "acento-suave blanco fondo revisar-fondo", 4.5),
         ("texto-3", "blanco fondo revisar-fondo", 4.5),
+        ("blanco", "tinta acento acento-fuerte", 4.5),
+        ("texto-inverso", "tinta", 4.5),
+        # Also the dashed border of the PDF area.
         ("acento", "blanco fondo acento-suave", 4.5),
         ("acento-fuerte", "blanco fondo", 4.5),
         ("si-texto", "si-fondo", 4.5),
@@ -282,7 +363,7 @@ def test_supported_letter_from_text(client: TestClient) -> None:
 
     assert response.status_code == 200
     html = response.text
-    assert "Sí, tienes que hacer algo" in html
+    assert "<h2>Sí, tienes que hacer algo</h2>" in html
     assert "Elige una" in html
     for quote in (PAY_QUOTE, ALLEGATIONS_QUOTE, WHERE_QUOTE, APPEAL_QUOTE):
         assert quote in html
@@ -309,7 +390,7 @@ def test_supported_letter_from_pdf(client: TestClient) -> None:
     response = client.post("/explicar", files={"archivo": ("carta.pdf", pdf, "application/pdf")})
 
     assert response.status_code == 200
-    assert "Sí, tienes que hacer algo" in response.text
+    assert "<h2>Sí, tienes que hacer algo</h2>" in response.text
     assert PAY_QUOTE in response.text
     _assert_no_personal_data(response.text)
 

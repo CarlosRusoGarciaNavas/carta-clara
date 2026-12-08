@@ -177,3 +177,11 @@ Lo previsto para más adelante está en las [issues `v2`](../../issues?q=is%3Ais
 ## Aviso
 
 Carta Clara no ofrece asesoramiento legal. Ante cualquier duda, consulta con el organismo que emite la carta.
+
+## Licencia
+
+Carta Clara se publica con licencia [MIT](LICENSE). Hay material de terceros con sus propias condiciones:
+
+- **HTMX 2.0.4**, incluido en `src/carta_clara/web/static/`, tiene licencia [0BSD](https://github.com/bigskysoftware/htmx/blob/v2.0.4/LICENSE), compatible con la MIT.
+- **El modelo de spaCy `es_core_news_md`** tiene licencia GPL 3.0. No está en el repo: se descarga al instalar las dependencias y queda dentro de la imagen Docker. Si distribuyes esa imagen, ten en cuenta las condiciones de la GPL.
+- **Los textos de cartas e impresos de las administraciones** en `evals/corpus/` no son obra del autor, y la licencia MIT no los cubre.

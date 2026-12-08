@@ -19,6 +19,7 @@ Las maquetas de referencia están en `docs/diseno/maquetas/`. Son HTML estático
 | `--tinta` | `#0F1B2D` | Texto principal |
 | `--texto-2` | `#3A4A63` | Texto secundario |
 | `--texto-3` | `#55647D` | Texto suave y notas |
+| `--texto-inverso` | `#C5CFE0` | Texto secundario sobre fondo `--tinta` |
 | `--borde` | `#E3E8F0` | Bordes de tarjetas |
 | `--borde-fuerte` | `#C9D3E3` | Bordes de botones secundarios |
 | `--borde-campo` | `#7A89A3` | Borde de los campos (WCAG AA pide 3:1 para reconocer un campo) |
@@ -36,6 +37,7 @@ Todo el texto cumple el contraste WCAG AA (4,5:1) sobre su fondo. No se usan gri
 ### Tipografía
 | Uso | Fuente | Escritorio / móvil |
 |---|---|---|
+| Título del inicio | Space Grotesk 700 | 56 / 34 px |
 | Veredicto | Space Grotesk 700 | 40 / 26 px |
 | Título de sección | Space Grotesk 700 | 26 / 21 px |
 | Título de tarjeta | Space Grotesk 600 | 20 / 17 px |

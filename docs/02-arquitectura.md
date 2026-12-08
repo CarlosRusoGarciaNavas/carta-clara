@@ -255,7 +255,9 @@ Ejecución con Docker, configuración para publicar la app, valores de los lími
 │   ├── 01-prd.md
 │   ├── 02-arquitectura.md
 │   ├── 03-operacion.md
-│   └── adr/
+│   ├── metodo-de-trabajo.md
+│   ├── adr/
+│   └── demo/           # GIF del README
 ├── Dockerfile
 └── .claude/
 ```

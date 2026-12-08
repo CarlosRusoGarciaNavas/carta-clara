@@ -61,7 +61,7 @@ Ciudadano particular que recibe una **sanción de tráfico** (de un ayuntamiento
 
 - GIF/vídeo con tres cartas: caso 01 (hay que decidir), caso 02 ("no tienes que hacer nada") y una carta no soportada.
 - Métricas de evaluación publicadas en el README.
-- Resto: Definición de terminado del método de trabajo.
+- Resto: Definición de terminado del [método de trabajo](metodo-de-trabajo.md#definición-de-terminado-v1).
 
 ## Riesgos
 

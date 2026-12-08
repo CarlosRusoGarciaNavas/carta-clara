@@ -188,6 +188,34 @@ def test_form_submits_the_same_fields_to_the_same_route(client: TestClient) -> N
     assert re.findall(r"<button type=\"submit\"[^>]*>([^<]+)<", form) == ["Explicar mi carta"]
 
 
+def test_file_input_works_without_javascript(client: TestClient) -> None:
+    """Only the script hides the native input; what needs the script starts hidden."""
+    html = client.get("/").text
+    file_input = re.search(r'<input type="file"[^>]*>', html)
+    alerts = re.findall(r"<p [^>]*data-file-error=[^>]*>", html)
+
+    assert file_input is not None
+    assert "hidden" not in file_input[0]
+    assert f'data-max-bytes="{DEFAULT_LIMITS.max_bytes}"' in file_input[0]
+    assert "dropzone-enhanced" not in html
+    assert '<p id="archivo-elegido" role="status"></p>' in html
+    assert re.search(r'<button type="button"[^>]* id="archivo-quitar" hidden>', html)
+    assert len(alerts) == 3
+    assert all(alert.endswith(" hidden>") for alert in alerts)
+
+
+def test_dropzone_script_neither_reads_nor_sends_the_file(client: TestClient) -> None:
+    assert '<script src="/static/dropzone.js" defer>' in client.get("/").text
+    response = client.get("/static/dropzone.js")
+
+    assert response.status_code == 200
+    assert not re.search(
+        r"FileReader|arrayBuffer|\.text\(|\.bytes\(|\.stream\(|\.slice\(|createObjectURL"
+        r"|FormData|fetch|XMLHttpRequest|sendBeacon|WebSocket|htmx|[sS]ubmit\(",
+        response.text,
+    )
+
+
 def test_home_sections_in_order(client: TestClient) -> None:
     """The result goes right after the form: without JavaScript it must not end up last."""
     html = client.get("/").text
@@ -225,10 +253,13 @@ def test_illustration_is_invented_and_never_next_to_a_result(client: TestClient)
 
 
 def test_home_does_not_promise_what_the_app_does_not_do(client: TestClient) -> None:
-    """Dragging the PDF (#70) and the example letter (#69) change this test when they arrive."""
+    """The example letter (#69) changes this test when it arrives."""
     html = client.get("/").text
 
-    assert "arrastra" not in html.lower()
+    # Dragging needs JavaScript: the only text that offers it is hidden until the script runs.
+    assert re.findall(r"<[^>]*>[^<]*\barrastra\b", html, re.IGNORECASE) == [
+        '<span id="archivo-arrastrar" hidden>Arrastra'
+    ]
     assert "carta de ejemplo" not in html.lower()
     # Personal data is replaced, not deleted.
     assert not re.search(r"borra|elimina", html.lower())

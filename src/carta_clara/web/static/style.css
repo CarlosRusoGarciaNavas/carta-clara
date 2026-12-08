@@ -312,11 +312,26 @@ main { flex: 1; width: 100%; }
   border: 2px dashed var(--acento);
   border-radius: var(--r-control);
   cursor: pointer;
+  transition: background-color var(--d-rapida);
 }
-.dropzone:hover { background: var(--acento-suave); }
-.dropzone:hover .hint { color: var(--texto-2); }
+.dropzone:hover, .dropzone-over { background: var(--acento-suave); }
+.dropzone:hover .hint, .dropzone-over .hint { color: var(--texto-2); }
+.dropzone-over { border-style: solid; }
 .dropzone > svg { color: var(--acento); }
 .dropzone-title { font-weight: 600; }
+.dropzone-link { color: var(--acento); text-decoration: underline; }
+
+/* With JavaScript, the area stands for the input, which keeps the keyboard focus. */
+.dropzone-enhanced { position: relative; }
+.dropzone-enhanced input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dropzone-enhanced:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* Empty, and so without height, until there is a file. */
+.chosen-file { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.chosen-file:has(p:not(:empty)) { margin-top: var(--e-2); }
+.chosen-file p { min-width: 0; margin: 0; font-size: var(--t-secundario); font-weight: 600; overflow-wrap: anywhere; }
+.chosen-file .btn { flex: none; }
+.chosen-file .btn[hidden] { display: none; }
 
 input[type="file"] {
   max-width: 100%;

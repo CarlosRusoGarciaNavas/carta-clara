@@ -18,13 +18,22 @@
         hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
         hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
     <h2>Explica mi carta</h2>
-    {# The native input stays visible: without JavaScript, only it shows the chosen file. #}
+    {# Without JavaScript, the native input is visible and shows the chosen file. `dropzone.js`
+       hides it and offers dragging, which the page does not mention without the script. #}
     <label class="dropzone" for="archivo">
       <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"/></svg>
-      <span class="dropzone-title" id="archivo-titulo">Elegir el PDF</span>
+      <span class="dropzone-title" id="archivo-titulo"><span id="archivo-elegir">Elegir el PDF</span><span id="archivo-arrastrar" hidden>Arrastra aquí el PDF o <span class="dropzone-link">elígelo</span></span></span>
       <span class="hint" id="archivo-ayuda">PDF con texto, como el que descargas de la sede electrónica. Hasta {{ limits.max_bytes // (1024 * 1024) }} MB y {{ limits.max_pages }} páginas.</span>
-      <input type="file" id="archivo" name="archivo" accept="application/pdf,.pdf" aria-labelledby="archivo-titulo" aria-describedby="archivo-ayuda">
+      <input type="file" id="archivo" name="archivo" accept="application/pdf,.pdf" data-max-bytes="{{ limits.max_bytes }}" aria-labelledby="archivo-titulo" aria-describedby="archivo-ayuda">
     </label>
+    {# Outside the label, whose clicks open the file picker. #}
+    <div class="chosen-file">
+      <p id="archivo-elegido" role="status"></p>
+      <button type="button" class="btn btn-small btn-link" id="archivo-quitar" hidden>Quitar<span class="visually-hidden"> el PDF</span></button>
+    </div>
+    <p class="alert" role="alert" data-file-error="tipo" hidden>Ese archivo no es un PDF. Elige la carta en PDF o pega su texto.</p>
+    <p class="alert" role="alert" data-file-error="tamano" hidden>Ese PDF ocupa más de {{ limits.max_bytes // (1024 * 1024) }} MB. Sube solo la carta o pega su texto.</p>
+    <p class="alert" role="alert" data-file-error="varios" hidden>Solo podemos leer una carta cada vez. Suelta un único PDF.</p>
     <label class="separator" for="texto">o pega el texto de la carta</label>
     {# No `maxlength`: it would silently cut a long letter when pasting it. #}
     <textarea id="texto" name="texto" rows="5" aria-describedby="texto-ayuda"></textarea>

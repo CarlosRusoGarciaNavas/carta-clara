@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta Clara — Inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#2445C8}a:hover{color:#1A3399}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+textarea:focus,input:focus{outline:3px solid #A9B9F5;outline-offset:1px}
+@keyframes cc-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes cc-mark{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes cc-dash{to{stroke-dashoffset:0}}
+.cc-in{animation:cc-in .6s ease-out both}
+.cc-mark{background:linear-gradient(#FDE7C2,#FDE7C2) no-repeat left/0% 100%;animation:cc-mark .9s .5s ease-out forwards;border-radius:3px;padding:1px 2px}
+.cc-mark-g{background-image:linear-gradient(#D3EEDF,#D3EEDF)}
+.cc-line{stroke-dasharray:6 6;stroke-dashoffset:60;animation:cc-dash 1.2s 1s ease-out forwards}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}.cc-mark{background-size:100% 100%}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #FFFFFF; min-height: 100vh">
+
+<header style="border-bottom: 1px solid #E3E8F0; background: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0F1B2D">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="26" height="20" rx="4" stroke="#2445C8" stroke-width="2.2"></rect><path d="M4 9l12 9 12-9" stroke="#2445C8" stroke-width="2.2" stroke-linejoin="round"></path><circle cx="25" cy="23" r="6" fill="#1F7A4D"></circle><path d="M22.4 23l1.8 1.8 3.4-3.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.01em">Carta Clara</span>
+</a>
+<nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500">
+<a href="#como-funciona" style="color: #3A4A63; text-decoration: none">Cómo funciona</a>
+<a href="#confianza" style="color: #3A4A63; text-decoration: none">Privacidad</a>
+<a href="https://github.com/CarlosRusoGarciaNavas/carta-clara" style="color: #3A4A63; text-decoration: none">Código</a>
+</nav>
+</div>
+</header>
+
+<section style="background: #F4F6FB; border-bottom: 1px solid #E3E8F0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 80px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+<div style="flex: 1 1 420px; min-width: 0; padding-top: 24px">
+<p style="margin: 0 0 18px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #2445C8; background: #E6EBFC; padding: 6px 12px; border-radius: 999px">Multas de tráfico · ayuntamientos y DGT</p>
+<h1 style="margin: 0 0 20px; font-size: 56px; line-height: 1.05; font-weight: 700; letter-spacing: -0.025em">¿Tienes que hacer algo con esta carta?</h1>
+<p style="margin: 0 0 32px; font-size: 19px; line-height: 1.6; color: #3A4A63; max-width: 520px">Súbela y te lo decimos en una frase. Después, tus opciones y sus plazos, cada uno con la frase exacta de la carta que lo dice.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 16px; color: #24324A">
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="10" fill="#E3F2EA"></circle><path d="M7.5 12.2l3 3 6-6.4" stroke="#1F7A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Veredicto claro: tienes que hacer algo, no tienes que hacer nada o revisa la carta.</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="10" fill="#E3F2EA"></circle><path d="M7.5 12.2l3 3 6-6.4" stroke="#1F7A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Ningún plazo ni importe sin su cita: si la carta no lo dice, no lo inventamos.</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="10" fill="#E3F2EA"></circle><path d="M7.5 12.2l3 3 6-6.4" stroke="#1F7A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Tus datos personales se borran antes de analizarla. No guardamos nada.</span></li>
+</ul>
+</div>
+
+<form style="flex: 1 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 20px; padding: 32px; box-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 12px 32px rgba(15,27,45,0.08); display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Explica mi carta</h2>
+<label for="pdf" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 20px; border: 2px dashed #A9B9F5; border-radius: 14px; background: #F7F9FF; text-align: center; cursor: pointer">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0L8 8m4-4l4 4" stroke="#2445C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4" stroke="#2445C8" stroke-width="1.8" stroke-linecap="round"></path></svg>
+<span style="font-size: 17px; font-weight: 600; color: #0F1B2D">Arrastra aquí el PDF o <span style="color: #2445C8; text-decoration: underline">elígelo</span></span>
+<span style="font-size: 14px; color: #55647D">PDF con texto, como el que descargas de la sede electrónica. Hasta 5 MB.</span>
+<input id="pdf" type="file" accept="application/pdf" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+</label>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #55647D"><span style="flex: 1; height: 1px; background: #E3E8F0"></span>o pega el texto<span style="flex: 1; height: 1px; background: #E3E8F0"></span></div>
+<label for="texto" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Texto de la carta</label>
+<textarea id="texto" rows="5" placeholder="Pega aquí el texto de tu carta…" style="font: inherit; font-size: 15px; resize: vertical; padding: 14px 16px; border: 1px solid #C9D3E3; border-radius: 12px; color: #0F1B2D"></textarea>
+<button type="button" style="font: inherit; font-size: 17px; font-weight: 600; color: #FFFFFF; background: #2445C8; border: 0; border-radius: 12px; padding: 16px 20px; min-height: 52px; cursor: pointer">Explicar mi carta</button>
+<a href="Resultado-si.dc.html" style="align-self: center; font-size: 15px; font-weight: 600; color: #2445C8; text-decoration: none; padding: 10px 14px; border-radius: 10px">¿No tienes una a mano? Prueba con una carta de ejemplo →</a>
+<p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #55647D; background: #F4F6FB; border-radius: 10px; padding: 12px 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex: none; margin-top: 1px"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#55647D" stroke-width="1.8"></rect><path d="M8 10V7a4 4 0 018 0v3" stroke="#55647D" stroke-width="1.8"></path></svg><span>Antes de analizarla quitamos tu nombre, DNI, dirección y matrícula. No guardamos ni la carta ni la respuesta.</span></p>
+</form>
+</div>
+</section>
+
+<section aria-labelledby="asi" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0">
+<h2 id="asi" style="margin: 0 0 12px; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">De la carta a la respuesta</h2>
+<p style="margin: 0 0 40px; font-size: 18px; color: #3A4A63; max-width: 640px">Cada dato que te damos sale de una frase concreta de tu carta. Así puedes comprobarlo tú.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px; background: linear-gradient(180deg,#F7F9FF,#FFFFFF); border: 1px solid #E3E8F0; border-radius: 24px; padding: 48px">
+<div class="cc-in" style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 6px; padding: 32px 36px; box-shadow: 0 2px 4px rgba(15,27,45,0.04), 0 18px 40px rgba(15,27,45,0.08); font-family: Georgia, 'Times New Roman', serif; font-size: 14px; line-height: 1.75; color: #3A4A63">
+<p style="margin: 0 0 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #66748C">Ayuntamiento · Notificación de denuncia</p>
+<p style="margin: 0 0 16px; height: 1px; background: #E3E8F0"></p>
+<p style="margin: 0 0 12px">Hecho denunciado: circular a 48 km/h, estando limitada la velocidad a 30 km/h.</p>
+<p style="margin: 0 0 12px">Plazo de pago: <span class="cc-mark">CON DESCUENTO | Fecha límite: 15/03/2027</span> | Importe total: <span class="cc-mark">50,00€</span></p>
+<p style="margin: 0 0 12px">Caso de disconformidad con la denuncia puede presentar ALEGACIONES en el plazo de <span class="cc-mark cc-mark-g">VEINTE DIAS NATURALES</span>.</p>
+<p style="margin: 0; color: #66748C">Titular: [NOMBRE_1] · DNI: [DNI_1] · Matrícula: [MATRICULA_1]</p>
+</div>
+<svg aria-hidden="true" width="72" height="24" viewBox="0 0 72 24" fill="none" style="flex: none"><path class="cc-line" d="M2 12h60" stroke="#2445C8" stroke-width="2.2" stroke-linecap="round"></path><path d="M58 5l9 7-9 7" stroke="#2445C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="cc-in" style="animation-delay: .3s; background: #FFF4E5; border: 1px solid #F2C98B; border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#B45309"></circle><path d="M24 13v13" stroke="#FFF" stroke-width="4" stroke-linecap="round"></path><circle cx="24" cy="33.5" r="2.6" fill="#FFF"></circle></svg><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #7A3A05">Sí, tienes que hacer algo</span></div>
+<div class="cc-in" style="animation-delay: .5s; background: #FFFFFF; border: 1px solid #E3E8F0; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="font-weight: 600">Pagar con descuento · 50,00 €</span><span style="font-size: 14px; font-weight: 600; color: #145236; background: #E3F2EA; border-radius: 999px; padding: 4px 10px">15/03/2027</span></div>
+<div class="cc-in" style="animation-delay: .7s; background: #FFFFFF; border: 1px solid #E3E8F0; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span style="font-weight: 600">Presentar alegaciones</span><span style="font-size: 14px; font-weight: 600; color: #24324A; background: #EEF1F6; border-radius: 999px; padding: 4px 10px">20 días naturales</span></div>
+<p class="cc-in" style="animation-delay: .9s; margin: 4px 0 0; font-size: 14px; color: #55647D; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#55647D" stroke-width="1.8"></rect><path d="M8 10V7a4 4 0 018 0v3" stroke="#55647D" stroke-width="1.8"></path></svg>Tus datos se sustituyen antes del análisis</p>
+</div>
+</div>
+</section>
+
+<section id="como-funciona" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 40px">
+<h2 style="margin: 0 0 12px; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Cómo funciona</h2>
+<p style="margin: 0 0 40px; font-size: 18px; color: #3A4A63">Unos 10 segundos, de la carta a saber qué hacer.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+<div style="border: 1px solid #E3E8F0; border-radius: 16px; padding: 28px">
+<p style="margin: 0 0 16px; width: 40px; height: 40px; border-radius: 12px; background: #E6EBFC; color: #2445C8; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">1</p>
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Sube la carta</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3A4A63">Una denuncia, una resolución o un requerimiento para identificar al conductor.</p>
+</div>
+<div style="border: 1px solid #E3E8F0; border-radius: 16px; padding: 28px">
+<p style="margin: 0 0 16px; width: 40px; height: 40px; border-radius: 12px; background: #E6EBFC; color: #2445C8; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">2</p>
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Borramos tus datos</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3A4A63">Nombre, DNI, dirección, matrícula y expediente se sustituyen antes de que nada salga de aquí.</p>
+</div>
+<div style="border: 1px solid #E3E8F0; border-radius: 16px; padding: 28px">
+<p style="margin: 0 0 16px; width: 40px; height: 40px; border-radius: 12px; background: #E6EBFC; color: #2445C8; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">3</p>
+<h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Te decimos qué hacer</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3A4A63">Primero el veredicto. Después tus opciones, plazos e importes, con la frase de la carta que los respalda.</p>
+</div>
+</div>
+</section>
+
+<section id="confianza" style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 88px">
+<div style="background: #0F1B2D; color: #FFFFFF; border-radius: 24px; padding: 48px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Comprobado, no supuesto</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C5CFE0">Lo importante no depende de que la IA acierte: lo comprueba el código.</p>
+</div>
+<div style="flex: 2 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px">
+<div><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Citas verificadas</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C5CFE0">Cada cita se busca en tu carta. Si no aparece, el dato no se muestra.</p></div>
+<div><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Ante la duda, «revisa»</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C5CFE0">Nunca te diremos que no hagas nada si no estamos seguros.</p></div>
+<div><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Medido con 28 cartas</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C5CFE0">Evaluaciones publicadas: veredicto, plazos, citas y fugas de datos.</p></div>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #E3E8F0; background: #F4F6FB">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #55647D">
+<p style="margin: 0; max-width: 640px; line-height: 1.6">Carta Clara no ofrece asesoramiento legal. Ante cualquier duda, consulta con el organismo que envía la carta.</p>
+<p style="margin: 0">Código abierto · Licencia MIT</p>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2680}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

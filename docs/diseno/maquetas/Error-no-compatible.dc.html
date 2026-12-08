@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta Clara — No podemos leer esta carta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FB}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #F4F6FB; min-height: 100vh">
+<header style="border-bottom: 1px solid #E3E8F0; background: #FFFFFF">
+<div style="max-width: 1040px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="26" height="20" rx="4" stroke="#2445C8" stroke-width="2.2"></rect><path d="M4 9l12 9 12-9" stroke="#2445C8" stroke-width="2.2" stroke-linejoin="round"></path><circle cx="25" cy="23" r="6" fill="#1F7A4D"></circle><path d="M22.4 23l1.8 1.8 3.4-3.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px">Carta Clara</span>
+</div>
+</header>
+<main style="max-width: 640px; margin: 0 auto; padding: 88px 24px">
+<section role="alert" style="background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 20px; padding: 40px; box-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 12px 32px rgba(15,27,45,0.08); display: flex; flex-direction: column; gap: 20px">
+<svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none"><rect x="12" y="6" width="28" height="36" rx="4" fill="#EEF1F6" stroke="#8A97AD" stroke-width="2"></rect><path d="M18 16h16M18 22h16M18 28h10" stroke="#C9D3E3" stroke-width="2" stroke-linecap="round"></path><circle cx="40" cy="40" r="11" fill="#FFFFFF" stroke="#475569" stroke-width="2.4"></circle><path d="M36 36l8 8M44 36l-8 8" stroke="#475569" stroke-width="2.4" stroke-linecap="round"></path></svg>
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">No podemos leer esta carta</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3A4A63">El PDF parece una <strong>foto o un escaneo</strong>: no tiene texto que podamos leer con seguridad.</p>
+<div style="background: #F4F6FB; border-radius: 12px; padding: 18px 20px">
+<p style="margin: 0 0 10px; font-size: 15px; font-weight: 600">Prueba así</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: #24324A">
+<li>Descarga la carta desde la sede electrónica o la DEHú: esos PDF sí llevan texto.</li>
+<li>O copia el texto de la carta y pégalo en el recuadro.</li>
+</ul>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="Main.dc.html" style="font-size: 16px; font-weight: 600; color: #FFFFFF; background: #2445C8; border-radius: 12px; padding: 14px 20px; text-decoration: none">Probar con otro archivo</a>
+<a href="Main.dc.html" style="font-size: 16px; font-weight: 600; color: #24324A; background: #FFFFFF; border: 1px solid #C9D3E3; border-radius: 12px; padding: 14px 20px; text-decoration: none">Pegar el texto</a>
+</div>
+<p style="margin: 0; font-size: 13px; color: #55647D">Por ahora solo explicamos multas de tráfico de ayuntamientos y de la DGT.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

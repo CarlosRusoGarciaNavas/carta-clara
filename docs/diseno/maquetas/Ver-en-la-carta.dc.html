@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta Clara — Ver en la carta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FB}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+@keyframes cc-slide{from{transform:translateX(40px);opacity:0}}
+@keyframes cc-flash{0%{background:#FBD38D}100%{background:#FDE7C2}}
+.cc-drawer{animation:cc-slide .35s ease-out both}
+.cc-hit{background:#FDE7C2;box-shadow:0 0 0 3px #FDE7C2;border-radius:3px;animation:cc-flash 1.2s .35s ease-out both}
+.cc-pd{background:#EEF1F6;color:#55647D;border-radius:4px;padding:0 4px;font-family:Inter,sans-serif;font-size:12px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #F4F6FB; min-height: 100vh; position: relative; overflow: hidden">
+
+<div aria-hidden="true" style="max-width: 1040px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 16px; filter: saturate(.6); opacity: .55">
+<div style="background: #FFF4E5; border: 1px solid #F2C98B; border-radius: 20px; height: 150px"></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px"><div style="background: #FFF; border-radius: 16px; height: 110px"></div><div style="background: #FFF; border-radius: 16px; height: 110px"></div><div style="background: #FFF; border-radius: 16px; height: 110px"></div></div>
+<div style="background: #FFFFFF; border: 2px solid #2445C8; border-radius: 16px; height: 150px"></div>
+<div style="background: #FFFFFF; border-radius: 16px; height: 130px"></div>
+<div style="background: #FFFFFF; border-radius: 16px; height: 130px"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(15,27,45,0.28)"></div>
+
+<aside role="dialog" aria-modal="true" aria-labelledby="titulo-carta" class="cc-drawer" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: #FFFFFF; box-shadow: -24px 0 48px rgba(15,27,45,0.18); display: flex; flex-direction: column">
+<div style="padding: 20px 28px; border-bottom: 1px solid #E3E8F0; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div>
+<h2 id="titulo-carta" style="margin: 0 0 4px; font-size: 20px; font-weight: 600">Tu carta</h2>
+<p style="margin: 0; font-size: 14px; color: #55647D">Opción 3 · Presentar alegaciones</p>
+</div>
+<button type="button" aria-label="Cerrar" style="font: inherit; width: 44px; height: 44px; border: 1px solid #C9D3E3; border-radius: 10px; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#24324A" stroke-width="2" stroke-linecap="round"></path></svg></button>
+</div>
+<div style="padding: 14px 28px; background: #F0F7F3; border-bottom: 1px solid #D3EEDF; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #145236; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1F7A4D"></circle><path d="M7.5 12.2l3 3 6-6.4" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>Frase encontrada en la página 1 de tu carta</div>
+<div style="flex: 1; overflow: auto; padding: 28px; background: #F4F6FB">
+<article style="background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 6px; padding: 32px; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; line-height: 1.8; color: #3A4A63; box-shadow: 0 2px 6px rgba(15,27,45,0.05)">
+<p style="margin: 0 0 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #66748C">Notificación de denuncia</p>
+<p style="margin: 0 0 16px; height: 1px; background: #E3E8F0"></p>
+<p style="margin: 0 0 12px">Titular: <span class="cc-pd">NOMBRE_1</span> · DNI: <span class="cc-pd">DNI_1</span><br>Domicilio: <span class="cc-pd">DIRECCION_1</span><br>Vehículo: <span class="cc-pd">MATRICULA_1</span></p>
+<p style="margin: 0 0 12px">Hecho denunciado: circular a 48 km/h, estando limitada la velocidad a 30 km/h.</p>
+<p style="margin: 0 0 12px"><span class="cc-hit">Caso de disconformidad con la denuncia puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el plazo de VEINTE DIAS NATURALES</span> …</p>
+<p style="margin: 0 0 12px">Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV.</p>
+<p style="margin: 0; color: #66748C">…</p>
+</article>
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #55647D">Ves la carta tal como la analizamos: con tus datos personales ya sustituidos.</p>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

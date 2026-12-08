@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta Clara — Analizando</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FB}
+h1,h2{font-family:'Space Grotesk',system-ui,sans-serif}
+@keyframes cc-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes cc-spin{to{transform:rotate(360deg)}}
+@keyframes cc-pulse{50%{opacity:.45}}
+.cc-bar{animation:cc-bar 1.4s ease-in-out infinite}
+.cc-spin{animation:cc-spin 1s linear infinite;transform-origin:center}
+.cc-pulse{animation:cc-pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #F4F6FB; min-height: 100vh">
+<header style="border-bottom: 1px solid #E3E8F0; background: #FFFFFF">
+<div style="max-width: 1040px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="26" height="20" rx="4" stroke="#2445C8" stroke-width="2.2"></rect><path d="M4 9l12 9 12-9" stroke="#2445C8" stroke-width="2.2" stroke-linejoin="round"></path><circle cx="25" cy="23" r="6" fill="#1F7A4D"></circle><path d="M22.4 23l1.8 1.8 3.4-3.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px">Carta Clara</span>
+</div>
+</header>
+
+<main style="max-width: 640px; margin: 0 auto; padding: 96px 24px">
+<section role="status" aria-live="polite" style="background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 20px; padding: 40px; box-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 12px 32px rgba(15,27,45,0.08)">
+<h1 style="margin: 0 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Analizando tu carta</h1>
+<p style="margin: 0 0 28px; font-size: 16px; color: #55647D">Suele tardar unos 10 segundos.</p>
+<div style="height: 6px; border-radius: 999px; background: #E6EBFC; overflow: hidden; margin-bottom: 32px"><div class="cc-bar" style="width: 40%; height: 100%; border-radius: 999px; background: #2445C8"></div></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; font-size: 16px">
+<li style="display: flex; align-items: center; gap: 14px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1F7A4D"></circle><path d="M7 12.3l3 3 6.5-6.6" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="color: #3A4A63">Leyendo la carta</span></li>
+<li style="display: flex; align-items: center; gap: 14px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1F7A4D"></circle><path d="M7 12.3l3 3 6.5-6.6" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="color: #3A4A63">Quitando tus datos personales</span></li>
+<li style="display: flex; align-items: center; gap: 14px"><svg aria-hidden="true" class="cc-spin" width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#E6EBFC" stroke-width="3"></circle><path d="M12 2.5a9.5 9.5 0 019.5 9.5" stroke="#2445C8" stroke-width="3" stroke-linecap="round"></path></svg><span style="font-weight: 600">Entendiendo qué te piden</span></li>
+<li class="cc-pulse" style="display: flex; align-items: center; gap: 14px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#C9D3E3" stroke-width="2"></circle></svg><span style="color: #66748C">Comprobando cada cita en la carta</span></li>
+</ol>
+</section>
+<p style="margin: 24px 0 0; text-align: center; font-size: 14px; color: #55647D">No cierres esta ventana. No guardamos ni la carta ni la respuesta.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

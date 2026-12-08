@@ -12,10 +12,10 @@
   const maxBytes = Number(input.dataset.maxBytes);
 
   const formatSize = (bytes) => {
-    const megabyte = 1024 * 1024;
-    const [value, unit, digits] = bytes < megabyte
-      ? [Math.max(1, Math.round(bytes / 1024)), "KB", 0]
-      : [bytes / megabyte, "MB", 1];
+    const kilobytes = Math.max(1, Math.round(bytes / 1024));
+    const [value, unit, digits] = kilobytes < 1024
+      ? [kilobytes, "KB", 0]
+      : [kilobytes / 1024, "MB", 1];
     return `${value.toLocaleString("es-ES", { maximumFractionDigits: digits })} ${unit}`;
   };
 
@@ -41,8 +41,11 @@
   };
 
   input.addEventListener("change", () => choose(input.files));
-  // The browser may keep the chosen file when reloading or going back.
-  window.addEventListener("pageshow", () => choose(input.files));
+  // The browser may keep the chosen file when reloading or going back. Without one there is
+  // nothing to show, and an alert from a drop during the page load must stay.
+  window.addEventListener("pageshow", () => {
+    if (input.files.length) choose(input.files);
+  });
   remove.addEventListener("click", () => {
     input.value = "";
     choose(input.files);
@@ -68,7 +71,9 @@
     if (!hasFiles(event)) return;
     event.preventDefault();
     highlight(false);
-    if (zone.contains(event.target)) choose(event.dataTransfer.files);
+    // Some drags announce files but deliver none: keep the one already chosen.
+    const { files } = event.dataTransfer;
+    if (files.length && zone.contains(event.target)) choose(files);
   });
 
   zone.classList.add("dropzone-enhanced");

@@ -72,6 +72,7 @@
 
   --d-rapida: 150ms;
   --d-giro: 900ms;
+  --d-pulso: 1500ms;
 }
 
 @media (max-width: 640px) {
@@ -222,6 +223,8 @@ main { flex: 1; width: 100%; }
   border-radius: 50%;
   animation: spin var(--d-giro) linear infinite;
 }
+.btn-busy, .btn:disabled .btn-idle { display: none; }
+.btn:disabled .btn-busy { display: inline; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* --- Cards ---------------------------------------------------------------------------------- */
@@ -394,10 +397,70 @@ textarea + .hint { margin: var(--e-1) 0 0; }
   border-radius: var(--r-control);
 }
 
-.loading { display: none; margin: var(--e-3) 0 0; color: var(--texto-2); }
-.loading.htmx-request { display: block; }
-
 .alert { margin: var(--e-3) 0 0; color: var(--vencido-texto); }
+
+/* --- Waiting screen ---------------------------------------------------------------------------- */
+.waiting-content { display: none; max-width: 640px; margin: 0 auto; padding: var(--e-8) var(--e-5); }
+.waiting.htmx-request .waiting-content { display: block; }
+/* It takes the place of the page. `.result` is a live region: only its content is hidden, so that
+   the new one is announced when it appears. */
+.waiting.htmx-request ~ :not(.result), .waiting.htmx-request ~ .result > * { display: none; }
+/* On its own: a browser without `:has()` ignores the whole rule. */
+body:has(.waiting.htmx-request) .site-nav { display: none; }
+
+.waiting .card { padding: var(--e-6); }
+.waiting h2 { font-size: var(--t-seccion); font-weight: 700; letter-spacing: -.01em; }
+.waiting-time { margin: 0 0 var(--e-5); color: var(--texto-3); }
+.waiting-note { margin: 0; font-size: var(--t-secundario); color: var(--texto-3); text-align: center; }
+
+.waiting-bar {
+  height: 6px;
+  margin-bottom: var(--e-5);
+  overflow: hidden;
+  background: var(--acento-suave);
+  border-radius: var(--r-etiqueta);
+}
+.waiting-bar::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--acento);
+  border-radius: inherit;
+  animation: waiting-bar 1.4s ease-in-out infinite;
+}
+@keyframes waiting-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* Each step starts and ends after a number of pulses. The last one never ends: only the answer
+   ends the wait. Only the circles are animated: fading the text would break its contrast. */
+.waiting-steps { display: grid; gap: var(--e-4); margin: var(--e-4) 0 0; padding: 0; list-style: none; color: var(--texto-2); }
+.waiting-steps li { position: relative; padding-left: 40px; }
+.waiting-steps li:nth-child(1) { --inicio: 0; --fin: 1; }
+.waiting-steps li:nth-child(2) { --inicio: 1; --fin: 2; }
+.waiting-steps li:nth-child(3) { --inicio: 2; --fin: 5; }
+.waiting-steps li:nth-child(4) { --inicio: 5; }
+.waiting-steps li::before, .waiting-steps li::after {
+  content: "";
+  position: absolute;
+  top: calc(.8em - 12px);
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+/* The ring always turns, but it only shows once the step starts and one side has its own colour. */
+.waiting-steps li::before {
+  border: 3px solid var(--borde-fuerte);
+  animation:
+    waiting-pulse var(--d-pulso) ease-in-out var(--inicio),
+    waiting-start 1ms calc(var(--inicio) * var(--d-pulso)) forwards,
+    spin var(--d-giro) linear infinite;
+}
+.waiting-steps li::after { background: var(--acento); opacity: 0; }
+.waiting-steps li:not(:last-child)::after { animation: waiting-end var(--d-rapida) calc(var(--fin) * var(--d-pulso)) forwards; }
+@keyframes waiting-pulse { 50% { opacity: .45; } }
+@keyframes waiting-start { to { border-color: var(--acento) var(--acento-suave) var(--acento-suave); } }
+@keyframes waiting-end { to { opacity: 1; } }
 
 /* --- Home page -------------------------------------------------------------------------------- */
 .hero {
@@ -568,8 +631,12 @@ textarea + .hint { margin: var(--e-1) 0 0; }
   .checked-points { grid-template-columns: minmax(0, 1fr); }
   .site-footer-inner { padding: var(--e-5) var(--e-4); }
   .card { margin-bottom: var(--e-4); padding: var(--e-4); }
+  .waiting-content { padding: var(--e-5) var(--e-4); }
+  .waiting .card { padding: var(--e-5); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Without movement it would look like real progress. */
+  .waiting-bar { display: none; }
 }

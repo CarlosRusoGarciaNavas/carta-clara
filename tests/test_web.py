@@ -185,7 +185,53 @@ def test_form_submits_the_same_fields_to_the_same_route(client: TestClient) -> N
     for field in ("archivo", "texto"):
         assert len(re.findall(rf'<label [^>]*for="{field}"', form)) == 1
     assert "maxlength" not in form
-    assert re.findall(r"<button type=\"submit\"[^>]*>([^<]+)<", form) == ["Explicar mi carta"]
+    assert re.findall(r'<button type="submit"[^>]*>(.*?)</button>', form) == [
+        '<span class="btn-idle">Explicar mi carta</span><span class="btn-busy">Analizando…</span>'
+    ]
+
+
+def test_waiting_screen_is_the_indicator_of_the_form(client: TestClient) -> None:
+    html = client.get("/").text
+    waiting = html[html.index('<div id="cargando"') : html.index('<div class="wrap hero">')]
+
+    assert html.count('id="cargando"') == 1
+    assert '<div id="cargando" class="waiting" role="status">' in waiting
+    assert 'hx-indicator="#cargando"' in html
+    assert 'hx-disabled-elt="find button[type=submit]"' in html
+    # It hides its following siblings, so it must be the first block.
+    assert re.search(r'<main id="contenido">\s*<div id="cargando"', html)
+    assert "Analizando tu carta</h2>" in waiting
+    # The steps advance by time: the text must not say which one is in progress (ADR 008).
+    assert "El avance es orientativo." in waiting
+    assert re.findall(r"<li>([^<]+)</li>", waiting) == [
+        "Leer la carta",
+        "Quitar tus datos personales",
+        "Entender qué te piden",
+        "Comprobar cada cita en la carta",
+    ]
+
+
+def test_waiting_screen_only_shows_during_an_htmx_request(client: TestClient) -> None:
+    """HTMX adds the class: without JavaScript the form is sent and the screen never appears."""
+    _fake()
+    css = client.get("/static/style.css").text
+    page = client.post("/explicar", data={"texto": LETTER}).text
+    fragment = client.post("/explicar", data={"texto": LETTER}, headers={"HX-Request": "true"}).text
+
+    assert "htmx-request" not in client.get("/").text + page
+    assert 'data-section="veredicto"' in page
+    assert 'data-section="veredicto"' in fragment
+    assert 'id="cargando"' not in fragment
+    assert ".waiting-content { display: none;" in css
+    assert ".waiting.htmx-request .waiting-content { display: block; }" in css
+
+
+def test_reduced_motion_removes_every_animation(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    reduced = css[css.index("@media (prefers-reduced-motion: reduce)") :]
+
+    assert "*, *::before, *::after { animation: none !important;" in reduced
+    assert ".waiting-bar { display: none; }" in reduced
 
 
 def test_file_input_works_without_javascript(client: TestClient) -> None:

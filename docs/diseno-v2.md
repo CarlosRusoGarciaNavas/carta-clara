@@ -69,7 +69,10 @@ Maqueta entre paréntesis.
    - «De la carta a la respuesta»: un fragmento de carta con frases resaltadas y el resultado al que dan lugar. Es una ilustración fija hecha con HTML, no se genera.
    - «Cómo funciona» en 3 pasos, el bloque oscuro «Comprobado, no supuesto» y el pie con el aviso legal.
    - En móvil, la zona de arrastre se convierte en el botón «Elegir el PDF».
-2. **Analizando** (`Cargando.dc.html`): una tarjeta con una barra indeterminada y los pasos del pipeline, que avanzan por tiempo (ADR 008). Debajo: «No cierres esta ventana. No guardamos ni la carta ni la respuesta.»
+2. **Analizando** (`Cargando.dc.html`): una tarjeta con una barra indeterminada y los pasos del pipeline, que avanzan por tiempo (ADR 008). Debajo: «No cierres esta ventana. No guardamos ni la carta ni la respuesta.» Cambios respecto a la maqueta:
+   - los pasos van en infinitivo («Leer la carta») y se avisa de que el avance es orientativo, para no afirmar qué paso está en curso;
+   - los pasos anteriores llevan un círculo de acento, no una marca verde: el verde es del veredicto y la marca daría el paso por hecho;
+   - el pulso afecta solo al círculo, para que el texto mantenga el contraste.
 3. **Resultado «sí»** (`Resultado-si.dc.html`, `Movil-Resultado.dc.html`), en este orden:
    - veredicto con su cita y los botones «Copiar resumen» e «Imprimir»;
    - datos clave: importe y puntos, solo si existen;

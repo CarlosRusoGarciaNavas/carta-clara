@@ -3,11 +3,26 @@
 (() => {
   const networkError = document.getElementById("fallo-red");
   const result = document.getElementById("resultado");
-  if (!networkError || !result) return;
+  const submit = document.querySelector(".letter-form button[type=submit]");
+  if (!networkError || !result || !submit) return;
 
-  const showNetworkError = (visible) => () => { networkError.hidden = !visible; };
-  document.body.addEventListener("htmx:beforeRequest", showNetworkError(false));
-  document.body.addEventListener("htmx:responseError", showNetworkError(true));
-  document.body.addEventListener("htmx:sendError", showNetworkError(true));
-  document.body.addEventListener("htmx:afterSwap", () => result.focus());
+  document.body.addEventListener("htmx:beforeRequest", () => {
+    networkError.hidden = true;
+    // The waiting screen takes the place of the page, from the top.
+    window.scrollTo(0, 0);
+  });
+  // Not `afterSwap`: HTMX swaps the answer in before it removes the waiting screen.
+  // `focus` alone may centre a long result and leave the verdict above the screen.
+  document.body.addEventListener("htmx:afterSettle", () => {
+    result.focus({ preventScroll: true });
+    result.scrollIntoView();
+  });
+  // No answer, or one without a view. The form is back: focus the button, next to the message.
+  document.body.addEventListener("htmx:afterRequest", (event) => {
+    if (event.detail.successful) return;
+    networkError.hidden = false;
+    submit.focus();
+    // After an immediate failure the button never lost the focus, so `focus` does not scroll.
+    submit.scrollIntoView({ block: "center" });
+  });
 })();

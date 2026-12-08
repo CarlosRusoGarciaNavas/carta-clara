@@ -6,7 +6,10 @@
   <p class="deadline">{% if not text.lower().startswith("fecha límite") %}<span>Plazo:</span> {% endif %}{{ text }}</p>
 {%- endmacro %}
 {% macro quote(text) -%}
-  <blockquote class="quote"><span class="quote-label">La carta dice:</span> «{{ text | hide_markers }}»</blockquote>
+  <details class="quote">
+    <summary>Lo que dice la carta</summary>
+    <blockquote>«{{ text | hide_markers }}»</blockquote>
+  </details>
 {%- endmacro %}
 {% set ex = result.explanation %}
 {% set headlines = {
@@ -107,4 +110,6 @@
     </ul>
   </section>
   {% endif %}
+
+  <p class="fixed-notice">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
 </article>

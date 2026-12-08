@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>¿Tengo que hacer algo con esta multa?</h1>
-<p class="lead">Sube la carta de tu multa de tráfico (PDF con texto) o pega su texto. Te explicamos qué es, qué opciones tienes y en qué plazo, con la frase exacta de la carta que lo dice.</p>
+<p class="lead" id="como-funciona">Sube la carta de tu multa de tráfico (PDF con texto) o pega su texto. Te explicamos qué es, qué opciones tienes y en qué plazo, con la frase exacta de la carta que lo dice.</p>
 
-<form class="letter-form" action="/explicar" method="post" enctype="multipart/form-data"
+<form class="letter-form card card-floating" action="/explicar" method="post" enctype="multipart/form-data"
       hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
       hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
   <div class="field">
@@ -18,9 +18,10 @@
     <p class="hint" id="texto-ayuda">Hasta {{ "{:,}".format(limits.max_text_chars) | replace(",", ".") }} caracteres.</p>
     <textarea id="texto" name="texto" rows="8" aria-describedby="texto-ayuda"></textarea>
   </div>
-  <button type="submit">Explicar la carta</button>
+  <button type="submit" class="btn btn-primary">Explicar la carta</button>
   <p id="cargando" class="loading" role="status">Analizando la carta… puede tardar unos segundos.</p>
   <p id="fallo-red" class="alert" role="alert" hidden>No hemos podido conectar con el servicio. Inténtalo de nuevo.</p>
+  <p class="privacy-note" id="privacidad">Antes de analizarla quitamos tu nombre, DNI, dirección y matrícula. No guardamos ni la carta ni la respuesta.</p>
 </form>
 
 <section id="resultado" class="result" aria-live="polite" tabindex="-1">

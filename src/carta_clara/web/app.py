@@ -7,6 +7,7 @@ handling of unexpected errors are in `protection.py`. The page works without Jav
 """
 
 import logging
+import mimetypes
 import os
 import re
 from collections.abc import AsyncIterator
@@ -129,6 +130,8 @@ app = FastAPI(
         "auto_configure": False,
     },
 )
+# Python 3.12 does not know this type: the fonts would be served as plain text.
+mimetypes.add_type("font/woff2", ".woff2")
 app.mount("/static", StaticFiles(directory=_WEB_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=_WEB_DIR / "templates")
 templates.env.globals["limits"] = DEFAULT_LIMITS

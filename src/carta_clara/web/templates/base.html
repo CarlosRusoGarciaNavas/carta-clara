@@ -20,14 +20,27 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
-    <p class="brand"><a href="/">Carta Clara</a></p>
-    <ul class="notices" aria-label="Avisos">
-      <li><strong>No es asesoramiento legal.</strong> Ante cualquier duda, consulta con el organismo que te envía la carta.</li>
-      <li><strong>No guardamos tu carta;</strong> los datos personales se eliminan antes de procesarla.</li>
-    </ul>
+    <div class="site-header-inner">
+      <a class="brand" href="/">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="26" height="20" rx="4" stroke="#2445C8" stroke-width="2.2"/><path d="M4 9l12 9 12-9" stroke="#2445C8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="25" cy="23" r="6" fill="#1F7A4D"/><path d="M22.4 23l1.8 1.8 3.4-3.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Carta Clara
+      </a>
+      {# `#…`, not `/#…`: after a post without JavaScript, the result stays on screen. #}
+      <nav class="site-nav" aria-label="Principal">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#privacidad">Privacidad</a>
+        <a href="https://github.com/CarlosRusoGarciaNavas/carta-clara">Código</a>
+      </nav>
+    </div>
   </header>
   <main id="contenido">
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>Carta Clara no ofrece asesoramiento legal. Ante cualquier duda, consulta con el organismo que envía la carta.</p>
+      <p>Código abierto · Licencia MIT</p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -20,9 +20,11 @@ Las maquetas de referencia están en `docs/diseno/maquetas/`. Son HTML estático
 | `--texto-2` | `#3A4A63` | Texto secundario |
 | `--texto-3` | `#55647D` | Texto suave y notas |
 | `--borde` | `#E3E8F0` | Bordes de tarjetas |
-| `--borde-fuerte` | `#C9D3E3` | Bordes de botones secundarios y campos |
+| `--borde-fuerte` | `#C9D3E3` | Bordes de botones secundarios |
+| `--borde-campo` | `#7A89A3` | Borde de los campos (WCAG AA pide 3:1 para reconocer un campo) |
 | `--fondo` | `#F4F6FB` | Fondo de página en el resultado |
 | `--acento` | `#2445C8` | Botón principal, enlaces y foco |
+| `--acento-fuerte` | `#1A3399` | Enlaces y botón principal al pasar el ratón |
 | `--acento-suave` | `#E6EBFC` | Fondos de etiquetas de acento |
 | `--si` / `--si-fondo` / `--si-texto` | `#B45309` / `#FFF4E5` / `#7A3A05` | Veredicto «Sí, tienes que hacer algo» |
 | `--no` / `--no-fondo` / `--no-texto` | `#1F7A4D` / `#E8F5EE` / `#145236` | Veredicto «No tienes que hacer nada» |
@@ -49,7 +51,7 @@ Todo el texto cumple el contraste WCAG AA (4,5:1) sobre su fondo. No se usan gri
 - Punto de corte móvil: 640 px.
 
 ## Componentes
-- **Botones.** Principal (uno por pantalla, fondo de acento), secundario (borde), enlace y ocupado (con giro). Altura mínima 48 px, o 44 px en botones pequeños. Foco visible con un anillo de 3 px.
+- **Botones.** Principal (uno por pantalla, fondo de acento), secundario (borde), enlace y ocupado (con giro y sin atenuar, para que el texto se siga leyendo). Altura mínima 48 px, o 44 px en botones pequeños. Foco visible con un anillo de 3 px.
 - **Etiquetas de plazo.** «Hasta el dd/mm/aaaa» para fechas exactas y el texto de la carta, normalizado a minúsculas, para plazos relativos («20 días naturales»). Cuenta atrás y calendario según el ADR 009.
 - **Otras etiquetas:** «Obligatorio si …» en ámbar y «Opcional» en gris.
 - **Cita.** Un `<details>` con el resumen «Lo que dice la carta»; dentro, la cita literal en serif con un borde izquierdo y el enlace «Ver en la carta →». Los datos personales sustituidos se ven como etiquetas grises (`NOMBRE_1`).

@@ -46,8 +46,9 @@ from carta_clara.web.protection import (
     DailyLimiter,
 )
 
-LEGAL_NOTICE = "No es asesoramiento legal."
-PRIVACY_NOTICE = "los datos personales se eliminan antes de procesarla"
+LEGAL_NOTICE = "Carta Clara no ofrece asesoramiento legal. Ante cualquier duda, consulta"
+PRIVACY_NOTICE = "No guardamos ni la carta ni la respuesta."
+FIXED_NOTICE = "Comprueba siempre las fechas e importes en la carta original."
 
 PERSONAL_DATA = ("Marcos Ejemplo Ficticio", "12345678Z", "1234 BCD")
 
@@ -177,6 +178,92 @@ def test_static_assets_are_served(client: TestClient) -> None:
     assert client.get("/static/htmx.min.js").status_code == 200
 
 
+def test_header_and_footer(client: TestClient) -> None:
+    html = client.get("/").text
+    header = html[html.index("<header") : html.index("</header>")]
+    footer = html[html.index("<footer") : html.index("</footer>")]
+
+    for link in ("Cómo funciona", "Privacidad", "Código"):
+        assert f">{link}</a>" in header
+    assert LEGAL_NOTICE in footer
+    assert "Código abierto · Licencia MIT" in footer
+
+
+def test_internal_links_have_a_target(client: TestClient) -> None:
+    html = client.get("/").text
+    targets = re.findall(r'href="#([^"]+)"', html)
+
+    assert {"contenido", "como-funciona", "privacidad"} <= set(targets)
+    assert [target for target in targets if html.count(f'id="{target}"') != 1] == []
+
+
+def test_fonts_are_served_by_the_app_with_their_licences(client: TestClient) -> None:
+    urls = re.findall(r"url\(\"?([^)\"]+)", client.get("/static/style.css").text)
+
+    assert len(urls) == 5
+    for url in urls:
+        assert url.startswith("/static/fonts/")
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.headers["Content-Type"] == "font/woff2"
+        assert response.content.startswith(b"wOF2")
+    for licence in ("OFL-Inter.txt", "OFL-SpaceGrotesk.txt"):
+        assert "SIL Open Font License" in client.get(f"/static/fonts/{licence}").text
+
+
+def test_no_third_party_resources(client: TestClient) -> None:
+    html = client.get("/").text
+    css = client.get("/static/style.css").text
+    resources = re.findall(r'\ssrc="([^"]+)"|<link[^>]*\shref="([^"]+)"', html)
+
+    assert resources
+    assert all((src or href).startswith("/static/") for src, href in resources)
+    assert "@import" not in css
+    assert not re.search(r"url\(\"?(https?:|//)", css)
+
+
+def _contrast(first: str, second: str) -> float:
+    """WCAG 2 contrast ratio of two `#RRGGBB` colours."""
+
+    def luminance(colour: str) -> float:
+        channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        red, green, blue = (
+            c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+        )
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+@pytest.mark.parametrize(
+    ("foreground", "backgrounds", "minimum"),
+    [
+        ("tinta", "blanco fondo si-fondo no-fondo revisar-fondo vencido-fondo", 4.5),
+        ("texto-2", "blanco fondo revisar-fondo", 4.5),
+        ("texto-3", "blanco fondo revisar-fondo", 4.5),
+        ("acento", "blanco fondo acento-suave", 4.5),
+        ("acento-fuerte", "blanco fondo", 4.5),
+        ("si-texto", "si-fondo", 4.5),
+        ("no-texto", "no-fondo", 4.5),
+        ("revisar-texto", "revisar-fondo", 4.5),
+        ("vencido-texto", "blanco vencido-fondo", 4.5),
+        # Not text: the border that shows where a field is.
+        ("borde-campo", "blanco", 3),
+        # Not text: the focus ring, on every background it can appear on.
+        ("acento", "si-fondo no-fondo revisar-fondo vencido-fondo", 3),
+    ],
+)
+def test_colours_meet_wcag_aa(
+    client: TestClient, foreground: str, backgrounds: str, minimum: float
+) -> None:
+    css = client.get("/static/style.css").text
+    colours = dict(re.findall(r"--([\w-]+): (#[0-9A-F]{6});", css))
+
+    for background in backgrounds.split():
+        assert _contrast(colours[foreground], colours[background]) >= minimum, background
+
+
 def test_vendored_htmx_matches_its_integrity_hash(client: TestClient) -> None:
     """The vendored file and the `integrity` attribute of the page must change together."""
     script = client.get("/static/htmx.min.js").content
@@ -244,6 +331,18 @@ def _render_explanation(explanation: Explanation) -> str:
     return templates.get_template("_soportado.html").render(
         result=SimpleNamespace(explanation=explanation)
     )
+
+
+def test_quotes_are_native_details() -> None:
+    html = _render_explanation(EXPLANATION)
+
+    quotes = re.findall(
+        r'<details class="quote">\s*<summary>Lo que dice la carta</summary>\s*'
+        r"<blockquote>«(.+?)»</blockquote>\s*</details>",
+        html,
+    )
+    assert PAY_QUOTE in quotes
+    assert len(quotes) == html.count("<blockquote")
 
 
 def test_markers_in_quotes_are_shown_as_hidden_data() -> None:
@@ -393,6 +492,7 @@ def test_htmx_request_returns_fragment(client: TestClient) -> None:
     assert fragment.status_code == page.status_code == 200
     assert "<html" not in fragment.text
     assert 'data-section="veredicto"' in fragment.text
+    assert FIXED_NOTICE in fragment.text
     assert "<html" in page.text
     assert 'data-section="veredicto"' in page.text
 
@@ -724,6 +824,21 @@ def test_security_headers_are_in_every_response(client: TestClient) -> None:
         assert {name: response.headers.get(name) for name in SECURITY_HEADERS} == SECURITY_HEADERS
         is_static = response.request.url.path.startswith("/static/")
         assert (response.headers.get("Cache-Control") == "no-store") is not is_static
+
+
+def test_content_security_policy_is_not_relaxed() -> None:
+    """Exact on purpose: any change to the policy must be deliberate."""
+    assert SECURITY_HEADERS["Content-Security-Policy"].split("; ") == [
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self'",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+    ]
 
 
 def test_page_has_nothing_the_content_security_policy_blocks(client: TestClient) -> None:

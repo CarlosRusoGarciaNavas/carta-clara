@@ -1,6 +1,6 @@
 [project]
 name = "carta-clara"
-version = "0.1.0"
+version = "1.0.0"
 description = "Explica en lenguaje claro cartas administrativas españolas."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

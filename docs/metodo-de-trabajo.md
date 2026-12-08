@@ -24,7 +24,7 @@ Método común para todos los proyectos de portfolio. Objetivo: terminar proyect
 | 4. Planificación | ¿En qué pasos? | Issues de GitHub + milestone `v1` |
 | 5. Implementación | Construir | PRs pequeñas, una issue cada vez, con tests |
 | 6. Calidad y despliegue | ¿Funciona y se puede usar? | CI, evals de IA, despliegue o ejecución con un comando, demo |
-| 7. Cierre | ¿Qué aprendí? | README final, GIF/vídeo, `docs/retrospectiva.md` |
+| 7. Cierre | ¿Qué aprendí? | README final con "lecciones aprendidas", GIF/vídeo. La retrospectiva es personal y no va en el repo |
 
 ## Uso de la IA por fase
 
@@ -46,8 +46,9 @@ Método común para todos los proyectos de portfolio. Objetivo: terminar proyect
 - [ ] Tests pasando en CI
 - [ ] Evaluaciones de IA con resultados publicados en el README
 - [ ] Desplegado y accesible públicamente (o ejecutable con un comando)
-- [ ] README con: problema, demo (GIF/vídeo), arquitectura, cómo ejecutarlo, decisiones y limitaciones
-- [ ] Retrospectiva escrita
+- [ ] README con: problema, demo (GIF/vídeo), arquitectura, cómo ejecutarlo, decisiones, limitaciones y lecciones aprendidas
+
+La retrospectiva es personal: no va en el repo ni forma parte de esta checklist.
 
 ## Estructura base del repo
 
@@ -59,8 +60,7 @@ Método común para todos los proyectos de portfolio. Objetivo: terminar proyect
 │   ├── 00-descubrimiento.md
 │   ├── 01-prd.md
 │   ├── 02-arquitectura.md
-│   ├── adr/
-│   └── retrospectiva.md
+│   └── adr/
 ├── evals/               # casos de prueba y resultados del componente de IA
 └── .claude/             # comandos, subagentes y hooks del proyecto
 ```

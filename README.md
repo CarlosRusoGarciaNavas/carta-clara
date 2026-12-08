@@ -156,6 +156,15 @@ Con Claude Code y un [método de trabajo](docs/metodo-de-trabajo.md) de siete fa
 
 Lo previsto para más adelante está en las [issues `v2`](../../issues?q=is%3Aissue+is%3Aopen+label%3Av2).
 
+## Lecciones aprendidas
+
+- **Evaluar pronto y repitiendo.** Probar a mano daba resultados correctos; las evaluaciones con varias ejecuciones por carta destaparon fallos intermitentes, como opciones de pago que desaparecían en una de cada tres ejecuciones o un recurso futuro presentado como tarea pendiente. Sin temperatura, una ejecución buena no prueba nada.
+- **Lo crítico se garantiza por código, no por prompt.** Cuando el modelo repetía un error (un emisor deducido de una dirección, un recurso duplicado como opción, una opción que no correspondía al tipo de carta), una instrucción más en el prompt reducía el fallo pero no lo eliminaba. Una regla en el código, con su test, sí.
+- **Los datos reales encuentran lo que los tests no.** Las cartas reales y el corpus ampliado destaparon fugas de privacidad que ningún test cubría: un DNI enmascarado, un expediente sin etiqueta, un código de validación escrito en vertical en el margen del PDF.
+- **Una verificación aproximada no verifica.** La primera versión comparaba citas con un umbral de similitud del 95 %, que habría dado por buenos "30 días" donde la carta decía "20". Se cambió por coincidencia exacta tras normalizar ([ADR 006](docs/adr/006-verificacion-exacta-de-citas.md)).
+- **Evaluar cuesta más que usar.** Una carta cuesta céntimos, pero una evaluación multiplica cartas × ejecuciones × rondas. Iterar solo con las cartas que fallan, la caché del prompt (−51 % por carta) y un presupuesto explícito por tarea mantienen el coste bajo control.
+- **Las reglas de un agente se escriben en el repo.** Las restricciones críticas (como no lanzar evaluaciones sin permiso y con presupuesto) van en `CLAUDE.md`, que el agente lee siempre, no solo en las instrucciones de una sesión. Y cada plan y cada PR los revisa alguien distinto de quien escribe el código, que es lo que detectó los errores de diseño más importantes.
+
 ## Documentación
 
 - [Descubrimiento](docs/00-descubrimiento.md): el problema, las alternativas y la validación

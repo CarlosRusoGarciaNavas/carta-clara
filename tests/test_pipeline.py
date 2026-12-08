@@ -358,5 +358,46 @@ def test_appeals_of_a_complaint_are_dropped_and_traced() -> None:
     assert appeal.quote not in result.trace.model_dump_json()
 
 
+def test_appeal_among_the_options_of_a_complaint_is_removed_and_traced() -> None:
+    appeal = Option(
+        description="Recurrir ante un juez.",
+        deadline_text="dos meses",
+        exclusive=True,
+        quote="recurso contencioso-administrativo en el plazo de dos meses",
+    )
+    base = _explanation()
+    explanation = base.model_copy(update={"options": [*base.options, appeal], "appeals": []})
+    llm = FakeLLMClient({Classification: COMPLAINT, Explanation: explanation})
+
+    result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.explanation.options == base.options
+    assert result.explanation.appeals == []
+    extract_step = next(s for s in result.trace.steps if s.step is PipelineStep.EXTRACT)
+    assert [(d.field, d.reason) for d in extract_step.dropped] == [
+        (f"options[{len(base.options)}]", DropReason.APPEAL_IN_OPTIONS),
+        ("appeals[0]", DropReason.APPEAL_IN_COMPLAINT),
+    ]
+
+
+def test_do_nothing_outside_a_complaint_is_removed_and_traced() -> None:
+    base = _explanation()
+    idle = base.options[0].model_copy(update={"description": "No hacer nada: habrá recargos."})
+    explanation = base.model_copy(update={"options": [*base.options, idle]})
+    resolution = COMPLAINT.model_copy(update={"document_type": DocumentType.SANCTION_RESOLUTION})
+    llm = FakeLLMClient({Classification: resolution, Explanation: explanation})
+
+    result = explain(COMPLAINT_LETTER, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert result.explanation.options == base.options
+    assert result.explanation.verdict.action is VerdictAction.YES
+    extract_step = next(s for s in result.trace.steps if s.step is PipelineStep.EXTRACT)
+    assert [(d.field, d.reason) for d in extract_step.dropped] == [
+        (f"options[{len(base.options)}]", DropReason.DO_NOTHING_OUTSIDE_COMPLAINT)
+    ]
+
+
 def test_every_error_kind_has_a_message() -> None:
     assert set(ERROR_MESSAGES) == set(PipelineErrorKind)

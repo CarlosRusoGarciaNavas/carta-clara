@@ -103,14 +103,20 @@ class Verdict(_Model):
 
 
 class Option(_Model):
-    """An action the recipient can take."""
+    """An action the recipient can take.
 
-    description: str
+    `quote` goes first on purpose: the model fills the fields in order, so it writes the
+    description with the quote already chosen and puts fewer figures that are not in it.
+    """
+
+    quote: Quote
+    description: str = Field(
+        description="Qué implica elegirla, en lenguaje claro. Sin cifras que no estén en `quote`."
+    )
     deadline_text: str | None = Field(
         default=None, description="Plazo tal como lo expresa la carta, sin calcular fechas."
     )
     exclusive: bool = Field(description="True si esta opción excluye a las demás.")
-    quote: Quote
 
 
 class QuotedValue(_Model):
@@ -123,7 +129,10 @@ class QuotedValue(_Model):
 class Channel(_Model):
     """Where or how to carry out an action."""
 
-    channel: str
+    channel: str = Field(
+        description="Dónde o cómo hacerlo y, entre paréntesis, para qué, p. ej. 'Registro General "
+        "(para pedir que revisen la multa)'. Sin nombres de recursos ('reposición')."
+    )
     quote: Quote
 
 
@@ -198,6 +207,12 @@ class DropReason(StrEnum):
     APPEAL_IN_COMPLAINT = "recurso_en_denuncia"
     """An appeal in a `denuncia`: there is no resolution to appeal yet, so any appeal the
     letter mentions is against a future act, not a current deadline."""
+    APPEAL_IN_OPTIONS = "recurso_en_opciones"
+    """An option that is an appeal: removed from `options` (and moved to `appeals` if it was
+    not already there)."""
+    DO_NOTHING_OUTSIDE_COMPLAINT = "no_hacer_nada_fuera_de_denuncia"
+    """"Doing nothing" as an option in a letter that is not a `denuncia`: there it is not a
+    choice, only the consequence of not doing what the letter demands."""
 
 
 class DroppedItem(_Model):

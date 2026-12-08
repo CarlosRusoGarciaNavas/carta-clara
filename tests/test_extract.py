@@ -6,7 +6,14 @@ import pytest
 import run_evals
 
 from carta_clara.anonymize import PiiLeakDetected, assert_clean
-from carta_clara.extract import PROMPT, build_input, drop_complaint_appeals, extract
+from carta_clara.extract import (
+    PROMPT,
+    build_input,
+    drop_complaint_appeals,
+    drop_do_nothing_options,
+    extract,
+    move_appeal_options,
+)
 from carta_clara.llm import FakeLLMClient, ModelTier
 from carta_clara.schemas import (
     AnonymizedDocument,
@@ -162,6 +169,119 @@ def test_appeals_of_other_types_are_kept(document_type: DocumentType) -> None:
     assert dropped == []
 
 
+def _option(description: str, quote: str, deadline_text: str | None = None) -> Option:
+    return Option(description=description, deadline_text=deadline_text, exclusive=True, quote=quote)
+
+
+PAY = _option("Pagar la multa.", "deberá pagar la multa")
+REPOSICION = Appeal(
+    kind="recurso de reposición (pedir al mismo organismo que revise su decisión)",
+    deadline_text="un mes",
+    optional=True,
+    quote="recurso de reposición en el plazo de un mes",
+)
+
+
+def _with(options: list[Option], appeals: list[Appeal]) -> Explanation:
+    return _complaint_explanation().model_copy(update={"options": options, "appeals": appeals})
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Recurrir si no estás de acuerdo.",
+        "Presentar un recurso de reposición.",
+        "Interponer recurso de reposición.",
+        "Recurso de reposición (pedir que revisen la multa).",
+        "Pedir al Ayuntamiento que revise su decisión.",
+    ],
+)
+def test_option_that_repeats_an_appeal_is_dropped(description: str) -> None:
+    duplicate = _option(description, "podrá presentar recurso de reposición")
+
+    result, dropped = move_appeal_options(_with([PAY, duplicate], [REPOSICION]))
+
+    assert result.options == [PAY]
+    assert result.appeals == [REPOSICION]
+    assert [(d.field, d.reason) for d in dropped] == [("options[1]", DropReason.APPEAL_IN_OPTIONS)]
+
+
+@pytest.mark.parametrize(
+    ("description", "quote"),
+    [
+        ("Recurrir ante un juez.", "recurso contencioso-administrativo en el plazo de dos meses"),
+        ("Recurrir la multa.", "podrá recurrir en el plazo de dos meses"),
+    ],
+)
+def test_appeal_only_in_options_is_moved_not_lost(description: str, quote: str) -> None:
+    option = _option(description, quote, "dos meses")
+
+    result, dropped = move_appeal_options(_with([PAY, option], [REPOSICION]))
+
+    assert result.options == [PAY]
+    assert result.appeals == [
+        REPOSICION,
+        Appeal(kind=description, deadline_text="dos meses", optional=True, quote=quote),
+    ]
+    assert [d.field for d in dropped] == ["options[1]"]
+
+
+def test_legitimate_options_that_mention_an_appeal_are_kept() -> None:
+    options = [
+        _option(
+            "Pagar con descuento. Ya no podrás alegar ni recurrir.",
+            "Si paga, no podrá presentar alegaciones ni recurso de reposición",
+        ),
+        _option("Presentar alegaciones.", "puede presentar alegaciones"),
+        _option("Pedir que revisen la denuncia.", "puede presentar alegaciones"),
+        _option(
+            "Pedir que revisen la denuncia.",
+            "Puede presentar alegaciones (ver el apartado alegaciones y recursos)",
+        ),
+        _option("Identificar al conductor.", "deberá identificar al conductor"),
+        _option(
+            "No hacer nada: podrás recurrir más adelante.",
+            "será sanción, contra la que cabe recurso de reposición",
+        ),
+    ]
+    explanation = _with(options, [REPOSICION])
+
+    assert move_appeal_options(explanation) == (explanation, [])
+
+
+DO_NOTHING = _option("No hacer nada: te cobrarán la multa a la fuerza.", "se procederá a su cobro")
+
+
+@pytest.mark.parametrize(
+    "document_type", [t for t in DocumentType if t is not DocumentType.COMPLAINT]
+)
+def test_do_nothing_is_not_an_option_outside_a_complaint(document_type: DocumentType) -> None:
+    explanation = _with([PAY, DO_NOTHING], [REPOSICION])
+
+    result, dropped = drop_do_nothing_options(explanation, document_type)
+
+    assert result.options == [PAY]
+    assert result.appeals == [REPOSICION]
+    assert [(d.field, d.reason) for d in dropped] == [
+        ("options[1]", DropReason.DO_NOTHING_OUTSIDE_COMPLAINT)
+    ]
+
+
+def test_do_nothing_is_kept_in_a_complaint() -> None:
+    explanation = _with([PAY, DO_NOTHING], [])
+
+    assert drop_do_nothing_options(explanation, DocumentType.COMPLAINT) == (explanation, [])
+
+
+def test_option_that_only_mentions_doing_nothing_is_kept() -> None:
+    option = _option("Pagar la multa. Si no haces nada, habrá recargos.", "deberá pagar la multa")
+    explanation = _with([option], [])
+
+    result = drop_do_nothing_options(explanation, DocumentType.SANCTION_RESOLUTION)
+
+    assert result == (explanation, [])
+
+
 def test_text_with_identifier_never_reaches_the_model() -> None:
     fake = FakeLLMClient({Explanation: _complaint_explanation()})
 
@@ -189,7 +309,7 @@ def _prompt_examples() -> list[tuple[str, str]]:
     blocks = re.findall(r"```(json)?\n(.*?)```", PROMPT, flags=re.DOTALL)
     letters = [body for lang, body in blocks if not lang]
     answers = [body for lang, body in blocks if lang]
-    assert len(letters) == len(answers) == 2
+    assert len(letters) == len(answers) == 3
     return list(zip(letters, answers, strict=True))
 
 

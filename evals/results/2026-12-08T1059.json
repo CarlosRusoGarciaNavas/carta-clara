@@ -1,0 +1,352 @@
+{
+  "date": "2026-12-08",
+  "runs_per_case": 1,
+  "models": {
+    "classify": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5"
+  },
+  "note": "#85, comprobación 1: opción de alegar sin plazo (publico-05) y \"potestativo\" (publico-04).",
+  "cases": [
+    {
+      "id": "publico-04",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "resolucion_sancionadora",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "resolucion_sancionadora",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.85
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que pagar la multa en el plazo de la carta de pago. Si no estás de acuerdo, también puedes recurrir.",
+                "quote": "Pagar la multa en el plazo indicado en la carta de pago."
+              },
+              "what_it_is": "Es la notificación del Ayuntamiento de Barcelona que te informa de que te han impuesto una multa por una infracción de las normas de tráfico. Con ella llega una carta de pago, que necesitas para pagar.",
+              "options": [
+                {
+                  "quote": "Pagar la multa en el plazo indicado en la carta de pago.",
+                  "description": "Pagar la multa usando la carta de pago. Presentar un recurso no te libra de pagar en el plazo establecido.",
+                  "deadline_text": null,
+                  "exclusive": false
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Internet, en el registro electrónico del Ayuntamiento (para pedir que revisen la multa)",
+                  "quote": "Por internet, en el registro electrónico del Ayuntamiento de Barcelona (seuelectronica.ajuntament.barcelona.cat)"
+                },
+                {
+                  "channel": "Registros municipales de las oficinas de atención ciudadana (para pedir que revisen la multa)",
+                  "quote": "En los registros municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la Administración del Estado o de la Generalitat (para pedir que revisen la multa)",
+                  "quote": "En cualquier registro de la Administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado (para pedir que revisen la multa)",
+                  "quote": "Por correo certificado."
+                }
+              ],
+              "appeals": [
+                {
+                  "kind": "recurso de reposición (pedir al mismo Ayuntamiento que revise su decisión)",
+                  "deadline_text": "un mes",
+                  "optional": true,
+                  "quote": "un recurso potestativo de reposición en el plazo de un mes."
+                },
+                {
+                  "kind": "recurso contencioso-administrativo (pedir a un juez que revise la decisión)",
+                  "deadline_text": "2 meses",
+                  "optional": true,
+                  "quote": "un recurso contencioso-administrativo en el plazo de 2 meses"
+                }
+              ],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica el plazo de pago.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde se puede pagar la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 42,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 3020,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5078,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 6,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8146,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2536
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "resolucion_sancionadora",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 5,
+          "quotes_shown": 8,
+          "quotes_shown_verified": 8,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 8146,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 42,
+            "clasificacion": 3020,
+            "extraccion": 5078,
+            "verificacion": 6
+          },
+          "input_tokens": 2217,
+          "cache_write_tokens": 13617,
+          "cache_read_tokens": 0,
+          "output_tokens": 1145,
+          "cost_usd": 0.039558675
+        }
+      ]
+    },
+    {
+      "id": "publico-05",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo.",
+                "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+              },
+              "what_it_is": "Es un requerimiento del Instituto Municipal de Hacienda del Ayuntamiento de Barcelona para que se identifique a la persona que conducía el vehículo cuando se cometió una infracción de tráfico.",
+              "options": [
+                {
+                  "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a.",
+                  "description": "Identificar a la persona que conducía el vehículo a través del portal de trámites. Es lo que te exige la carta.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false
+                },
+                {
+                  "quote": "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias:",
+                  "description": "Presentar alegaciones solo en estos casos: el vehículo ya no era de la empresa (con justificante del cambio de titularidad), el vehículo no estaba en el lugar de la infracción (con una prueba que lo justifique) o el vehículo había sido robado (con la denuncia correspondiente).",
+                  "deadline_text": null,
+                  "exclusive": false
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Portal de trámites de la sede electrónica del Ayuntamiento (para identificar al conductor)",
+                  "quote": "seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos"
+                },
+                {
+                  "channel": "Aplicación eMultes (obligatoria para sociedades, entidades y otras personas jurídicas adheridas al convenio)",
+                  "quote": "Las sociedades, entidades u otras personas jurídicas adheridas al convenio eMultes tienen que hacer la identificación mediante esta aplicación."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito)",
+                  "quote": "Teléfono 010 (gratuito), de 7.00 a 23.00 h"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el plazo para presentar alegaciones.",
+                "La carta no indica el importe de la multa.",
+                "La carta no indica qué pasa si no se identifica al conductor."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 33,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1516,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 5741,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 7295,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2268
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 3,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 7295,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 33,
+            "clasificacion": 1516,
+            "extraccion": 5741,
+            "verificacion": 5
+          },
+          "input_tokens": 1985,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13617,
+          "output_tokens": 895,
+          "cost_usd": 0.01163007
+        }
+      ]
+    }
+  ],
+  "real": {
+    "cases": 2,
+    "runs": 2,
+    "verdict_accuracy": 1.0,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 0,
+    "omitted_rate": 0.0,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "resolucion_sancionadora": {
+        "resolucion_sancionadora": 1
+      },
+      "requerimiento_identificacion": {
+        "requerimiento_identificacion": 1
+      }
+    },
+    "jargon": 0,
+    "not_stated_comments": 0,
+    "verdict_quote_decisive": 1.0,
+    "missing_mentions": 0,
+    "leaks": 0,
+    "errors": {},
+    "dropped": {},
+    "mean_latency_ms": 7720.5,
+    "max_latency_ms": 8146,
+    "cost_usd": 0.051188745,
+    "mean_cost_usd": 0.0255943725
+  },
+  "synthetic": null
+}

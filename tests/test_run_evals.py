@@ -23,6 +23,7 @@ from run_evals import (
     evaluate_case,
     find_leaks,
     load_cases,
+    load_prices,
     quote_similarity,
     render_markdown,
     rescore_file,
@@ -49,7 +50,7 @@ from carta_clara.schemas import (
 from carta_clara.verify import normalize, quote_in_text
 
 CASES = {gold.id: (gold, text) for gold, text in load_cases()}
-PRICES = {"fake-classify": {"input": 1.0, "output": 2.0}}
+PRICES = {"fake-classify": {"input": 1.0, "cache_write": 1.25, "cache_read": 0.1, "output": 2.0}}
 
 
 def _classification(gold: GoldCase, document_type: DocumentType | None = None) -> Classification:
@@ -225,7 +226,7 @@ def test_appeal_of_favorable_resolution_as_an_option_is_unexpected() -> None:
     explanation = _explanation(gold)
     explanation.options.append(
         Option(
-            description="Recurrir.",
+            description="Acción de la carta.",  # not recognized by `move_appeal_options`
             deadline_text=gold.appeals[0].deadline_text,
             exclusive=True,
             quote=gold.appeals[0].quote,
@@ -289,7 +290,7 @@ def test_flags_not_in_the_letter_are_invented() -> None:
     explanation = _explanation(gold)
     explanation.options.append(
         Option(
-            description="Recurrir.",
+            description="Acción de la carta.",  # not recognized by `move_appeal_options`
             deadline_text=gold.appeals[0].deadline_text,
             exclusive=True,
             quote=gold.appeals[0].quote,
@@ -331,6 +332,65 @@ def test_option_quoting_the_payment_slip_is_paired_by_its_date() -> None:
     result = _evaluate("caso-01", explanation).runs[0]
 
     assert result.invented == result.unexpected == result.omitted == []
+
+
+def _publico_02_with_allegations(**update: object) -> run_evals.RunResult:
+    """publico-02 with the allegations quoted from the sentence that has no deadline."""
+    gold, _ = CASES["publico-02"]
+    explanation = _explanation(gold)
+    explanation.options[1] = explanation.options[1].model_copy(
+        update={
+            "description": "Presentar alegaciones si no estás de acuerdo.",
+            "quote": "Puede presentar alegaciones y proponer o aportar pruebas mediante un escrito",
+            "deadline_text": None,
+            **update,
+        }
+    )
+    return _evaluate("publico-02", explanation).runs[0]
+
+
+def test_option_without_its_deadline_is_an_omission_not_unexpected() -> None:
+    result = _publico_02_with_allegations()
+
+    assert result.invented == result.unexpected == []
+    assert result.omitted == ["gold.options[1].plazo"]
+
+
+def test_option_with_another_deadline_is_still_critical() -> None:
+    result = _publico_02_with_allegations(
+        quote="que puede ser recusado en el plazo de 10 días", deadline_text="10 días"
+    )
+
+    assert "options[1]: opción sin pareja en el gold" in result.unexpected
+    assert "options[1]: plazo sin pareja en el gold" in result.unexpected
+
+
+@pytest.mark.parametrize(
+    "update",
+    [
+        # The wrong deadline is in the description, not in `deadline_text`.
+        {
+            "description": "Presentar alegaciones en el plazo de 10 días.",
+            "quote": "que puede ser recusado en el plazo de 10 días",
+        },
+        # The quote is about something else.
+        {"quote": "Le hacemos llegar el documento de pago adjunto"},
+    ],
+)
+def test_option_with_hidden_deadline_or_unrelated_quote_is_still_critical(
+    update: dict[str, object],
+) -> None:
+    result = _publico_02_with_allegations(**update)
+
+    assert result.unexpected == ["options[1]: opción sin pareja en el gold"]
+
+
+def test_payment_without_deadline_is_not_paired_by_its_action() -> None:
+    result = _publico_02_with_allegations(
+        description="Pagar la multa sin descuento.", quote="podrá abonar la multa, sin descuento"
+    )
+
+    assert result.unexpected == ["options[1]: opción sin pareja en el gold"]
 
 
 def test_shared_deadline_alone_does_not_pair() -> None:
@@ -691,6 +751,27 @@ def test_wrong_document_type_is_reported() -> None:
     case = _evaluate("caso-02", document_type=DocumentType.SANCTION_RESOLUTION)
     assert not case.runs[0].document_type_correct
     assert case.runs[0].supported_correct
+
+
+def test_cost_includes_cache_writes_and_reads() -> None:
+    usage = [
+        LLMUsage(
+            tier=ModelTier.CLASSIFY,
+            model="fake-classify",
+            input_tokens=1000,
+            output_tokens=500,
+            latency_ms=1,
+            cache_creation_input_tokens=2000,
+            cache_read_input_tokens=10_000,
+        )
+    ]
+    # (1000 × 1 $ + 2000 × 1.25 $ + 10 000 × 0.1 $ + 500 × 2 $) / 1M.
+    assert cost_usd(usage, PRICES) == pytest.approx(0.0055)
+
+
+def test_every_price_has_the_four_kinds_of_token() -> None:
+    for prices in load_prices().values():
+        assert set(prices) == {"input", "cache_write", "cache_read", "output"}
 
 
 def test_cost_unknown_without_usage_or_price() -> None:

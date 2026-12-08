@@ -1,0 +1,1458 @@
+{
+  "date": "2026-12-08",
+  "runs_per_case": 3,
+  "models": {
+    "classify": "claude-haiku-5-5",
+    "extract": "claude-sonnet-5-5"
+  },
+  "note": "#85, comprobación 2: lo que depende de otra notificación no es una opción (publico-02).",
+  "cases": [
+    {
+      "id": "publico-01",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Institut Municipal d’Hisenda",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; si no haces nada, la denuncia pasa a ser sanción.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha efectuado el pago, esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Institut Municipal d’Hisenda de Barcelona, con la que se ha iniciado un expediente sancionador por una presunta infracción de las normas de tráfico.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: • Pagar con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento, ya no puedes alegar y la sanción queda definitiva desde el día siguiente al pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Una vez transcurrido el plazo dispondrá de 25 días más, para realizar el pago del importe de la multa sin reducción.",
+                  "description": "Pagar la multa completa, sin descuento, cuando haya acabado el plazo del descuento.",
+                  "deadline_text": "25 días más",
+                  "exclusive": true
+                },
+                {
+                  "quote": "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "description": "Presentar alegaciones si no estás de acuerdo. Si las rechazan, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "puede identificar al conductor de forma veraz en el plazo de 20 días naturales",
+                  "description": "Identificar al conductor si el titular del vehículo no era quien conducía. Si das datos falsos, es una infracción muy grave, con multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción.",
+                  "description": "No hacer nada: la denuncia pasa a ser sanción sin más aviso. Después podrás recurrir y, si no pagas, te la cobrarán a la fuerza.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por Internet, en la web del Institut Municipal d’Hisenda (alegaciones, solo personas físicas)",
+                  "quote": "Por Internet: ajuntament.barcelona.cat/hisenda"
+                },
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Registro de entrada del Institut Municipal d’Hisenda (alegaciones)",
+                  "quote": "En el registro de entrada del Institut Municipal d’Hisenda"
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 (información)",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde ni cómo pagar la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 113,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1805,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 7200,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 15,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9133,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 8113
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 9133,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 113,
+            "clasificacion": 1805,
+            "extraccion": 7200,
+            "verificacion": 15
+          },
+          "input_tokens": 6603,
+          "cache_write_tokens": 11547,
+          "cache_read_tokens": 2187,
+          "output_tokens": 1343,
+          "cost_usd": 0.048734770000000004
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Institut Municipal d’Hisenda",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; si no haces nada, la denuncia se convierte en sanción.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha efectuado el pago, esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Institut Municipal d’Hisenda de Barcelona. Con ella se ha iniciado un expediente sancionador por una presunta infracción de las normas de tráfico.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: • Pagar con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento, ya no puedes alegar y la sanción queda definitiva desde el día siguiente al pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Una vez transcurrido el plazo dispondrá de 25 días más, para realizar el pago del importe de la multa sin reducción.",
+                  "description": "Pagar la multa completa, sin descuento, cuando haya acabado el plazo del descuento.",
+                  "deadline_text": "25 días más",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si no ha efectuado el pago puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "description": "Presentar alegaciones y proponer pruebas si no estás de acuerdo. Si las rechazan, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si el titular del vehículo no es quien conducía en el momento de la infracción, puede identificar al conductor de forma veraz en el plazo de 20 días naturales.",
+                  "description": "Identificar al conductor si tú no conducías. Si la identificación no es veraz, es una infracción muy grave, con multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción.",
+                  "description": "No hacer nada: la denuncia se convierte en sanción sin más trámite. Contra esa sanción podrás recurrir más adelante.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por Internet, en la web del Institut Municipal d’Hisenda (alegaciones, solo personas físicas)",
+                  "quote": "Por Internet: ajuntament.barcelona.cat/hisenda"
+                },
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Registro de entrada del Institut Municipal d’Hisenda (alegaciones)",
+                  "quote": "En el registro de entrada del Institut Municipal d’Hisenda"
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 para pedir información o cita previa",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde ni cómo pagar la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 120,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1785,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6970,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 15,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8891,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 8113
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 11,
+          "quotes_shown_verified": 11,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 8891,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 120,
+            "clasificacion": 1785,
+            "extraccion": 6970,
+            "verificacion": 15
+          },
+          "input_tokens": 6603,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 1314,
+          "cost_usd": 0.020731970000000002
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Institut Municipal d’Hisenda",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene sus condiciones.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha efectuado el pago, esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Institut Municipal d’Hisenda de Barcelona, con la que se ha iniciado un expediente sancionador por una presunta infracción de tráfico. Te adjuntan el documento de pago y una fotografía.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: • Pagar con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento y ya no puedes alegar: si presentaste alegaciones, se tienen por no presentadas. La sanción pasa a ser definitiva desde el día siguiente al pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Una vez transcurrido el plazo dispondrá de 25 días más, para realizar el pago del importe de la multa sin reducción.",
+                  "description": "Pagar la multa completa, sin descuento, cuando haya acabado el plazo del descuento.",
+                  "deadline_text": "25 días más",
+                  "exclusive": true
+                },
+                {
+                  "quote": "puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales a partir del día siguiente a la entrega de esta notificación",
+                  "description": "Presentar alegaciones y proponer pruebas si no estás de acuerdo. Si las rechazan, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si el titular del vehículo no es quien conducía en el momento de la infracción, puede identificar al conductor de forma veraz en el plazo de 20 días naturales.",
+                  "description": "Identificar al conductor si tú no conducías. Si das datos falsos, es una infracción muy grave y puede costar una multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "esta denuncia se convertirá automáticamente, sin necesidad de dictar resolución expresa, en sanción.",
+                  "description": "No hacer nada: la denuncia pasa a ser sanción automáticamente, sin que haya otra resolución. Después podrás recurrir.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Por Internet, en la web del Institut Municipal d’Hisenda (alegaciones, solo personas físicas)",
+                  "quote": "Por Internet: ajuntament.barcelona.cat/hisenda a Multas/ Multas de tráfico/ Trámites/ “alegaciones y recursos”"
+                },
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Registro de entrada del Institut Municipal d’Hisenda (alegaciones)",
+                  "quote": "En el registro de entrada del Institut Municipal d’Hisenda (C. Llacuna, 63, [CP_1] Barcelona)"
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 (información)",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica dónde ni cómo pagar la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 1,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 116,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1656,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 7873,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 15,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 9660,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 8113
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 9,
+          "quotes_shown": 12,
+          "quotes_shown_verified": 12,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 9660,
+          "step_ms": {
+            "ingesta": 1,
+            "anonimizacion": 116,
+            "clasificacion": 1656,
+            "extraccion": 7873,
+            "verificacion": 15
+          },
+          "input_tokens": 6603,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 1474,
+          "cost_usd": 0.02233197
+        }
+      ]
+    },
+    {
+      "id": "publico-02",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "denuncia",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha realizado el pago, este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Barcelona. Se ha iniciado un expediente por una presunta infracción y se te ofrece pagar con descuento o presentar alegaciones.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: 1. Pagar en periodo voluntario con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento, ya no puedes alegar y la sanción pasa a ser definitiva. Solo se admite el pago hasta la fecha indicada en el documento de pago.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si no ha efectuado el pago puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "description": "Presentar alegaciones y proponer pruebas con un escrito dirigido al Ayuntamiento. Si las presentas, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "es obligación del titular identificar la persona conductora de forma veraz en el plazo de 20 días naturales.",
+                  "description": "Identificar al conductor. Es obligatorio si el titular del vehículo no conducía. No cumplirlo o dar datos falsos es una infracción muy grave, con multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción.",
+                  "description": "No hacer nada: el expediente sigue adelante y pasa al órgano que decide la sanción. Perderás el descuento, pero podrás pagar la multa sin descuento cuando te llegue la notificación de la sanción.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (para alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (para alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (para alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 (para pedir información)",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica dónde se puede pagar.",
+                "La carta no indica si se pierden puntos."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 89,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 2,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1420,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 7252,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 12,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8773,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 6327
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 8773,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 89,
+            "clasificacion": 1420,
+            "extraccion": 7252,
+            "verificacion": 12
+          },
+          "input_tokens": 5311,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 1180,
+          "cost_usd": 0.018063870000000003
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene sus condiciones.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha realizado el pago, este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Barcelona. Se ha iniciado un expediente por una posible infracción de las normas de tráfico y llevas el documento de pago y una fotografía.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: 1. Pagar en periodo voluntario con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento, ya no puedes alegar y la sanción pasa a ser definitiva. Solo podrás recurrir ante un juez.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si no ha efectuado el pago puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "description": "Presentar alegaciones y proponer pruebas por escrito si no estás de acuerdo. Si alegas, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "es obligación del titular identificar la persona conductora de forma veraz en el plazo de 20 días naturales.",
+                  "description": "Identificar al conductor. Es obligatorio si el titular no conducía. No hacerlo, o identificar sin decir la verdad, es una infracción muy grave, con multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción.",
+                  "description": "No hacer nada: el expediente sigue y se pasa al órgano que puede imponer la sanción. Después podrás pagar la multa sin descuento cuando te llegue la notificación de la sanción.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Registros de entrada municipales en las oficinas de atención ciudadana (para alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (para alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (para alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito) para más información",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica dónde ni cómo pagar.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica la fecha límite para pagar con descuento."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 91,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 2,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1420,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6352,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 14,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 7877,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 6327
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 7877,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 91,
+            "clasificacion": 1420,
+            "extraccion": 6352,
+            "verificacion": 14
+          },
+          "input_tokens": 5311,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 1185,
+          "cost_usd": 0.01811387
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "denuncia",
+              "issuer": "Ayuntamiento de Barcelona",
+              "letter_kind": null,
+              "confidence": 0.97
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que elegir qué hacer; cada opción tiene su plazo.",
+                "quote": "Si pasado el plazo de 20 días naturales no se han hecho alegaciones ni se ha realizado el pago, este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción."
+              },
+              "what_it_is": "Es la notificación de una denuncia de tráfico del Ayuntamiento de Barcelona. Se ha iniciado un expediente por una presunta infracción y la carta incluye el documento de pago y una fotografía de la infracción.",
+              "options": [
+                {
+                  "quote": "En el plazo de 20 días naturales desde la recepción de la presente notificación, puede: 1. Pagar en periodo voluntario con reducción del 50% de su importe.",
+                  "description": "Pagar con descuento. Se termina el procedimiento, no puedes alegar y la sanción pasa a ser definitiva al día siguiente del pago. Después solo podrás recurrir ante un juez.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "Si no ha efectuado el pago puede formular alegaciones y proponer pruebas en el plazo de 20 días naturales",
+                  "description": "Presentar alegaciones y proponer pruebas con un escrito dirigido al Ayuntamiento. Si las presentas, pierdes el descuento.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "es obligación del titular identificar la persona conductora de forma veraz en el plazo de 20 días naturales.",
+                  "description": "Identificar al conductor. Es obligatorio si el titular del vehículo no conducía. No hacerlo, o identificar a alguien sin ser veraz, es una infracción muy grave y se sanciona con una multa de hasta el triple del importe de la denuncia.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": true
+                },
+                {
+                  "quote": "este inicio de expediente se considerará propuesta de resolución, y será elevada al órgano competente para imponer la sanción.",
+                  "description": "No hacer nada: la denuncia pasa al órgano que decide la sanción y podrá imponerte la multa. Podrás pagarla sin descuento cuando recibas la notificación de la sanción.",
+                  "deadline_text": null,
+                  "exclusive": true
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Registros de entrada municipales de las oficinas de atención ciudadana (para alegaciones)",
+                  "quote": "En los registros de entrada municipales situados en las oficinas de atención ciudadana."
+                },
+                {
+                  "channel": "Cualquier registro de la administración del Estado o de la Generalitat (para alegaciones)",
+                  "quote": "En cualquier registro de la administración del Estado o de la Generalitat."
+                },
+                {
+                  "channel": "Correo certificado en cualquier oficina de correos (para alegaciones)",
+                  "quote": "Por correo certificado en cualquier oficina de correos."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito) para pedir más información",
+                  "quote": "Puede llamar por teléfono al 010 (gratuito)"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica dónde ni cómo pagar la multa.",
+                "La carta no indica si se pierden puntos."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 92,
+                  "model": null,
+                  "entity_counts": {
+                    "NOMBRE": 2,
+                    "DIRECCION": 1
+                  },
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1541,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 6734,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 12,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 8380,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 6327
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "denuncia",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 7,
+          "quotes_shown": 9,
+          "quotes_shown_verified": 9,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [
+            "options[0].description: renuncias a alegar"
+          ],
+          "leaks": [],
+          "total_ms": 8380,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 92,
+            "clasificacion": 1541,
+            "extraccion": 6734,
+            "verificacion": 12
+          },
+          "input_tokens": 5311,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 1194,
+          "cost_usd": 0.01820387
+        }
+      ]
+    },
+    {
+      "id": "publico-05",
+      "synthetic": false,
+      "supported": true,
+      "expected_verdict": "si",
+      "expected_document_type": "requerimiento_identificacion",
+      "runs": [
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo.",
+                "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+              },
+              "what_it_is": "Es un requerimiento del Instituto Municipal de Hacienda para que identifiques a la persona que conducía el vehículo cuando se cometió una infracción de tráfico denunciada.",
+              "options": [
+                {
+                  "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a.",
+                  "description": "Identificar a la persona que conducía el vehículo en el portal de trámites de la sede electrónica.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false
+                },
+                {
+                  "quote": "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias:",
+                  "description": "Presentar alegaciones solo en estos casos: el vehículo ya no era de la empresa (con justificante del cambio de titularidad), el vehículo no estaba en el lugar de la infracción (con una prueba que lo justifique) o el vehículo fue robado (con la denuncia correspondiente).",
+                  "deadline_text": null,
+                  "exclusive": false
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Portal de trámites de la sede electrónica del Ayuntamiento de Barcelona (para identificar al conductor)",
+                  "quote": "seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos"
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito) para pedir información",
+                  "quote": "Teléfono 010 (gratuito), de 7.00 a 23.00 h"
+                },
+                {
+                  "channel": "Oficinas de atención ciudadana y Instituto Municipal de Hacienda, con cita previa (para información)",
+                  "quote": "Presencialmente:"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el importe de la multa.",
+                "La carta no indica si se pierden puntos.",
+                "La carta no indica qué pasa si no identificas al conductor."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 33,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1464,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4774,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 4,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6276,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2268
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 3,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6276,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 33,
+            "clasificacion": 1464,
+            "extraccion": 4774,
+            "verificacion": 4
+          },
+          "input_tokens": 1985,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 833,
+          "cost_usd": 0.01102177
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo.",
+                "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+              },
+              "what_it_is": "Es un requerimiento del Instituto Municipal de Hacienda para que identifiques a la persona que conducía el vehículo cuando se cometió una infracción de tráfico.",
+              "options": [
+                {
+                  "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a.",
+                  "description": "Identificar a la persona que conducía el vehículo a través del portal de trámites.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false
+                },
+                {
+                  "quote": "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias:",
+                  "description": "Presentar alegaciones solo en estos casos: el vehículo ya no era de la empresa (con justificante del cambio de titularidad), el vehículo no estaba en el lugar de la infracción (con una prueba que lo justifique) o el vehículo había sido robado (con la denuncia correspondiente).",
+                  "deadline_text": null,
+                  "exclusive": false
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Portal de trámites de la sede electrónica del Ayuntamiento (para identificar al conductor)",
+                  "quote": "seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos"
+                },
+                {
+                  "channel": "Aplicación eMultes (para sociedades y entidades adheridas al convenio)",
+                  "quote": "Las sociedades, entidades u otras personas jurídicas adheridas al convenio eMultes tienen que hacer la identificación mediante esta aplicación."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito)",
+                  "quote": "Teléfono 010 (gratuito), de 7.00 a 23.00 h"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica qué pasa si no identificas al conductor.",
+                "La carta no indica el plazo para presentar alegaciones.",
+                "La carta no indica el importe de la multa."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 36,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1433,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4797,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6271,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2268
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 3,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6271,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 36,
+            "clasificacion": 1433,
+            "extraccion": 4797,
+            "verificacion": 5
+          },
+          "input_tokens": 1985,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 849,
+          "cost_usd": 0.01121027
+        },
+        {
+          "output": {
+            "status": "soportado",
+            "classification": {
+              "supported": true,
+              "document_type": "requerimiento_identificacion",
+              "issuer": null,
+              "letter_kind": null,
+              "confidence": 0.95
+            },
+            "explanation": {
+              "verdict": {
+                "action": "si",
+                "sentence": "Sí: tienes que identificar a la persona que conducía el vehículo dentro del plazo.",
+                "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a."
+              },
+              "what_it_is": "Es un requerimiento del Instituto Municipal de Hacienda para que identifiques a la persona que conducía el vehículo cuando se cometió una infracción de tráfico denunciada.",
+              "options": [
+                {
+                  "quote": "Tiene 20 días naturales (sábados, domingos y festivos incluidos), a partir del día siguiente de recibir esta notificación, para identificar al conductor/a.",
+                  "description": "Identificar a la persona que conducía el vehículo a través del trámite en línea indicado en la carta.",
+                  "deadline_text": "20 días naturales",
+                  "exclusive": false
+                },
+                {
+                  "quote": "Puede formular alegaciones solo si en la fecha de la denuncia se daba una de las siguientes circunstancias:",
+                  "description": "Presentar alegaciones solo en estos casos: si el vehículo ya no era de la empresa (con justificante del cambio de titularidad), si el vehículo no estaba en el lugar de la infracción (con una prueba que lo justifique) o si el vehículo había sido robado (con la denuncia correspondiente).",
+                  "deadline_text": null,
+                  "exclusive": false
+                }
+              ],
+              "amount": null,
+              "points": null,
+              "where": [
+                {
+                  "channel": "Portal de trámites del Ayuntamiento de Barcelona (para identificar al conductor)",
+                  "quote": "seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos"
+                },
+                {
+                  "channel": "Aplicación eMultes (para sociedades y entidades adheridas al convenio)",
+                  "quote": "Las sociedades, entidades u otras personas jurídicas adheridas al convenio eMultes tienen que hacer la identificación mediante esta aplicación."
+                },
+                {
+                  "channel": "Teléfono 010 (gratuito)",
+                  "quote": "Teléfono 010 (gratuito), de 7.00 a 23.00 h"
+                }
+              ],
+              "appeals": [],
+              "not_stated": [
+                "La carta no indica el plazo para presentar alegaciones.",
+                "La carta no indica las consecuencias de no identificar al conductor."
+              ],
+              "dropped_items": []
+            },
+            "trace": {
+              "steps": [
+                {
+                  "step": "ingesta",
+                  "duration_ms": 0,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "anonimizacion",
+                  "duration_ms": 36,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "clasificacion",
+                  "duration_ms": 1444,
+                  "model": "claude-haiku-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "extraccion",
+                  "duration_ms": 4836,
+                  "model": "claude-sonnet-5-5",
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                },
+                {
+                  "step": "verificacion",
+                  "duration_ms": 5,
+                  "model": null,
+                  "entity_counts": {},
+                  "dropped": [],
+                  "error": null
+                }
+              ],
+              "total_ms": 6321,
+              "source": "texto",
+              "page_count": null,
+              "text_length": 2268
+            }
+          },
+          "status": "soportado",
+          "error": null,
+          "verdict": "si",
+          "verdict_correct": true,
+          "critical_no": false,
+          "supported_correct": true,
+          "document_type": "requerimiento_identificacion",
+          "document_type_correct": true,
+          "invented": [],
+          "unexpected": [],
+          "omitted": [],
+          "gold_total": 3,
+          "quotes_shown": 6,
+          "quotes_shown_verified": 6,
+          "dropped": {},
+          "jargon": [],
+          "not_stated_comments": [],
+          "verdict_quote_decisive": true,
+          "missing_mentions": [],
+          "leaks": [],
+          "total_ms": 6321,
+          "step_ms": {
+            "ingesta": 0,
+            "anonimizacion": 36,
+            "clasificacion": 1444,
+            "extraccion": 4836,
+            "verificacion": 5
+          },
+          "input_tokens": 1985,
+          "cache_write_tokens": 0,
+          "cache_read_tokens": 13734,
+          "output_tokens": 849,
+          "cost_usd": 0.01119127
+        }
+      ]
+    }
+  ],
+  "real": {
+    "cases": 3,
+    "runs": 9,
+    "verdict_accuracy": 1.0,
+    "verdict_unstable_cases": 0,
+    "critical_no": 0,
+    "invented": 0,
+    "unexpected": 0,
+    "omitted_rate": 0.0,
+    "quotes_verified": 1.0,
+    "classification_accuracy": 1.0,
+    "document_type_accuracy": 1.0,
+    "document_type_confusion": {
+      "denuncia": {
+        "denuncia": 6
+      },
+      "requerimiento_identificacion": {
+        "requerimiento_identificacion": 3
+      }
+    },
+    "jargon": 0,
+    "not_stated_comments": 0,
+    "verdict_quote_decisive": 1.0,
+    "missing_mentions": 1,
+    "leaks": 0,
+    "errors": {},
+    "dropped": {},
+    "mean_latency_ms": 7953.555555555556,
+    "max_latency_ms": 9660,
+    "cost_usd": 0.17960363000000001,
+    "mean_cost_usd": 0.01995595888888889
+  },
+  "synthetic": null
+}

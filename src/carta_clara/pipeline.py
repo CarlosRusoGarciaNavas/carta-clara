@@ -12,7 +12,12 @@ from contextlib import contextmanager
 
 from carta_clara.anonymize import PiiLeakDetected, anonymize, assert_clean
 from carta_clara.classify import classify, unsupported_message
-from carta_clara.extract import drop_complaint_appeals, extract
+from carta_clara.extract import (
+    drop_complaint_appeals,
+    drop_do_nothing_options,
+    extract,
+    move_appeal_options,
+)
 from carta_clara.ingest import (
     DEFAULT_LIMITS,
     EmptyText,
@@ -180,8 +185,14 @@ def _run(
 
     with tracer.step(PipelineStep.EXTRACT, model=llm.model_for(ModelTier.EXTRACT)) as record:
         explanation = extract(anonymized, classification, llm)
+        # First, so that its paths are those of the model's own list of options.
+        explanation, idle = drop_do_nothing_options(explanation, classification.document_type)
+        explanation, moved = move_appeal_options(explanation)
         explanation, dropped = drop_complaint_appeals(explanation, classification.document_type)
-        record.dropped = [DroppedSummary(field=item.field, reason=item.reason) for item in dropped]
+        record.dropped = [
+            DroppedSummary(field=item.field, reason=item.reason)
+            for item in [*idle, *moved, *dropped]
+        ]
 
     with tracer.step(PipelineStep.VERIFY) as record:
         verified = verify(explanation, anonymized.text)

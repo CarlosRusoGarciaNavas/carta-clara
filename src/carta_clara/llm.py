@@ -10,7 +10,7 @@ import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Protocol
 
 import anthropic
 from pydantic import BaseModel, ValidationError
@@ -82,13 +82,18 @@ _TIERS: dict[ModelTier, _TierConfig] = {
 
 @dataclass(frozen=True)
 class LLMUsage:
-    """Metrics of one model call: tokens and latency, never content (used by the evals)."""
+    """Metrics of one model call: tokens and latency, never content (used by the evals).
+
+    As in the API, `input_tokens` excludes the tokens written to or read from the cache.
+    """
 
     tier: ModelTier
     model: str
     input_tokens: int
     output_tokens: int
     latency_ms: int
+    cache_creation_input_tokens: int = 0
+    cache_read_input_tokens: int = 0
 
 
 class AnthropicClient:
@@ -98,8 +103,9 @@ class AnthropicClient:
     bounded by the closed output schema and the `effort` level of each tier. Retries and
     timeouts are handled by the SDK; `timeout` and `max_retries` only apply when no
     `sdk_client` is injected. `models` overrides the model of a tier (otherwise its
-    environment variable or the default). Each call's tokens and latency are appended to
-    `usage` (no content), so the evals can compute cost.
+    environment variable or the default). The system prompt is marked for caching (5 minutes);
+    the letter goes in the user message, outside the marked block. Each call's
+    tokens and latency are appended to `usage` (no content), so the evals can compute cost.
     """
 
     def __init__(
@@ -135,7 +141,7 @@ class AnthropicClient:
             response = self._sdk.messages.parse(
                 model=model,
                 max_tokens=config.max_tokens,
-                system=prompt,
+                system=[{"type": "text", "text": prompt, "cache_control": {"type": "ephemeral"}}],
                 messages=[{"role": "user", "content": text}],
                 output_format=schema,
                 output_config={"effort": config.effort},
@@ -152,16 +158,17 @@ class AnthropicClient:
                 f"API call failed: {type(exc).__name__} ({tier}, {schema.__name__})"
             ) from None
         latency_ms = round((time.perf_counter() - started) * 1000)
-        _log_usage(tier, model, schema, response, latency_ms)
-        self.usage.append(
-            LLMUsage(
-                tier=tier,
-                model=model,
-                input_tokens=response.usage.input_tokens,
-                output_tokens=response.usage.output_tokens,
-                latency_ms=latency_ms,
-            )
+        usage = LLMUsage(
+            tier=tier,
+            model=model,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+            latency_ms=latency_ms,
+            cache_creation_input_tokens=response.usage.cache_creation_input_tokens or 0,
+            cache_read_input_tokens=response.usage.cache_read_input_tokens or 0,
         )
+        _log_usage(usage, schema, response.stop_reason)
+        self.usage.append(usage)
 
         if response.stop_reason == "refusal":
             raise LLMError(f"Model refused the request ({tier}, {schema.__name__})")
@@ -173,21 +180,20 @@ class AnthropicClient:
         return parsed
 
 
-def _log_usage(
-    tier: ModelTier, model: str, schema: type[BaseModel], response: Any, latency_ms: int
-) -> None:
+def _log_usage(usage: LLMUsage, schema: type[BaseModel], stop_reason: str | None) -> None:
     """Log metrics only: never the prompt, the letter or the model output."""
-    usage = response.usage
     log_event(
         logger,
         "llm_call",
-        tier=tier.value,
-        model=model,
+        tier=usage.tier.value,
+        model=usage.model,
         schema=schema.__name__,
         input_tokens=usage.input_tokens,
+        cache_creation_input_tokens=usage.cache_creation_input_tokens,
+        cache_read_input_tokens=usage.cache_read_input_tokens,
         output_tokens=usage.output_tokens,
-        latency_ms=latency_ms,
-        stop_reason=response.stop_reason,
+        latency_ms=usage.latency_ms,
+        stop_reason=stop_reason,
     )
 
 

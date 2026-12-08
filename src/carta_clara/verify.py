@@ -7,7 +7,7 @@ Figures (amounts, deadlines, dates, percentages) in free-text fields are checked
 an option's description, a channel or an appeal's kind must appear in that item's quote, and
 those of the verdict sentence, `what_it_is` and each `not_stated` line must appear in the
 letter. Numbers written in words count as the same figure as in digits ("veinte" ≡ "20"), and
-null decimals are ignored ("100,00 €" ≡ "100 €").
+null decimals are ignored ("100,00 €" ≡ "100 €"). "45 euros" is the same figure as "45 €".
 """
 
 import re
@@ -107,7 +107,7 @@ _ONE = ("uno", "una", "un")
 _UNITS = ("dia", "mes", "ano", "semana", "hora", "minuto", "euro", "centimo", "punto")
 """Singular units after which "un"/"una"/"uno" is a figure ("un mes"), normalized."""
 
-_TENS = [word for word, value in _SIMPLE_NUMBERS.items() if value in range(30, 100, 10)]
+_TENS = [word for word, value in _SIMPLE_NUMBERS.items() if value in range(10, 100, 10)]
 _DIGITS_1_9 = [word for word, value in _SIMPLE_NUMBERS.items() if 2 <= value <= 9]
 _NUMBER_WORDS = re.compile(
     rf"\b(?:(?P<tens>{'|'.join(_TENS)}) y (?P<unit>{'|'.join([*_DIGITS_1_9, *_ONE])})"
@@ -115,14 +115,41 @@ _NUMBER_WORDS = re.compile(
     rf"|(?P<one>{'|'.join(_ONE)})(?= (?:{'|'.join(_UNITS)})\b))\b"
 )
 _SPACE_BEFORE_SYMBOL = re.compile(r"(?<=\d) (?=[%€])")
-_LARGE_NUMBER_WORD = re.compile(
-    r"\b(?:ciento|(?:dos|tres|cuatro|seis|sete|ocho|nove)cient[oa]s|quinient[oa]s"
-    r"|mil|millon|millones)\b"
+_EURO_WORD = re.compile(r"(?<=\d) ?euros?\b")
+_LARGE = (
+    r"(?:ciento|(?:dos|tres|cuatro|seis|sete|ocho|nove)cient[oa]s|quinient[oa]s"
+    r"|mil|millon|millones)"
 )
+_LARGE_NUMBER_WORD = re.compile(rf"\b{_LARGE}\b")
 """Number words above one hundred: not converted, so a text with one cannot be verified."""
-_NULL_DECIMALS = re.compile(r"(?<=\d)[.,]00(?!\d)")
+_TENS_AND_UNIT = rf"(?:{'|'.join(_TENS)}) y (?:{'|'.join([*_DIGITS_1_9, *_ONE])})"
+_SMALL = rf"(?:{_TENS_AND_UNIT}|{'|'.join([*_SIMPLE_NUMBERS, *_ONE])})\b"
+_DIGITS = r"(?<!\d[.,'_])\d++(?:[.,'_]\d++)*+\b"
+_LARGE_NUMBER = re.compile(
+    rf"(?<!\w)(?:(?:(?:{_DIGITS}|{_SMALL}) )?(?:mil|millon|millones)\b|{_LARGE}\b)"
+    rf"(?: (?:{_LARGE}\b|(?:y )?(?:{_SMALL}|{_DIGITS})))*"
+)
+"""A whole number written with words above one hundred: "doscientos cincuenta", "dos mil",
+"20 mil", "ciento veinte y cinco", "doscientos 50". Only one small number can come before the
+first large word, so finding them all takes linear time."""
+_TENS_AND_UNIT_NUMBER = re.compile(rf"\b{_TENS_AND_UNIT}\b")
+_PER_CENT = re.compile(
+    rf"((?:\d|\b(?:{'|'.join(_SIMPLE_NUMBERS)}))[%)]* por )ciento\b"
+    rf"(?! (?:\d|(?:{'|'.join(_SIMPLE_NUMBERS)}|{_LARGE})\b"
+    rf"|(?:{'|'.join(_ONE)}) (?:{'|'.join(_UNITS)})))"
+)
+"""The "ciento" of a percentage ("50 por ciento") is not a number. If a number follows, it may
+be an amount ("artículo 91.2 por ciento veinte euros"), so it is not taken as a percentage;
+nor is it after "una" ("dos multas, una por ciento veinte euros")."""
+_NULL_DECIMALS = re.compile(r"(?<=\d)[.,']00(?!\d)")
+_SPACED_THOUSANDS = re.compile(
+    r"(?<!\w)(?<!\d[.,'/:-])[1-9]\d{0,2}(?: \d{3})+(?!\d)(?![.']\d{3}(?!\d))"
+)
+"""Groups of three digits separated by spaces ("1 100", "12 000"), as the RAE recommends."""
+_NUMBER_CUT = re.compile(r"(?<=\d)[.,'_/:-]\d|(?<=\d[.,'_/:-])\d")
+"""Matches at a position next to a separator inside a number written with digits."""
 _MARKER = re.compile(r"\[[a-z]+_\d+\]")
-_FIGURE = re.compile(r"\d+(?:[.,/:-]\d+)*[%€]?")
+_FIGURE = re.compile(r"\d+(?:[.,'_/:-]\d+)*[%€]?")
 
 
 class _Quoted(Protocol):
@@ -150,8 +177,10 @@ def normalize(text: str) -> str:
 
 
 def _previous_word(text: str, end: int) -> str:
-    words = text[:end].split()
-    return words[-1].strip("\"'()[]¿¡,;:.") if words else ""
+    """Last word of normalized `text` before `end`, without its punctuation."""
+    while end and text[end - 1] == " ":
+        end -= 1
+    return text[text.rfind(" ", 0, end) + 1 : end].strip("\"'()[]¿¡,;:.")
 
 
 def _on_word_boundaries(text: str, needle: str, start: int) -> bool:
@@ -161,16 +190,56 @@ def _on_word_boundaries(text: str, needle: str, start: int) -> bool:
     return not (needle[-1].isalnum() and end < len(text) and text[end].isalnum())
 
 
+def _join_thousands(text: str) -> str:
+    """Write "1 100" as "1_100" in normalized `text`, keeping every position."""
+    return _SPACED_THOUSANDS.sub(lambda match: match[0].replace(" ", "_"), text)
+
+
+def _mask_per_cent(text: str) -> str:
+    """Hide the "ciento" of percentages in normalized `text`, keeping every position."""
+    return _PER_CENT.sub(lambda match: match[1] + "_" * len("ciento"), text)
+
+
+def _inside_number_words(text: str) -> set[int]:
+    """Positions of normalized `text` that fall inside a number written with several words."""
+    text = _mask_per_cent(text)
+    inside: set[int] = set()
+    for pattern in (_LARGE_NUMBER, _TENS_AND_UNIT_NUMBER):
+        for number in pattern.finditer(text):
+            inside.update(range(number.start() + 1, number.end()))
+    return inside
+
+
+def _cuts_digits(text: str, start: int, end: int) -> bool:
+    """Return True if `text[start:end]` starts or ends inside a number written with digits."""
+    if _NUMBER_CUT.match(text, start):
+        return True
+    return bool(_NUMBER_CUT.match(text, end)) and not _NULL_DECIMALS.match(text, end)
+
+
 def _contains(text: str, needle: str, *, reject_after_negation: bool) -> bool:
-    """Return True if normalized `needle` occurs in normalized `text` on word boundaries."""
+    """Return True if normalized `needle` occurs in normalized `text` on word boundaries.
+
+    An occurrence that starts or ends in the middle of a number does not count: "veinte euros"
+    is not in "ciento veinte euros", nor "100 €" in "1.100 €" or "1 100 €". Null
+    decimals can be left out ("100" is in "100,00 €").
+    """
     if not needle:
         return False
+    joined = _join_thousands(text)  # same positions as `text`
+    inside: set[int] | None = None
     start = text.find(needle)
     while start != -1:
-        if _on_word_boundaries(text, needle, start) and not (
-            reject_after_negation and _previous_word(text, start) in NEGATIONS
+        end = start + len(needle)
+        if (
+            _on_word_boundaries(text, needle, start)
+            and not (reject_after_negation and _previous_word(text, start) in NEGATIONS)
+            and not _cuts_digits(joined, start, end)
         ):
-            return True
+            if inside is None:
+                inside = _inside_number_words(joined)
+            if start not in inside and end not in inside:
+                return True
         start = text.find(needle, start + 1)
     return False
 
@@ -178,14 +247,14 @@ def _contains(text: str, needle: str, *, reject_after_negation: bool) -> bool:
 def quote_in_text(quote: str, normalized_source: str) -> bool:
     """Return True if `quote` appears exactly in `normalized_source` (already normalized).
 
-    The match must start and end on word boundaries and must not directly follow a
-    negation word.
+    The match must start and end on word boundaries, must not cut a number and must not
+    directly follow a negation word.
     """
     return _contains(normalized_source, normalize(quote), reject_after_negation=True)
 
 
 def value_in_quote(value: str, quote: str) -> bool:
-    """Return True if `value` appears in `quote`, both normalized, on word boundaries."""
+    """Return True if `value` appears in `quote`, both normalized, without cutting a number."""
     return _contains(normalize(quote), normalize(value), reject_after_negation=False)
 
 
@@ -201,12 +270,15 @@ def _number_word_value(match: re.Match[str]) -> str:
 def canonical(text: str) -> str:
     """Normalize `text` for figure matching.
 
-    Applies `normalize`, writes number words from zero to one hundred as digits ("un"/"una"/
-    "uno" only before a unit such as "mes"), drops null decimals (",00" or ".00", so
-    "100,00 €" ≡ "100 €" but "100,50" stays) and removes the space before "%" and "€".
+    Applies `normalize`, joins thousands separated by spaces ("1 100" → "1_100", a single
+    figure), writes number words from zero to one hundred as digits ("un"/"una"/
+    "uno" only before a unit such as "mes"), drops null decimals (",00", ".00" or "'00", so
+    "100,00 €" ≡ "100 €" but "100,50" stays), writes "euros" after a number as "€" and removes
+    the space before "%" and "€".
     """
-    text = _NUMBER_WORDS.sub(_number_word_value, normalize(text))
+    text = _NUMBER_WORDS.sub(_number_word_value, _join_thousands(normalize(text)))
     text = _NULL_DECIMALS.sub("", text)
+    text = _EURO_WORD.sub("€", text)
     return _SPACE_BEFORE_SYMBOL.sub("", text)
 
 
@@ -220,7 +292,7 @@ def figures(text: str) -> list[str]:
 
 def _figure_in(figure: str, canonical_reference: str) -> bool:
     """Whole-figure match: "100" is not found inside "1000", "100,50" or "1.100"."""
-    pattern = rf"(?<!\w)(?<!\d[.,/:-]){re.escape(figure)}(?!\w)(?![.,/:-]\d)"
+    pattern = rf"(?<!\w)(?<!\d[.,'/:-]){re.escape(figure)}(?!\w)(?![.,'/:-]\d)"
     return re.search(pattern, canonical_reference) is not None
 
 
@@ -228,11 +300,14 @@ def figures_in(text: str, reference: str) -> bool:
     """Return True if every figure of `text` appears in `reference`.
 
     A text with a number word above one hundred ("ciento veinte", "mil") is never verified:
-    only part of it would be converted ("ciento 20").
+    only part of it would be converted ("ciento 20"). For the same reason, such a number in
+    `reference` verifies nothing ("ciento veinte euros" does not back "20 €").
     """
     if _LARGE_NUMBER_WORD.search(normalize(text)):
         return False
-    canonical_reference = canonical(reference)
+    canonical_reference = canonical(
+        _LARGE_NUMBER.sub("?", _mask_per_cent(_join_thousands(normalize(reference))))
+    )
     return all(_figure_in(figure, canonical_reference) for figure in figures(text))
 
 

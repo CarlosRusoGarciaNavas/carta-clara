@@ -51,6 +51,11 @@ uv run python -m fastapi dev src/carta_clara/web/app.py
 uv run python -m uvicorn carta_clara.web.app:app --reload       # alternativa a la anterior
 ```
 
+## Gasto de API
+- **No lances evals ni ninguna otra llamada real al LLM sin permiso explícito en el mensaje del usuario**, que indique cartas, ejecuciones y presupuesto. Aprobar un plan que las mencione no basta.
+- Tras cada ronda, informa de su gasto y del acumulado. Si el siguiente paso superaría el presupuesto, para y pregunta.
+- **Nunca borres ficheros de `evals/results/`**, tampoco los de rondas intermedias o fallidas. Cada ronda se conserva con su `--note`.
+
 ## Claude Code en este repo
 Configuración compartida en `.claude/` (los ajustes personales van en `.claude/settings.local.json`, ignorado). Comandos, subagentes y hooks se cargan al **iniciar sesión**; tras cambiarlos, abre una sesión nueva (o revisa los hooks con `/hooks`).
 

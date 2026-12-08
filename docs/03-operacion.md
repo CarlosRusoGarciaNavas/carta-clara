@@ -72,7 +72,7 @@ Una línea JSON por evento, en la salida de error:
 |---|---|
 | `startup` | La app está lista. URL en la que escucha, tomada de `UVICORN_HOST` y `UVICORN_PORT` (las define el `Dockerfile`); `null` si no están definidas |
 | `pipeline` | Estado, tipo de error y traza: duraciones, modelos, número de marcadores y campos descartados con su motivo |
-| `llm_call` | Modelo, tokens, latencia y motivo de parada |
+| `llm_call` | Modelo, tokens (también los escritos y leídos de la caché), latencia y motivo de parada |
 | `request_rejected` | Código HTTP (429, 413, 400, o 503 si se alcanzó el límite diario) |
 | `pdf_unexpected_error` | Fallo inesperado al leer un PDF: clase de la excepción y fichero, línea y función, o el código de salida si el proceso murió sin responder |
 | `unhandled_error` | Clase de la excepción y fichero, línea y función; nunca su mensaje, que puede citar la carta |

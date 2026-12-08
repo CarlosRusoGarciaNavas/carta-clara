@@ -194,7 +194,9 @@ class RunResult(BaseModel):
     leaks: list[str] = Field(default_factory=list)
     total_ms: int
     step_ms: dict[str, int] = Field(default_factory=dict)
-    input_tokens: int | None = None
+    input_tokens: int | None = Field(default=None, description="Input tokens outside the cache.")
+    cache_write_tokens: int | None = None
+    cache_read_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None
 
@@ -311,6 +313,7 @@ class _GoldItem:
     kind: str  # "option" | "appeal"
     quote: str | None
     deadlines: tuple[str, ...]
+    action: str | None = None
 
 
 @dataclass(frozen=True)
@@ -320,6 +323,39 @@ class _ShownItem:
     quote: str
     deadline: str | None
     optional: bool | None = None
+    action: str | None = None
+
+
+_ACTIONS: dict[str, re.Pattern[str]] = {
+    "alegar": re.compile(r"(?:(?:presentar|formular) (?:un escrito de )?alegaciones|alegar)\b"),
+    "identificar": re.compile(r"(?:identificar|decir quien conducia)\b"),
+}
+"""Start of a normalized description, for the actions a letter offers only once. Paying is not
+here: with and without the discount are different options."""
+
+
+_ACTION_QUOTES: dict[str, re.Pattern[str]] = {
+    "alegar": re.compile(r"\balega"),
+    "identificar": re.compile(r"\bidentific|\bconduc"),
+}
+"""What the (normalized) quote of a shown option must name to be paired by its action."""
+
+
+def _action(description: str) -> str | None:
+    text = normalize(description)
+    return next((name for name, pattern in _ACTIONS.items() if pattern.match(text)), None)
+
+
+def _shown_action(description: str, quote: str) -> str | None:
+    """The action of a shown option, only if its quote backs it and it states no figure.
+
+    A figure in the description may be a deadline in disguise: that option is not one that
+    merely lacks its deadline.
+    """
+    action = _action(description)
+    if action is None or figures(description):
+        return None
+    return action if _ACTION_QUOTES[action].search(normalize(quote)) else None
 
 
 def _gold_items(gold: GoldCase) -> list[_GoldItem]:
@@ -329,6 +365,7 @@ def _gold_items(gold: GoldCase) -> list[_GoldItem]:
             kind="option",
             quote=option.quote,
             deadlines=tuple(d for d in (option.deadline_text, option.deadline_date) if d),
+            action=_action(option.description),
         )
         for i, option in enumerate(gold.options)
     ]
@@ -347,7 +384,13 @@ def _gold_items(gold: GoldCase) -> list[_GoldItem]:
 def _shown_items(result: SupportedResult) -> list[_ShownItem]:
     explanation = result.explanation
     items = [
-        _ShownItem(path=f"options[{i}]", kind="option", quote=o.quote, deadline=o.deadline_text)
+        _ShownItem(
+            path=f"options[{i}]",
+            kind="option",
+            quote=o.quote,
+            deadline=o.deadline_text,
+            action=_shown_action(o.description, o.quote),
+        )
         for i, o in enumerate(explanation.options)
     ]
     items += [
@@ -381,7 +424,11 @@ def match_items(shown: Sequence[_ShownItem], gold: Sequence[_GoldItem]) -> dict[
     is paired by its deadline if it matches exactly one unpaired gold item of its kind: the
     letter may state the same option twice (caso-01: the payment slip "CON DESCUENTO |
     Fecha límite: 23/04/2026" and the text "podrá ABONARLA con el 50% de bonificación"),
-    and the model may quote the other place.
+    and the model may quote the other place. Last, an option shown *without* a deadline is
+    paired by its action (`_shown_action`) if exactly one unpaired gold option with a deadline
+    has it: its missing deadline is then an omission, not an unexpected option (publico-02).
+    An option with a deadline, also in its description, is never paired this way, so a wrong
+    deadline stays critical.
     """
     candidates = sorted(
         (
@@ -410,6 +457,18 @@ def match_items(shown: Sequence[_ShownItem], gold: Sequence[_GoldItem]) -> dict[
             j
             for j, g in enumerate(gold)
             if j not in used and g.kind == item.kind and same_deadline(deadline, g.deadlines)
+        ]
+        if len(same) == 1:
+            pairs[item.path] = gold[same[0]]
+            used.add(same[0])
+
+    for item in shown:
+        if item.path in pairs or item.deadline or not item.action:
+            continue
+        same = [
+            j
+            for j, g in enumerate(gold)
+            if j not in used and g.kind == item.kind and g.deadlines and g.action == item.action
         ]
         if len(same) == 1:
             pairs[item.path] = gold[same[0]]
@@ -674,6 +733,8 @@ def cost_usd(usage: Sequence[LLMUsage], prices: Prices) -> float | None:
         return None
     return sum(
         u.input_tokens * prices[u.model]["input"] / 1_000_000
+        + u.cache_creation_input_tokens * prices[u.model]["cache_write"] / 1_000_000
+        + u.cache_read_input_tokens * prices[u.model]["cache_read"] / 1_000_000
         + u.output_tokens * prices[u.model]["output"] / 1_000_000
         for u in usage
     )
@@ -783,6 +844,10 @@ def evaluate_run(
         total_ms=trace.total_ms,
         step_ms={step.step.value: step.duration_ms for step in trace.steps},
         input_tokens=sum(u.input_tokens for u in run_usage) if run_usage else None,
+        cache_write_tokens=(
+            sum(u.cache_creation_input_tokens for u in run_usage) if run_usage else None
+        ),
+        cache_read_tokens=sum(u.cache_read_input_tokens for u in run_usage) if run_usage else None,
         output_tokens=sum(u.output_tokens for u in run_usage) if run_usage else None,
         cost_usd=cost_usd(run_usage, prices),
         **compare_with_gold(result, gold, letter),

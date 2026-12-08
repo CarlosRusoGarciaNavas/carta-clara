@@ -1,8 +1,9 @@
-# Precios de la API de Anthropic en USD por millón de tokens (tarifa estándar, sin caché).
-# Fuente: tabla de modelos de la documentación oficial, consultada el 2026-12-05.
+# Precios de la API de Anthropic en USD por millón de tokens (tarifa estándar).
+# cache_write: escritura en la caché de 5 minutos (la que usa `AnthropicClient`).
+# Fuente: documentación oficial (tabla de modelos y página de caché), consultada el 2026-12-08.
 # Un modelo que no esté aquí da coste null en los resultados.
 # Claude Haiku 5.5: precio para prompts de hasta 100K tokens (las cartas quedan muy por debajo).
-claude-haiku-5-5: {input: 0.10, output: 0.50}
-claude-sonnet-5-5: {input: 2.00, output: 10.00}
-claude-opus-5-5: {input: 4.00, output: 20.00}
-claude-fable-5-2: {input: 8.00, output: 40.00}
+claude-haiku-5-5: {input: 0.10, cache_write: 0.125, cache_read: 0.01, output: 0.50}
+claude-sonnet-5-5: {input: 2.00, cache_write: 2.50, cache_read: 0.10, output: 10.00}
+claude-opus-5-5: {input: 4.00, cache_write: 5.00, cache_read: 0.20, output: 20.00}
+claude-fable-5-2: {input: 8.00, cache_write: 10.00, cache_read: 0.20, output: 40.00}

@@ -37,6 +37,8 @@ CLASSIFICATION = Classification(
 class _Usage:
     input_tokens: int = 120
     output_tokens: int = 30
+    cache_creation_input_tokens: int | None = None
+    cache_read_input_tokens: int | None = None
 
 
 @dataclass
@@ -140,7 +142,10 @@ def test_anthropic_client_sends_structured_request() -> None:
     assert result == CLASSIFICATION
     (call,) = sdk.messages.calls
     assert call["model"] == "claude-haiku-5-5"
-    assert call["system"] == PROMPT
+    # Only the system prompt is marked for caching; the letter stays outside that block.
+    assert call["system"] == [
+        {"type": "text", "text": PROMPT, "cache_control": {"type": "ephemeral"}}
+    ]
     assert call["messages"] == [{"role": "user", "content": CLEAN_TEXT}]
     assert call["output_format"] is Classification
     assert call["output_config"] == {"effort": "low"}
@@ -288,4 +293,29 @@ def test_usage_is_recorded_per_call_without_content() -> None:
     assert usage.model == "claude-haiku-5-5"
     assert (usage.input_tokens, usage.output_tokens) == (120, 30)
     assert usage.latency_ms >= 0
-    assert set(vars(usage)) == {"tier", "model", "input_tokens", "output_tokens", "latency_ms"}
+    assert (usage.cache_creation_input_tokens, usage.cache_read_input_tokens) == (0, 0)
+    assert set(vars(usage)) == {
+        "tier",
+        "model",
+        "input_tokens",
+        "output_tokens",
+        "latency_ms",
+        "cache_creation_input_tokens",
+        "cache_read_input_tokens",
+    }
+
+
+def test_cache_tokens_are_recorded_and_logged(caplog: pytest.LogCaptureFixture) -> None:
+    tokens = _Usage(cache_creation_input_tokens=700, cache_read_input_tokens=5000)
+    client, _ = _client(_Response(parsed_output=CLASSIFICATION, usage=tokens))
+
+    with caplog.at_level(logging.INFO, logger="carta_clara.llm"):
+        client.structured(
+            prompt=PROMPT, text=CLEAN_TEXT, schema=Classification, tier=ModelTier.CLASSIFY
+        )
+
+    [usage] = client.usage
+    assert (usage.cache_creation_input_tokens, usage.cache_read_input_tokens) == (700, 5000)
+    event = json.loads(caplog.records[0].getMessage())
+    assert event["cache_creation_input_tokens"] == 700
+    assert event["cache_read_input_tokens"] == 5000

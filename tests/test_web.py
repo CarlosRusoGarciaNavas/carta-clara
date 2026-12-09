@@ -1797,3 +1797,181 @@ def test_only_unexpected_errors_after_calling_the_llm_count_for_the_daily_limit(
     assert len(llm.calls) == 2
     assert send() == 503
     assert len(llm.calls) == 2
+
+
+# --- Copy and print the result (#68) ---------------------------------------------------------
+
+SUMMARY = re.compile(r"<template data-summary>(.*?)</template>", re.DOTALL)
+LIST_PREFIX = re.compile(r"^(?:\d+\. |- )")
+LABELS = ("Lo que dice la carta: ", "Importe de la multa: ", "Puntos del carné: ")
+
+
+def _summary(html: str) -> str:
+    """The text «Copiar resumen» copies: what `share.js` reads from the template."""
+    (content,) = SUMMARY.findall(html)
+    return html_module.unescape(content).strip()
+
+
+def _visible_text(html: str) -> str:
+    """The text of the explanation on screen: no letter, no summary, tags removed."""
+    shown = SUMMARY.sub("", _explanation(html))
+    # Inline tags join the text around them; any other tag separates it.
+    shown = re.sub(r"</?(?:strong|span)\b[^>]*>", "", shown)
+    text = html_module.unescape(re.sub(r"<[^>]+>", " ", shown))
+    return " ".join(text.split())
+
+
+def _assert_summary_is_on_screen(html: str) -> None:
+    """Every piece of the summary is shown on the page: it adds nothing (labels apart)."""
+    visible = _visible_text(html)
+    for line in filter(None, (line.strip() for line in _summary(html).splitlines())):
+        line = LIST_PREFIX.sub("", line)
+        for label in LABELS:
+            if line.startswith(label):
+                assert label.removesuffix(": ") in visible
+                line = line.removeprefix(label)
+        assert " ".join(line.split()) in visible, line
+
+
+def _case(case: str, explanation: Explanation, document_type: DocumentType) -> str:
+    classification = SANCTION.model_copy(
+        update={"document_type": document_type, "issuer": "Ayuntamiento de Cheste"}
+    )
+    _use(FakeLLMClient({Classification: classification, Explanation: explanation}))
+    with TestClient(app) as test_client:
+        return test_client.post("/explicar", data={"texto": _corpus(case)}).text
+
+
+def test_copied_summary_of_case_01_has_verdict_figures_options_where_and_quotes() -> None:
+    html = _case("caso-01", CASE_01, DocumentType.COMPLAINT)
+
+    text = _summary(html)
+    assert text.startswith("Sí, tienes que hacer algo\nSí: tienes que elegir")
+    assert "Qué puedes hacer: elige una" in text
+    assert "Importe de la multa: 100,00€" in text
+    assert "Puntos del carné: 0\nLo que dice la carta: «Puntos: 0»" in text
+    assert "   Plazo: 20 DÍAS NATURALES" in text
+    assert "   Fecha límite: 23/05/2026" in text
+    assert "Plazo: Fecha límite" not in text
+    for number, option in enumerate(CASE_01.options, start=1):
+        assert f"{number}. {option.description}" in text
+        assert f"«{option.quote}»" in text
+    assert f"«{CASE_01.verdict.quote}»" in text
+    where = text[text.index("\nDónde hacerlo\n") :]
+    for channel in CASE_01.where:
+        assert f"- {channel.channel}\n  Lo que dice la carta: «{channel.quote}»" in where
+    assert "Recursos" not in text
+    assert text.endswith(FIXED_NOTICE + " Carta Clara no ofrece asesoramiento legal.")
+    _assert_summary_is_on_screen(html)
+
+
+def test_copied_summary_of_case_02_says_nothing_to_do_and_appeals_are_optional() -> None:
+    html = _case("caso-02", CASE_02, DocumentType.FAVORABLE_RESOLUTION)
+
+    text = _summary(html)
+    assert text.startswith("No tienes que hacer nada\nNo: el Ayuntamiento archiva la multa")
+    assert "Qué puedes hacer" not in text
+    assert "100" not in text
+    # As on screen: the appeals only as optional, and where to do it after them.
+    optional = text[text.index("Si aun así quieres recurrir\nEs opcional.") :]
+    assert optional.count("\n  Opcional\n") == 2
+    assert "  Plazo: un mes" in optional
+    assert "  Plazo: dos meses" in optional
+    assert "un mes" not in text[: text.index("Si aun así quieres recurrir")]
+    assert optional.index("Dónde hacerlo") > optional.rindex("Opcional")
+    _assert_summary_is_on_screen(html)
+
+
+def test_copied_summary_of_review_is_what_the_review_view_shows() -> None:
+    html = _render_explanation(_review())
+
+    text = _summary(html)
+    assert text.startswith("Revisa la carta con calma")
+    assert "Es una resolución sancionadora." in text
+    _assert_summary_is_on_screen(html)
+
+
+def test_copied_summary_has_nothing_from_the_letter_the_trace_or_what_was_dropped(
+    client: TestClient,
+) -> None:
+    _fake()
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    text = _summary(html)
+    # Only quotes the page shows; the letter itself («Tu carta») and the dialog stay out.
+    quotes = set(re.findall(r"«([^»]+)»", text))
+    on_screen = re.findall(r"<blockquote>«([^»]+)»</blockquote>", _explanation(html))
+    assert quotes and quotes <= {html_module.unescape(quote) for quote in on_screen}
+    assert "Tu carta" not in text
+    for line in ("AYUNTAMIENTO DE PRUEBASVILLA", "Hecho denunciado", "Interesado:", "DNI:"):
+        assert line not in text
+    for hidden in (FALSE_QUOTE, "options[2]", "cita_no_encontrada", "trace", "dropped"):
+        assert hidden not in text
+    _assert_no_personal_data(text)
+    # The summary sits before the letter, outside its section and the dialog.
+    assert html.index("<template data-summary>") < html.index('data-section="tu-carta"')
+    assert html.index("<template data-summary>") < html.index("<dialog")
+
+
+def test_without_javascript_there_are_no_copy_or_print_buttons(client: TestClient) -> None:
+    _fake()
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    assert '<div class="verdict-actions" data-slot="copiar-imprimir"></div>' in html
+    for label in ("Copiar resumen", "Imprimir", "Compartir"):
+        assert label not in html
+
+
+def test_share_script_copies_shares_and_prints_without_sending_anything(
+    client: TestClient,
+) -> None:
+    page = client.get("/").text
+    script = client.get("/static/share.js")
+
+    assert '<script src="/static/share.js" defer></script>' in page
+    assert script.status_code == 200
+    js = script.text
+    assert 'querySelector("template[data-summary]")' in js
+    assert "navigator.clipboard.writeText(summary())" in js
+    assert 'typeof navigator.share !== "function"' in js
+    assert "window.print()" in js
+    assert '"beforeprint"' in js
+    assert '"afterprint"' in js
+    assert 'setAttribute("role", "status")' in js
+    assert '"Copiado"' in js
+    assert '"Compartir o copiar resumen"' in js
+    assert '"htmx:afterSettle"' in js
+    for forbidden in ("fetch", "XMLHttpRequest", "sendBeacon", "localStorage", "innerHTML"):
+        assert forbidden not in js
+
+
+def test_print_stylesheet_shows_only_the_verified_explanation(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    start = css.index("@media print {")
+    rule = css[start : css.index("\n}\n", start)]
+    hidden = rule[: rule.index("{ display: none !important; }")]
+    for selector in (
+        ".site-header",
+        ".site-footer",
+        "main > :not(.result)",
+        ".verdict-actions",
+        ".quote-actions",
+        ".letter-section",
+        ".letter-dialog",
+    ):
+        assert selector in hidden
+    assert "animation: none !important; transition: none !important;" in rule
+    assert ".verdict-head { position: static; }" in rule
+    assert "details.quote::details-content" in rule
+
+
+def test_on_mobile_the_fixed_bar_has_one_share_button(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    assert ".action-mobile { display: none; }" in css
+    mobile = css[css.index("@media (max-width: 640px) {\n  .site-header-inner") :]
+    assert ".action-desktop { display: none; }" in mobile
+    assert ".action-mobile { display: inline-flex; }" in mobile

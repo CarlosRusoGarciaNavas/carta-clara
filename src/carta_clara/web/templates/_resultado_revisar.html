@@ -1,12 +1,6 @@
 {#- Verdict `revisar` (docs/diseno-v2.md, screen 5). Nothing here comes from the explanation:
     only fixed texts and the classification. So nothing dropped by verification, nor a sentence
     of the model that mentions it, can ever be shown. -#}
-{% set types = {
-  "denuncia": "una denuncia de tráfico",
-  "resolucion_sancionadora": "una resolución sancionadora",
-  "resolucion_estimatoria": "una resolución estimatoria",
-  "requerimiento_identificacion": "un requerimiento para identificar al conductor",
-} %}
 {% set classification = result.classification %}
 {% macro known_icon() -%}
   <svg class="known-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle class="icon-disc" cx="12" cy="12" r="10"/><path d="M7.5 12.2l3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -14,8 +8,8 @@
 <article class="explanation">
   <div class="verdict-head verdict-revisar" data-section="veredicto">
     <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><circle class="verdict-icon-mark" cx="22" cy="22" r="7" stroke-width="3.4" fill="none"/><path class="verdict-icon-mark" d="M27 27l6 6" stroke-width="3.4" stroke-linecap="round"/></svg>
-    <h2>Revisa la carta con calma</h2>
-    {#- Slot for «Copiar resumen» and «Imprimir» (#68): empty until then. -#}
+    <h2>{{ headlines[result.explanation.verdict.action] }}</h2>
+    {#- «Copiar resumen» and «Imprimir» (#68): created by `share.js`. -#}
     <div class="verdict-actions" data-slot="copiar-imprimir"></div>
   </div>
   <div class="verdict-body verdict-revisar">
@@ -25,7 +19,7 @@
   <section class="card" data-section="sabemos" aria-labelledby="sabemos-titulo">
     <h2 id="sabemos-titulo">Lo que sí sabemos</h2>
     <ul class="known-list" role="list">
-      <li>{{ known_icon() }}<span>Es <strong>{{ types[classification.document_type.value] }}</strong>.</span></li>
+      <li>{{ known_icon() }}<span>Es <strong>{{ document_types[classification.document_type] }}</strong>.</span></li>
       {% if classification.issuer %}
       <li>{{ known_icon() }}<span>La envía: {{ classification.issuer | hide_markers }}.</span></li>
       {% endif %}
@@ -47,4 +41,6 @@
   </section>
 
   <p class="fixed-notice" data-section="aviso">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
+  {#- What «Copiar resumen» copies: the same fixed texts and classification, nothing else. -#}
+  <template data-summary>{{ summary_text(result.explanation, classification) }}</template>
 </article>

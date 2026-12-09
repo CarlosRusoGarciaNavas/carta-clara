@@ -626,6 +626,12 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   letter-spacing: -.02em;
 }
 .verdict-actions:empty, .quote-actions:empty { display: none; }
+/* «Copiar resumen» and «Imprimir» (#68), created by `share.js`: in the colour of the verdict. */
+.verdict-actions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.btn-verdict { color: inherit; background: var(--blanco); border-color: currentColor; }
+.btn-verdict:hover { background: var(--fondo); }
+.btn-icon { width: 44px; padding: 0; }
+.action-mobile { display: none; }
 .verdict-icon { flex: none; width: 48px; height: 48px; }
 .verdict-icon-disc { fill: currentColor; }
 .verdict-icon-mark { stroke: var(--blanco); }
@@ -873,10 +879,29 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   .letter-dialog { width: 100%; }
   .letter-dialog-head, .letter-found { padding-inline: var(--e-4); }
   .letter-dialog-body { padding: var(--e-4); }
+  /* In the fixed bar there is room for one button: share, or copy where sharing is missing. */
+  .action-desktop { display: none; }
+  .action-mobile { display: inline-flex; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* Without movement it would look like real progress. */
   .waiting-bar { display: none; }
+}
+
+/* Printing the result (#68): only the verified explanation. No page chrome, buttons, links to
+   the letter, «Tu carta» or its dialog; every quote open and nothing moving. */
+@media print {
+  .site-header, .site-footer, .skip-link, .waiting, main > :not(.result),
+  .verdict-actions, .quote-actions, .letter-section, .letter-dialog { display: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+  body, .result { background: var(--blanco); }
+  .result { max-width: none; padding: 0; }
+  .verdict-head { position: static; }
+  .card, .verdict-body { break-inside: avoid; }
+  /* Where the browser lets CSS open a `<details>`; `share.js` opens them all before printing. */
+  details.quote::details-content { content-visibility: visible; }
+  details.quote > summary { list-style: none; }
+  details.quote > summary::-webkit-details-marker { display: none; }
 }

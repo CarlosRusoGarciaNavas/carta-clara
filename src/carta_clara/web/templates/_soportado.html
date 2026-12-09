@@ -22,7 +22,7 @@
 {%- endmacro %}
 {% macro deadline(text) -%}
   {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
-  <span class="badge deadline">{% if not text.lower().startswith("fecha límite") %}Plazo: {% endif %}{{ text }}</span>
+  <span class="badge deadline">{{ text | deadline_label }}</span>
 {%- endmacro %}
 {% macro option_card(option, number) -%}
   {#- All options look the same: highlighting one would recommend it. -#}
@@ -53,7 +53,6 @@
     {% endfor %}
   </ul>
 {%- endmacro %}
-{% set headlines = {"si": "Sí, tienes que hacer algo", "no": "No tienes que hacer nada"} %}
 <article class="explanation">
   {#- A direct child of the article, so that on mobile it stays at the top while scrolling. -#}
   <div class="verdict-head verdict-{{ action }}" data-section="veredicto">
@@ -62,8 +61,9 @@
     {% else %}
     <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" d="M15 24.5l6 6 12-13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     {% endif %}
-    <h2>{{ headlines[action] }}</h2>
-    {#- Slot for «Copiar resumen» and «Imprimir» (#68): empty until then. -#}
+    <h2>{{ headlines[ex.verdict.action] }}</h2>
+    {#- «Copiar resumen» and «Imprimir» (#68): created by `share.js`, so without JavaScript there
+        are none. -#}
     <div class="verdict-actions" data-slot="copiar-imprimir"></div>
   </div>
   <div class="verdict-body verdict-{{ action }}">
@@ -100,7 +100,7 @@
   {% if ex.options %}
   <section class="result-section" data-section="opciones" aria-labelledby="opciones-titulo">
     <div class="section-head">
-      <h2 id="opciones-titulo" class="section-title">Qué puedes hacer{% if exclusive | length > 1 %}: elige una{% endif %}</h2>
+      <h2 id="opciones-titulo" class="section-title">{{ options_title(ex) }}</h2>
       {% if exclusive | length > 1 %}<p class="section-note">Ninguna es mejor que otra: depende de tu caso.</p>{% endif %}
     </div>
     {#- `role`: Safari drops the list semantics of lists without markers. -#}
@@ -161,6 +161,9 @@
   {% endif %}
 
   <p class="fixed-notice" data-section="aviso">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
+  {#- What «Copiar resumen» copies (#68): inert, never rendered. Built from the explanation, not
+      from the page, so «Tu carta» and the dialog below can never get into it. -#}
+  <template data-summary>{{ summary_text(ex, result.classification) }}</template>
 
   {% if letter %}
   {#- «Ver en la carta» (#108). The anonymized text, never the original. Without JavaScript the

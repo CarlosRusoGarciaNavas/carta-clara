@@ -20,10 +20,18 @@
     </div>
   </details>
 {%- endmacro %}
-{% macro deadline(text) -%}
+{% macro deadline(text, countdown_title=none) -%}
   {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
-  {#- No countdown when `example` is set: the example letter's dates are invented (ADR 009). -#}
+  {#- With `countdown_title`, a single exact limit date (ADR 009) adds the data for
+      `deadlines.js`, which counts the days left in the browser and offers the calendar file.
+      Only options pass it: an appeal is optional and must never look like a pending deadline
+      (case 02). Never for the example either: its dates are invented. -#}
+  {%- set due = text | exact_deadline if countdown_title and not example else none -%}
+  {%- if due -%}
+  <span class="deadline-group" data-deadline="{{ due.isoformat() }}" data-deadline-shown="{{ due.strftime('%d/%m/%Y') }}" data-deadline-title="{{ countdown_title | plain_markers }}" data-deadline-text="{{ text | deadline_label | plain_markers }}"><span class="badge deadline">{{ text | deadline_label }}</span></span>
+  {%- else -%}
   <span class="badge deadline">{{ text | deadline_label }}</span>
+  {%- endif -%}
 {%- endmacro %}
 {% macro option_card(option, number) -%}
   {#- All options look the same: highlighting one would recommend it. -#}
@@ -31,7 +39,7 @@
     <span class="option-number">{{ number }}.</span>
     <div class="option-body">
       <p class="option-description">{{ option.description | bold_action }}</p>
-      {% if option.deadline_text %}<p class="tags">{{ deadline(option.deadline_text) }}</p>{% endif %}
+      {% if option.deadline_text %}<p class="tags">{{ deadline(option.deadline_text, option.description) }}</p>{% endif %}
       {{ quote(option.quote, "sobre la opción " ~ number) }}
     </div>
   </li>

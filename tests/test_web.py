@@ -1979,3 +1979,128 @@ def test_on_mobile_the_fixed_bar_has_one_share_button(client: TestClient) -> Non
     mobile = css[css.index("@media (max-width: 640px) {\n  .site-header-inner") :]
     assert ".action-desktop { display: none; }" in mobile
     assert ".action-mobile { display: inline-flex; }" in mobile
+
+
+# --- Countdown and calendar for an exact date (ADR 009, #109) ---------------------------------
+
+
+def _with_deadlines(option_deadline: str | None, appeal_deadline: str | None = None) -> str:
+    option = EXPLANATION.options[0].model_copy(update={"deadline_text": option_deadline})
+    appeal = EXPLANATION.appeals[0].model_copy(update={"deadline_text": appeal_deadline})
+    explanation = EXPLANATION.model_copy(update={"options": [option], "appeals": [appeal]})
+    return _render_explanation(explanation)
+
+
+def test_exact_date_marks_the_deadline_and_keeps_it_as_the_letter_says() -> None:
+    html = _with_deadlines("Fecha límite: 23/05/2026")
+
+    assert '<span class="badge deadline">Fecha límite: 23/05/2026</span>' in html
+    group = re.search(r'<span class="deadline-group"[^>]*>', html)
+    assert group
+    assert 'data-deadline="2026-05-23"' in group[0]
+    assert 'data-deadline-shown="23/05/2026"' in group[0]
+    assert 'data-deadline-text="Fecha límite: 23/05/2026"' in group[0]
+    assert f'data-deadline-title="{EXPLANATION.options[0].description}"' in group[0]
+    # What depends on JavaScript is not in the server's answer.
+    for text in ("Añadir al calendario", "Venció", "Quedan", ".ics"):
+        assert text not in html
+
+
+def test_exact_date_in_an_appeal_has_no_countdown() -> None:
+    """An appeal is optional: it must never look like a pending deadline (case 02)."""
+    html = _with_deadlines(None, "Fecha límite: 14/04/2027")
+
+    assert '<span class="badge deadline">Fecha límite: 14/04/2027</span>' in html
+    assert "data-deadline" not in html
+    assert "deadline-group" not in html
+
+
+def test_no_verdict_with_an_exact_appeal_date_has_no_countdown() -> None:
+    appeal = EXPLANATION.appeals[0].model_copy(update={"deadline_text": "Hasta el 14/04/2027"})
+    explanation = EXPLANATION.model_copy(
+        update={
+            "verdict": Verdict(
+                action=VerdictAction.NO, sentence="No tienes que pagar nada.", quote=PAY_QUOTE
+            ),
+            "options": [],
+            "amount": None,
+            "appeals": [appeal],
+        }
+    )
+
+    html = _render_explanation(explanation)
+
+    assert "<h2>No tienes que hacer nada</h2>" in html
+    optional = html[html.index('data-section="recursos"') :]
+    assert "Plazo: Hasta el 14/04/2027" in optional
+    assert "data-deadline" not in html
+    assert "deadline-group" not in html
+
+
+def test_option_and_appeal_with_the_same_date_only_the_option_counts_down() -> None:
+    html = _with_deadlines("Fecha límite: 23/05/2026", "Fecha límite: 23/05/2026")
+
+    assert html.count("data-deadline=") == 1
+    options = html[html.index('data-section="opciones"') : html.index('data-section="recursos"')]
+    assert 'data-deadline="2026-05-23"' in options
+
+
+@pytest.mark.parametrize(
+    "deadline",
+    [
+        "veinte días naturales",
+        "Del 01/03/2027 al 15/03/2027",
+        "Fecha límite: 31/02/2027",
+        "Fecha límite: 15 de enero de 2026",
+        "20 días naturales desde el 01/03/2027",
+    ],
+)
+def test_relative_or_ambiguous_deadline_has_no_countdown(deadline: str) -> None:
+    html = _with_deadlines(deadline, deadline)
+
+    assert "data-deadline" not in html
+    assert "deadline-group" not in html
+    assert html.count(f"{deadline}</span>") == 2
+
+
+def test_example_flag_hides_the_countdown_data() -> None:
+    option = EXPLANATION.options[0].model_copy(update={"deadline_text": "Fecha límite: 23/05/2026"})
+    explanation = EXPLANATION.model_copy(update={"options": [option]})
+
+    html = templates.get_template("_soportado.html").render(
+        result=SimpleNamespace(explanation=explanation, classification=SANCTION), example=True
+    )
+
+    assert '<span class="badge deadline">Fecha límite: 23/05/2026</span>' in html
+    assert "data-deadline" not in html
+
+
+def test_deadline_script_counts_in_the_browser_and_builds_the_calendar_file(
+    client: TestClient,
+) -> None:
+    page = client.get("/").text
+    script = client.get("/static/deadlines.js")
+
+    assert '<script src="/static/deadlines.js" defer></script>' in page
+    assert script.status_code == 200
+    js = script.text
+    assert '"[data-deadline]:not([data-deadline-ready])"' in js
+    assert "const SOON_DAYS = 7;" in js
+    assert "Venció el ${shown}" in js
+    assert '"badge-overdue"' in js
+    assert '"badge-warning"' in js
+    # Overdue: no calendar button.
+    assert "if (days < 0) continue;" in js
+    assert "DTSTART;VALUE=DATE:" in js
+    assert 'new Blob([content], { type: "text/calendar;charset=utf-8" })' in js
+    # Nothing is sent to the server.
+    assert "fetch(" not in js
+    assert "XMLHttpRequest" not in js
+    assert '"htmx:afterSettle"' in js
+
+
+def test_calendar_button_is_not_printed(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    printed = css[css.index("@media print") :]
+    assert ".btn-calendar" in printed[: printed.index("}")]

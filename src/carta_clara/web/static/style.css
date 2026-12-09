@@ -741,6 +741,11 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .option-description strong { color: var(--tinta); }
 .appeal-kind { font-weight: 600; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+/* An exact date (ADR 009, #109): the deadline as the letter says it, then what `deadlines.js`
+   adds. Wraps on narrow screens, so the button goes to the next line. */
+.deadline-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.deadline-group .deadline { margin: 0; }
+.btn-calendar { gap: var(--e-2); }
 
 .choice-intro { margin: 0 0 var(--e-2); }
 .options { margin: 0; padding-left: var(--e-5); }
@@ -921,7 +926,7 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
    the letter, «Tu carta» or its dialog; every quote open and nothing moving. */
 @media print {
   .site-header, .site-footer, .skip-link, .waiting, main > :not(.result),
-  .verdict-actions, .quote-actions, .letter-section, .letter-dialog { display: none !important; }
+  .verdict-actions, .quote-actions, .btn-calendar, .letter-section, .letter-dialog { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
   body, .result { background: var(--blanco); }
   .result { max-width: none; padding: 0; }

@@ -24,7 +24,7 @@ Ciudadano particular que recibe una **sanción de tráfico** (de un ayuntamiento
 4. **Explicación estructurada** (solo para cartas soportadas):
    - **Veredicto** en la primera línea: ¿tengo que hacer algo?
    - Qué es la carta y por qué la he recibido.
-   - **Opciones o acciones**, presentadas como elección cuando son excluyentes (pagar con reducción / alegar / identificar al conductor), con su plazo **tal como lo expresa la carta**.
+   - **Opciones o acciones**, presentadas como elección cuando son excluyentes (pagar con reducción / alegar / identificar al conductor), con su plazo **tal como lo expresa la carta**. Si el plazo de una opción es una sola fecha exacta (`dd/mm/aaaa`) tras una expresión de límite («fecha límite», «hasta el»…), se añaden los días que quedan y «Añadir al calendario», calculados en el navegador (ADR 009).
    - Importe y puntos, si constan.
    - Dónde y cómo hacerlo.
    - Recursos disponibles, marcados como **opcionales** cuando la resolución es favorable.
@@ -50,11 +50,11 @@ Ciudadano particular que recibe una **sanción de tráfico** (de un ayuntamiento
 ## Fuera de alcance (v1)
 
 - Foto u OCR de documentos escaneados → v2.
-- Cálculo de la fecha límite exacta (días naturales/hábiles, festivos) → v2.
+- Cálculo del final de los plazos relativos (días naturales/hábiles, festivos) → v2 (#94). Las fechas exactas que da la carta sí tienen cuenta atrás (ADR 009).
 - Valenciano y otros idiomas → v2.
 - Otras categorías (Hacienda, Seguridad Social, IBI, otras sanciones municipales, juzgados…) → v2, una por una.
 - Redactar alegaciones, recursos o identificaciones del conductor.
-- Cuentas de usuario, historial, recordatorios de plazos.
+- Cuentas de usuario, historial, recordatorios de plazos en el servidor. El `.ics` del ADR 009 se genera en el navegador y no deja nada guardado.
 - App móvil nativa.
 
 ## Demo y criterio de terminado

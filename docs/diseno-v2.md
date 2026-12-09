@@ -54,7 +54,7 @@ Todo el texto cumple el contraste WCAG AA (4,5:1) sobre su fondo. No se usan gri
 
 ## Componentes
 - **Botones.** Principal (uno por pantalla, fondo de acento), secundario (borde), enlace y ocupado (con giro y sin atenuar, para que el texto se siga leyendo). Altura mínima 48 px, o 44 px en botones pequeños. Foco visible con un anillo de 3 px.
-- **Etiquetas de plazo.** El plazo se muestra literal, tal como lo escribe la carta (regla 3 de `CLAUDE.md`): sin reescribirlo como «Hasta el dd/mm/aaaa» ni pasarlo a minúsculas («Plazo: VEINTE DIAS NATURALES», «Fecha límite: 23/05/2026»). El resalte de las fechas exactas, con la cuenta atrás y el calendario, llega con la #109 (ADR 009).
+- **Etiquetas de plazo.** El plazo se muestra literal, tal como lo escribe la carta (regla 3 de `CLAUDE.md`): sin reescribirlo como «Hasta el dd/mm/aaaa» ni pasarlo a minúsculas («Plazo: VEINTE DIAS NATURALES», «Fecha límite: 23/05/2026»). Si el plazo verificado contiene una sola fecha exacta (ADR 009), `deadlines.js` añade al lado los días que quedan: en gris con más de 7, en ámbar con 7 o menos («Vence hoy» el último día) y en rojo «Venció el …». También añade el botón «Añadir al calendario» (`.ics` generado en el navegador), salvo si el plazo ya ha vencido. Sin JavaScript, o en la carta de ejemplo, solo se ve el plazo literal.
 - **Otras etiquetas:** «Obligatorio si …» en ámbar y «Opcional» en gris.
 - **Cita.** Un `<details>` con el resumen «Lo que dice la carta»; dentro, la cita literal en serif con un borde izquierdo y el enlace «Ver en la carta →». Los datos personales sustituidos se ven como etiquetas grises (`NOMBRE_1`).
 - **Tarjeta de opción.** Número, texto de la opción, etiquetas de plazo y cita. Todas con el mismo estilo; «No hacer nada» con borde discontinuo.

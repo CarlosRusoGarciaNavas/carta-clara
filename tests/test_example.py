@@ -127,3 +127,6 @@ def test_example_has_no_countdown(client: TestClient) -> None:
     assert "15/03/2027" in page
     for text in ("Añadir al calendario", "Venció", "quedan", ".ics"):
         assert text not in page
+    # The countdown is built by `deadlines.js` from this attribute: without it, there is none.
+    assert "data-deadline" not in page
+    assert "deadline-group" not in page

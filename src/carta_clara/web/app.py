@@ -41,6 +41,7 @@ from carta_clara.schemas import (
     VerifiedExplanation,
 )
 from carta_clara.verify import quote_spans
+from carta_clara.web.deadlines import exact_deadline
 from carta_clara.web.example import example_letter, example_result
 from carta_clara.web.protection import (
     BODY_TOO_LARGE,
@@ -64,6 +65,7 @@ from carta_clara.web.summary import (
     MARKER,
     deadline_label,
     options_title,
+    plain_markers,
     summary_text,
 )
 
@@ -254,6 +256,8 @@ def letter_view(text: str, quotes: list[str]) -> LetterView | None:
 templates.env.filters["hide_markers"] = hide_markers
 templates.env.filters["bold_action"] = bold_action
 templates.env.filters["deadline_label"] = deadline_label
+templates.env.filters["exact_deadline"] = exact_deadline
+templates.env.filters["plain_markers"] = plain_markers
 templates.env.tests["do_nothing"] = is_do_nothing
 # Shared with the copied summary (`summary.py`), so that both always say the same.
 templates.env.globals.update(

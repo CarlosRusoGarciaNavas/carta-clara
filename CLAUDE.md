@@ -18,7 +18,7 @@ Explica en lenguaje claro cartas administrativas españolas (v1: **sanciones de 
 ## Reglas de producto (no negociables)
 1. **Nunca** se envía al LLM texto sin anonimizar. El control de seguridad de `anonymize.py` debe ejecutarse antes de cada llamada.
 2. **Nunca** se muestra un plazo, importe, obligación o recurso sin cita verificada por `verify.py`.
-3. Los plazos se muestran **tal como los expresa la carta**; no se calculan fechas en la v1. Única excepción, la del ADR 009: si el plazo verificado contiene una sola fecha exacta (`dd/mm/aaaa`), el navegador añade los días que quedan y el `.ics`, siempre junto al plazo literal.
+3. Los plazos se muestran **tal como los expresa la carta**; no se calculan fechas en la v1. Única excepción, la del ADR 009: si el plazo verificado de una opción (nunca de un recurso) contiene una sola fecha exacta (`dd/mm/aaaa`) tras una expresión de límite («fecha límite», «hasta el»…), el navegador añade los días que quedan y el `.ics`, siempre junto al plazo literal.
 4. Ante la duda, el veredicto es `revisar`, nunca `no`.
 5. Sin persistencia: no se guarda ni el documento ni la respuesta. Los logs no contienen texto de cartas.
 

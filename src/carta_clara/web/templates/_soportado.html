@@ -20,13 +20,15 @@
     </div>
   </details>
 {%- endmacro %}
-{% macro deadline(text, title) -%}
+{% macro deadline(text, countdown_title=none) -%}
   {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
-  {#- A single exact date (ADR 009) adds the data for `deadlines.js`, which counts the days left
-      in the browser and offers the calendar file. Never for the example: its dates are invented. -#}
-  {%- set due = text | exact_deadline if not example else none -%}
+  {#- With `countdown_title`, a single exact limit date (ADR 009) adds the data for
+      `deadlines.js`, which counts the days left in the browser and offers the calendar file.
+      Only options pass it: an appeal is optional and must never look like a pending deadline
+      (case 02). Never for the example either: its dates are invented. -#}
+  {%- set due = text | exact_deadline if countdown_title and not example else none -%}
   {%- if due -%}
-  <span class="deadline-group" data-deadline="{{ due.isoformat() }}" data-deadline-shown="{{ due.strftime('%d/%m/%Y') }}" data-deadline-title="{{ title | plain_markers }}" data-deadline-text="{{ text | deadline_label | plain_markers }}"><span class="badge deadline">{{ text | deadline_label }}</span></span>
+  <span class="deadline-group" data-deadline="{{ due.isoformat() }}" data-deadline-shown="{{ due.strftime('%d/%m/%Y') }}" data-deadline-title="{{ countdown_title | plain_markers }}" data-deadline-text="{{ text | deadline_label | plain_markers }}"><span class="badge deadline">{{ text | deadline_label }}</span></span>
   {%- else -%}
   <span class="badge deadline">{{ text | deadline_label }}</span>
   {%- endif -%}
@@ -54,7 +56,7 @@
     {% for appeal in appeals %}
     <li class="card appeal-card">
       <p class="appeal-kind">{{ appeal.kind }}</p>
-      <p class="tags"><span class="badge">Opcional</span>{% if appeal.deadline_text %} {{ deadline(appeal.deadline_text, appeal.kind) }}{% endif %}</p>
+      <p class="tags"><span class="badge">Opcional</span>{% if appeal.deadline_text %} {{ deadline(appeal.deadline_text) }}{% endif %}</p>
       {{ quote(appeal.quote, "sobre el recurso " ~ loop.index) }}
     </li>
     {% endfor %}

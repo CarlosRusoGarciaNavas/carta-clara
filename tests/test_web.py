@@ -2006,11 +2006,43 @@ def test_exact_date_marks_the_deadline_and_keeps_it_as_the_letter_says() -> None
         assert text not in html
 
 
-def test_exact_date_in_an_appeal_is_marked_too() -> None:
+def test_exact_date_in_an_appeal_has_no_countdown() -> None:
+    """An appeal is optional: it must never look like a pending deadline (case 02)."""
     html = _with_deadlines(None, "Fecha límite: 14/04/2027")
 
-    assert 'data-deadline="2027-04-14"' in html
-    assert f'data-deadline-title="{EXPLANATION.appeals[0].kind}"' in html
+    assert '<span class="badge deadline">Fecha límite: 14/04/2027</span>' in html
+    assert "data-deadline" not in html
+    assert "deadline-group" not in html
+
+
+def test_no_verdict_with_an_exact_appeal_date_has_no_countdown() -> None:
+    appeal = EXPLANATION.appeals[0].model_copy(update={"deadline_text": "Hasta el 14/04/2027"})
+    explanation = EXPLANATION.model_copy(
+        update={
+            "verdict": Verdict(
+                action=VerdictAction.NO, sentence="No tienes que pagar nada.", quote=PAY_QUOTE
+            ),
+            "options": [],
+            "amount": None,
+            "appeals": [appeal],
+        }
+    )
+
+    html = _render_explanation(explanation)
+
+    assert "<h2>No tienes que hacer nada</h2>" in html
+    optional = html[html.index('data-section="recursos"') :]
+    assert "Plazo: Hasta el 14/04/2027" in optional
+    assert "data-deadline" not in html
+    assert "deadline-group" not in html
+
+
+def test_option_and_appeal_with_the_same_date_only_the_option_counts_down() -> None:
+    html = _with_deadlines("Fecha límite: 23/05/2026", "Fecha límite: 23/05/2026")
+
+    assert html.count("data-deadline=") == 1
+    options = html[html.index('data-section="opciones"') : html.index('data-section="recursos"')]
+    assert 'data-deadline="2026-05-23"' in options
 
 
 @pytest.mark.parametrize(
@@ -2020,6 +2052,7 @@ def test_exact_date_in_an_appeal_is_marked_too() -> None:
         "Del 01/03/2027 al 15/03/2027",
         "Fecha límite: 31/02/2027",
         "Fecha límite: 15 de enero de 2026",
+        "20 días naturales desde el 01/03/2027",
     ],
 )
 def test_relative_or_ambiguous_deadline_has_no_countdown(deadline: str) -> None:

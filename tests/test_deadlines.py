@@ -1,4 +1,7 @@
-"""The exact date of a deadline, read by code (ADR 009): one `dd/mm/aaaa` date or nothing."""
+"""The exact date of a deadline, read by code (ADR 009).
+
+Only one `dd/mm/aaaa` date, right after an expression that makes it the limit; otherwise nothing.
+"""
 
 from datetime import date
 
@@ -11,12 +14,34 @@ from carta_clara.web.deadlines import exact_deadline
     ("text", "expected"),
     [
         ("Fecha límite: 15/03/2027", date(2027, 3, 15)),
-        ("15/03/2027", date(2027, 3, 15)),
+        ("FECHA LIMITE: 15/03/2027", date(2027, 3, 15)),
+        ("Fecha límite de pago: 15/03/2027", date(2027, 3, 15)),
+        ("Fecha de vencimiento: 15/03/2027", date(2027, 3, 15)),
+        ("hasta el 15/03/2027", date(2027, 3, 15)),
+        ("Hasta el día 15/03/2027", date(2027, 3, 15)),
         ("pagar antes del 29/02/2028 en la oficina", date(2028, 2, 29)),
+        ("no más tarde del 15/03/2027", date(2027, 3, 15)),
+        ("NO MAS TARDE DEL 15/03/2027", date(2027, 3, 15)),
+        ("Vence el 15/03/2027", date(2027, 3, 15)),
     ],
 )
-def test_a_single_exact_date_is_read(text: str, expected: date) -> None:
+def test_a_single_limit_date_is_read(text: str, expected: date) -> None:
     assert exact_deadline(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "20 días naturales desde el 01/03/2027",
+        "veinte días hábiles a contar desde el 01/03/2027",
+        "15/03/2027",
+        "Notificada el 15/03/2027",
+        "Fecha de notificación: 15/03/2027",
+        "un mes desde el día siguiente al 15/03/2027",
+    ],
+)
+def test_a_date_that_is_not_the_limit_gives_nothing(text: str) -> None:
+    assert exact_deadline(text) is None
 
 
 @pytest.mark.parametrize(
@@ -35,9 +60,9 @@ def test_an_impossible_date_gives_nothing(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "Del 01/03/2027 al 15/03/2027",
+        "Desde el 01/03/2027 hasta el 15/03/2027",
         "Fecha límite: 15/03/2027 (o 5/4/2027 si se amplía)",
-        "15/03/2027 o 15/03/2027",
+        "Fecha límite: 15/03/2027 o 15/03/2027",
     ],
 )
 def test_more_than_one_date_gives_nothing(text: str) -> None:
@@ -65,7 +90,7 @@ def test_no_date_gives_nothing(text: str | None) -> None:
         "Fecha límite: 5/3/2027",  # not dd/mm
         "Fecha límite: 15/03/27",  # not aaaa
         "Fecha límite: 15-03-2027",
-        "Expediente 115/03/2027",  # digits glued to the date
+        "Fecha límite: 115/03/2027",  # digits glued to the date
         "Fecha límite: 15/03/20271",
     ],
 )

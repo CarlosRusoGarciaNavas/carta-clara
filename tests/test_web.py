@@ -29,12 +29,16 @@ from carta_clara.schemas import (
     Channel,
     Classification,
     DocumentType,
+    DroppedItem,
+    DropReason,
     Explanation,
     Option,
     PipelineErrorKind,
     QuotedValue,
     Verdict,
     VerdictAction,
+    VerifiedExplanation,
+    VerifiedVerdict,
 )
 from carta_clara.web.app import INPUT_ERROR_MESSAGE, app, get_llm, hide_markers, templates
 from carta_clara.web.protection import (
@@ -257,6 +261,16 @@ def test_file_input_works_without_javascript(client: TestClient) -> None:
     assert re.search(r'<button type="button"[^>]* id="archivo-quitar" hidden>', html)
     assert len(alerts) == 3
     assert all(alert.endswith(" hidden>") for alert in alerts)
+
+
+def test_form_buttons_of_error_cards_only_move_the_focus(client: TestClient) -> None:
+    script = client.get("/static/app.js").text
+
+    assert "a[data-focus-field]" in script
+    handler = script[script.index('addEventListener("click"') :]
+    handler = handler[: handler.index("});")]
+    assert ".focus(" in handler
+    assert not re.search(r"fetch|XMLHttpRequest|htmx|[sS]ubmit|\.click\(", handler)
 
 
 def test_dropzone_script_neither_reads_nor_sends_the_file(client: TestClient) -> None:
@@ -490,14 +504,115 @@ def test_dropped_verdict_quote_shows_review(client: TestClient) -> None:
     response = client.post("/explicar", data={"texto": LETTER})
 
     assert response.status_code == 200
-    assert "Revisa la carta: puede haber algo que hacer" in response.text
-    assert FALSE_QUOTE not in response.text
+    html = response.text
+    assert "<h2>Revisa la carta con calma</h2>" in html
+    assert 'class="verdict-head verdict-revisar"' in html
+    assert "una resolución sancionadora" in html
+    assert "La envía: AYUNTAMIENTO DE PRUEBASVILLA." in html
+    assert FALSE_QUOTE not in html
+    assert EXPLANATION.verdict.sentence not in html
+    _assert_notices(html)
+    _assert_no_personal_data(html)
 
 
-def _render_explanation(explanation: Explanation) -> str:
+def _render_explanation(
+    explanation: Explanation | VerifiedExplanation, classification: Classification = SANCTION
+) -> str:
     return templates.get_template("_soportado.html").render(
-        result=SimpleNamespace(explanation=explanation)
+        result=SimpleNamespace(explanation=explanation, classification=classification)
     )
+
+
+REVIEW_SECTIONS = ["veredicto", "sabemos", "no-confirmado", "pasos", "aviso"]
+
+
+def _review(
+    sentence: str = "Revisa: quizá debas pagar 90 euros en veinte días naturales.",
+) -> VerifiedExplanation:
+    """A `revisar` explanation that still holds verified items and dropped ones."""
+    return VerifiedExplanation(
+        verdict=VerifiedVerdict(action=VerdictAction.REVIEW, sentence=sentence, quote=None),
+        what_it_is=EXPLANATION.what_it_is,
+        options=EXPLANATION.options[:2],
+        amount=EXPLANATION.amount,
+        points=QuotedValue(value="4 puntos", quote="detracción de 4 puntos"),
+        where=EXPLANATION.where,
+        appeals=EXPLANATION.appeals,
+        not_stated=EXPLANATION.not_stated,
+        dropped_items=[
+            DroppedItem(field="options[2]", quote=FALSE_QUOTE, reason=DropReason.QUOTE_NOT_FOUND)
+        ],
+    )
+
+
+def test_review_shows_only_fixed_texts_and_the_classification() -> None:
+    explanation = _review()
+
+    html = _render_explanation(explanation)
+
+    positions = [html.index(f'data-section="{section}"') for section in REVIEW_SECTIONS]
+    assert positions == sorted(positions)
+    assert "Lo que sí sabemos" in html
+    assert "Es <strong>una resolución sancionadora</strong>." in html
+    assert "Lo que no hemos podido confirmar" in html
+    assert "Qué te recomendamos" in html
+    assert html.count("<li>") >= 3
+    assert FIXED_NOTICE in html
+    # Nothing from the explanation: neither what was dropped nor what was verified.
+    shown = [
+        explanation.verdict.sentence,
+        explanation.what_it_is,
+        FALSE_QUOTE,
+        "options[2]",
+        "cita_no_encontrada",
+        "90 euros",
+        "4 puntos",
+        "veinte días",
+        WHERE_QUOTE,
+        APPEAL_QUOTE,
+        "Recurso de reposición",
+        *explanation.not_stated,
+        *(option.description for option in explanation.options),
+    ]
+    assert [text for text in shown if text in html] == []
+    assert "<details" not in html
+    assert "<blockquote" not in html
+
+
+def test_review_without_issuer_and_with_a_marker_in_it() -> None:
+    without = _render_explanation(_review(), SANCTION.model_copy(update={"issuer": None}))
+    marked = _render_explanation(
+        _review(), SANCTION.model_copy(update={"issuer": "Jefatura de [NOMBRE_1]"})
+    )
+
+    assert "La envía" not in without
+    assert "[NOMBRE_1]" not in marked
+    assert (
+        'La envía: Jefatura de <span class="hidden-data">(dato personal oculto)</span>.' in marked
+    )
+
+
+@pytest.mark.parametrize("document_type", [t for t in DocumentType if t is not DocumentType.OTHER])
+def test_review_names_every_supported_letter_type(document_type: DocumentType) -> None:
+    classification = SANCTION.model_copy(update={"document_type": document_type})
+
+    html = _render_explanation(_review(), classification)
+
+    assert re.search(r"Es <strong>un[a]? [^<]+</strong>\.", html)
+
+
+def test_review_chosen_by_the_model_hides_its_own_sentence(client: TestClient) -> None:
+    sentence = "Revisa la carta: parece que debes pagar 90 euros."
+    explanation = EXPLANATION.model_copy(
+        update={"verdict": Verdict(action=VerdictAction.REVIEW, sentence=sentence, quote=PAY_QUOTE)}
+    )
+    _use(FakeLLMClient({Classification: SANCTION, Explanation: explanation}))
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    assert "<h2>Revisa la carta con calma</h2>" in html
+    assert sentence not in html
+    assert PAY_QUOTE not in html
 
 
 def test_quotes_are_native_details() -> None:
@@ -881,12 +996,34 @@ def test_unsupported_letter(client: TestClient) -> None:
     assert "aún no está soportado" in html
     assert "recibo del IBI" in html
     assert 'data-section="veredicto"' not in html
+    card = _error_card(html)
+    assert 'data-section="no-soportado"' in card
+    assert "<h2>Todavía no podemos explicar esta carta</h2>" in card
+    _assert_form_buttons(card, html)
     assert [call.schema for call in llm.calls] == [Classification]
     _assert_notices(html)
     _assert_no_personal_data(html)
 
 
 # --- Errors ---------------------------------------------------------------------------------
+
+
+def _error_card(html: str) -> str:
+    """The only error card of a whole page, up to the end of the result section.
+
+    Grey and floating: never in a verdict colour.
+    """
+    assert html.count("error-card") == 1
+    start = html.index('<div class="card card-floating error-card" role="alert"')
+    return html[start : html.index("</section>", start)]
+
+
+def _assert_form_buttons(card: str, page: str) -> None:
+    """Links to fields of the form, which is on the page: they work without JavaScript."""
+    assert '<a class="btn btn-primary" href="#archivo" data-focus-field="archivo">' in card
+    assert '<a class="btn btn-secondary" href="#texto" data-focus-field="texto">' in card
+    assert 'id="archivo"' in page
+    assert 'id="texto"' in page
 
 
 def test_llm_failure(client: TestClient) -> None:
@@ -896,7 +1033,11 @@ def test_llm_failure(client: TestClient) -> None:
 
     assert response.status_code == 503
     assert ERROR_MESSAGES[PipelineErrorKind.LLM_FAILURE] in response.text
-    assert 'data-error="fallo_llm"' in response.text
+    card = _error_card(response.text)
+    assert 'data-error="fallo_llm"' in card
+    assert "<h2>No hemos podido explicar la carta</h2>" in card
+    assert "Prueba así" in card
+    assert "Probar con otro archivo" not in card
     _assert_notices(response.text)
     _assert_no_personal_data(response.text)
 
@@ -910,6 +1051,11 @@ def test_scanned_pdf(client: TestClient) -> None:
 
     assert response.status_code == 422
     assert ERROR_MESSAGES[PipelineErrorKind.SCANNED_PDF] in response.text
+    card = _error_card(response.text)
+    assert 'data-error="pdf_escaneado"' in card
+    assert "<h2>No podemos leer esta carta</h2>" in card
+    assert "sede electrónica o la DEHú" in card
+    _assert_form_buttons(card, response.text)
     assert llm.calls == []
 
 
@@ -981,7 +1127,7 @@ def test_rate_limit_per_ip(client: TestClient) -> None:
 
     assert rejected.status_code == fragment.status_code == 429
     assert 0 < int(rejected.headers["Retry-After"]) <= 3600
-    assert "Has enviado muchas cartas seguidas" in rejected.text
+    assert "Has enviado muchas cartas seguidas" in _error_card(rejected.text)
     assert "<html" in rejected.text
     assert "<html" not in fragment.text
     assert len(llm.calls) == calls
@@ -1307,9 +1453,45 @@ def test_content_security_policy_is_not_relaxed() -> None:
     ]
 
 
-def test_page_has_nothing_the_content_security_policy_blocks(client: TestClient) -> None:
+def _review_page(client: TestClient) -> str:
+    explanation = EXPLANATION.model_copy(
+        update={
+            "verdict": Verdict(action=VerdictAction.REVIEW, sentence="Revisa.", quote=PAY_QUOTE)
+        }
+    )
+    _use(FakeLLMClient({Classification: SANCTION, Explanation: explanation}))
+    return client.post("/explicar", data={"texto": LETTER}).text
+
+
+def _unsupported_page(client: TestClient) -> str:
+    _use(FakeLLMClient({Classification: UNSUPPORTED}))
+    return client.post("/explicar", data={"texto": UNSUPPORTED_LETTER}).text
+
+
+def _scanned_page(client: TestClient) -> str:
     _fake()
-    html = client.post("/explicar", data={"texto": LETTER}).text
+    files = {"archivo": ("carta.pdf", make_image_pdf(), "application/pdf")}
+    return client.post("/explicar", files=files).text
+
+
+def _supported_page(client: TestClient) -> str:
+    _fake()
+    return client.post("/explicar", data={"texto": LETTER}).text
+
+
+def _notice_page(client: TestClient) -> str:
+    return client.post("/explicar", data={}).text
+
+
+@pytest.mark.parametrize(
+    "page",
+    [_supported_page, _review_page, _unsupported_page, _scanned_page, _notice_page],
+    ids=["supported", "review", "unsupported", "scanned", "notice"],
+)
+def test_page_has_nothing_the_content_security_policy_blocks(
+    client: TestClient, page: Callable[[TestClient], str]
+) -> None:
+    html = page(client)
 
     assert "unsafe" not in SECURITY_HEADERS["Content-Security-Policy"]
     assert "hx-on" not in html

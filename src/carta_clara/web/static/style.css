@@ -239,8 +239,22 @@ main { flex: 1; width: 100%; }
 /* Form and waiting screen only. */
 .card-floating { border-radius: var(--r-veredicto); box-shadow: var(--sombra-flotante); }
 
-.card-error { background: var(--vencido-fondo); border-color: var(--vencido); }
-.card-error h2 { color: var(--vencido-texto); }
+/* Errors and notices: the floating card of the mock-up. Grey, not red: verdict colours are
+   for verdicts only. */
+.error-card { display: flex; flex-direction: column; gap: var(--e-4); padding: var(--e-6); }
+.error-card > * { margin: 0; }
+.error-card h2 { font-size: 1.875rem; font-weight: 700; letter-spacing: -.01em; }
+.error-icon { flex: none; width: 56px; height: 56px; }
+.error-icon-sheet { fill: var(--revisar-fondo); stroke: var(--borde-campo); }
+.error-icon-lines { stroke: var(--borde-fuerte); }
+.error-icon-seal { fill: var(--blanco); stroke: var(--revisar); }
+.error-icon-cross { stroke: var(--revisar); }
+.error-message { color: var(--texto-2); }
+.tips { padding: var(--e-4) var(--e-5); background: var(--fondo); border-radius: var(--r-control); }
+.tips-title { margin: 0 0 var(--e-2); font-size: .9375rem; font-weight: 600; }
+.tips ul { display: grid; gap: var(--e-2); margin: 0; padding-left: var(--e-5); font-size: .9375rem; color: var(--texto-2); }
+.error-actions { display: flex; flex-wrap: wrap; gap: var(--e-3); }
+.error-note { font-size: .8125rem; color: var(--texto-3); }
 
 /* --- Badges --------------------------------------------------------------------------------- */
 .badge {
@@ -585,15 +599,7 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .result { max-width: var(--ancho-resultado); margin: 0 auto; padding-inline: var(--e-5); }
 .result > :last-child { margin-bottom: var(--e-8); }
 
-.verdict { border-radius: var(--r-veredicto); }
-.verdict h2 { font-size: var(--t-veredicto); font-weight: 700; letter-spacing: -.02em; }
 .verdict-sentence { margin: 0; font-size: 1.125rem; }
-.verdict-si { background: var(--si-fondo); border-color: var(--si); }
-.verdict-si h2 { color: var(--si-texto); }
-.verdict-no { background: var(--no-fondo); border-color: var(--no); }
-.verdict-no h2 { color: var(--no-texto); }
-.verdict-revisar { background: var(--revisar-fondo); border-color: var(--revisar); }
-.verdict-revisar h2 { color: var(--revisar-texto); }
 
 /* Verdicts `si` and `no`: head and body look like one card. The head is apart so that on mobile
    it can stay at the top of the screen (sticky only works within its parent, the article). */
@@ -630,8 +636,10 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .verdict-body .verdict-sentence { font-size: 1.25rem; line-height: 1.5; }
 .verdict-head.verdict-si, .verdict-body.verdict-si { color: var(--si-texto); background: var(--si-fondo); border-color: var(--si); }
 .verdict-head.verdict-no, .verdict-body.verdict-no { color: var(--no-texto); background: var(--no-fondo); border-color: var(--no); }
+.verdict-head.verdict-revisar, .verdict-body.verdict-revisar { color: var(--revisar-texto); background: var(--revisar-fondo); border-color: var(--revisar); }
 .verdict-si .verdict-icon { color: var(--si); }
 .verdict-no .verdict-icon { color: var(--no); }
+.verdict-revisar .verdict-icon { color: var(--revisar); }
 .verdict-body .verdict-sentence { color: var(--tinta); }
 
 .key-figures {
@@ -657,6 +665,12 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
+
+/* Verdict `revisar`: what we know, and fixed steps. */
+.known-list { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; }
+.known-list li { display: flex; align-items: flex-start; gap: var(--e-3); }
+.known-icon { flex: none; margin-top: 2px; color: var(--acento); }
+.review-steps { display: grid; gap: var(--e-3); margin: 0; padding-left: var(--e-5); color: var(--texto-2); }
 
 .result-section { margin-bottom: var(--e-5); }
 .section-head {
@@ -747,6 +761,11 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   .key-figures .card { padding: var(--e-4); }
   .key-value { font-size: 1.5rem; }
   .option-card { gap: var(--e-2); }
+  .error-card { padding: var(--e-5); }
+  .error-card h2 { font-size: 1.5rem; }
+  .error-icon { width: 44px; height: 44px; }
+  .tips { padding: var(--e-3) var(--e-4); }
+  .error-actions .btn { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

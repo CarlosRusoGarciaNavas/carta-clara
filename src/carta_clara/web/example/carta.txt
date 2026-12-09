@@ -1,0 +1,44 @@
+AYUNTAMIENTO DE VILLANUEVA DEL EJEMPLO
+Policía Local · Unidad de Sanciones de Tráfico
+Plaza Mayor, 1 · Villanueva del Ejemplo
+
+NOTIFICACIÓN DE DENUNCIA
+
+Destinatario: [NOMBRE_1]
+NIF: [DNI_1]
+Domicilio: [DIRECCION_1]
+
+Número de expediente: [EXPEDIENTE_1]
+
+DATOS DE LA DENUNCIA
+Fecha y hora: 12/02/2027, 09:40
+Lugar: Avenida de los Almendros, sentido centro urbano
+Vehículo: turismo, matrícula [MATRICULA_1]
+Hecho denunciado: circular a 48 km/h, teniendo limitada la velocidad a 30 km/h. Velocidad captada por cinemómetro fijo debidamente verificado.
+Precepto infringido: artículo 50 del Reglamento General de Circulación.
+Calificación: grave.
+Importe de la multa: 100,00 €
+Puntos a detraer del permiso de conducción: 0
+
+Se le notifica la denuncia arriba indicada, de la que se le considera responsable como titular del vehículo, conforme a lo dispuesto en el texto refundido de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial (TRLSV).
+
+PAGO DE LA MULTA
+Si abona la multa en el plazo de veinte días naturales contados desde el día siguiente al de esta notificación, el importe se reducirá en un 50 %. El pago con reducción implica la renuncia a formular alegaciones y la terminación del procedimiento, conforme al artículo 94 TRLSV.
+
+Plazo de pago: CON DESCUENTO | Fecha límite: 15/03/2027 | Importe total: 50,00 €
+Plazo de pago: SIN DESCUENTO | Fecha límite: 14/04/2027 | Importe total: 100,00 €
+
+ALEGACIONES
+Caso de disconformidad con la denuncia, dispone de un plazo de veinte días naturales, contados desde el día siguiente al de esta notificación, para formular las alegaciones que estime convenientes y proponer las pruebas que considere oportunas.
+
+IDENTIFICACIÓN DEL CONDUCTOR
+Si usted no era el conductor del vehículo en el momento de la infracción, deberá identificarlo en el plazo de veinte días naturales. El incumplimiento de esta obligación sin causa justificada constituye una infracción muy grave.
+
+Si no se formulan alegaciones ni se abona el importe de la multa en el plazo indicado, la denuncia surtirá efecto de acto resolutorio del procedimiento sancionador, conforme al artículo 95.4 TRLSV.
+
+LUGARES DE PAGO Y PRESENTACIÓN
+El pago puede realizarse en la sede electrónica del Ayuntamiento de Villanueva del Ejemplo o en cualquier oficina de las entidades bancarias colaboradoras, presentando este documento.
+Las alegaciones y la identificación del conductor pueden presentarse en el Registro General del Ayuntamiento o en su sede electrónica.
+
+Villanueva del Ejemplo, a 18 de febrero de 2027
+EL JEFE DE LA UNIDAD DE SANCIONES

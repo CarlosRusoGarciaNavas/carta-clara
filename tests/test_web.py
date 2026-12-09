@@ -331,14 +331,18 @@ def test_illustration_is_invented_and_never_next_to_a_result(client: TestClient)
 
 
 def test_home_does_not_promise_what_the_app_does_not_do(client: TestClient) -> None:
-    """The example letter (#69) changes this test when it arrives."""
     html = client.get("/").text
 
     # Dragging needs JavaScript: the only text that offers it is hidden until the script runs.
     assert re.findall(r"<[^>]*>[^<]*\barrastra\b", html, re.IGNORECASE) == [
         '<span id="archivo-arrastrar" hidden>Arrastra'
     ]
-    assert "carta de ejemplo" not in html.lower()
+    # The example letter (#69) is offered only through a plain link to its page.
+    assert re.findall(r"<a [^>]*>[^<]*carta de ejemplo", html, re.IGNORECASE) == [
+        '<a class="example-link" href="/ejemplo#resultado">¿No tienes una a mano? Prueba con una'
+        " carta de ejemplo"
+    ]
+    assert client.get("/ejemplo").status_code == 200
     # Personal data is replaced, not deleted.
     assert not re.search(r"borra|elimina", html.lower())
 

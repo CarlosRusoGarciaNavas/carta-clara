@@ -2,6 +2,10 @@
 {% if notice is defined %}
   {{ error_card(notice.title, notice.message) }}
 {% elif result.status == "soportado" %}
+  {% if example %}
+  {#- The example letter (#69): its answer is precomputed and its dates are invented. -#}
+  <p class="example-banner" role="note"><span><strong>Carta de ejemplo.</strong> Una multa inventada de un ayuntamiento ficticio, para que veas cómo funciona.</span> <a href="/">Explicar mi carta <span aria-hidden="true">→</span></a></p>
+  {% endif %}
   {% include "_soportado.html" %}
 {% elif result.status == "no_soportado" %}
   {{ error_card(

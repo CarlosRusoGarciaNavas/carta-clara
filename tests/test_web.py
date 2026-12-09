@@ -6,6 +6,7 @@ Every letter below is invented: no real person's data.
 
 import base64
 import hashlib
+import html as html_module
 import json
 import logging
 import re
@@ -23,7 +24,7 @@ from pdf_factory import make_expanding_pdf, make_image_pdf, make_slow_pdf, make_
 from carta_clara.ingest import DEFAULT_LIMITS, IngestLimits, _pdf_turn
 from carta_clara.llm import FakeLLMClient, LLMError
 from carta_clara.ner import build_analyzer
-from carta_clara.pipeline import ERROR_MESSAGES, explain
+from carta_clara.pipeline import ERROR_MESSAGES, explain_with_text
 from carta_clara.schemas import (
     Appeal,
     Channel,
@@ -40,7 +41,15 @@ from carta_clara.schemas import (
     VerifiedExplanation,
     VerifiedVerdict,
 )
-from carta_clara.web.app import INPUT_ERROR_MESSAGE, app, get_llm, hide_markers, templates
+from carta_clara.web.app import (
+    INPUT_ERROR_MESSAGE,
+    app,
+    get_llm,
+    hide_markers,
+    letter_view,
+    shown_quotes,
+    templates,
+)
 from carta_clara.web.protection import (
     BODY_TOO_LARGE,
     DAILY_LIMIT_ENV,
@@ -429,6 +438,8 @@ def _contrast(first: str, second: str) -> float:
         ("no-texto", "no-fondo", 4.5),
         ("revisar-texto", "revisar-fondo", 4.5),
         ("vencido-texto", "blanco vencido-fondo", 4.5),
+        # A quote marked in the letter, and the one just opened.
+        ("texto-2", "resalte resalte-fuerte", 4.5),
         # Not text: the border that shows where a field is.
         ("borde-campo", "blanco", 3),
         # Not text: the focus ring, on every background it can appear on.
@@ -686,6 +697,13 @@ def test_only_the_action_of_an_option_is_bold(description: str, html: str) -> No
         assert f'<p class="option-description">{html}</p>' in page
 
 
+def _explanation(html: str) -> str:
+    """The result without the anonymized letter of «Ver en la carta», which follows it."""
+    start = html.index('<article class="explanation">')
+    letter = html.find('data-section="tu-carta"', start)
+    return html[start : letter if letter != -1 else html.index("</article>", start)]
+
+
 def _section(html: str, name: str) -> str:
     """The HTML of the block marked `data-section="name"`, up to the next marked block."""
     start = html.index(f'data-section="{name}"')
@@ -791,6 +809,214 @@ def test_slots_for_later_actions_are_empty() -> None:
     assert "<button" not in html
     assert "<a " not in html
     assert "Ver en la carta" not in html
+
+
+# --- «Ver en la carta» (#108) -----------------------------------------------------------------
+
+LETTER_LINK = re.compile(r'<a class="letter-link" href="#(cita-\d+)" data-letter-quote="\1"')
+
+
+def _letter(html: str) -> str:
+    """The anonymized letter shown in «Ver en la carta»."""
+    start = html.index('<div class="letter-text" id="carta-texto">')
+    return html[start : html.index("</div>", start)]
+
+
+def _letter_as_text(html: str) -> str:
+    """The letter as plain text: markers back in brackets, tags removed, entities decoded."""
+    letter = re.sub(r'<span class="letter-marker">([A-Z]+_\d+)</span>', r"[\1]", _letter(html))
+    letter = re.sub(r"<[^>]+>", "", letter.split(">", 1)[1])
+    return html_module.unescape(letter)
+
+
+def test_each_quote_links_to_its_place_in_the_letter(client: TestClient) -> None:
+    _fake()
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    anchors = LETTER_LINK.findall(html)
+    # Every quote shown has its link (the dropped one has neither quote nor link).
+    assert len(anchors) == html.count("<details") == 6
+    letter = _letter(html)
+    for anchor in set(anchors):
+        assert letter.count(f'id="{anchor}"') == 1
+        assert re.search(rf'<mark class="letter-hit" data-quotes="[^"]*\b{anchor}\b', letter)
+    # The verdict and the first option cite the same sentence: one place, one anchor.
+    assert anchors.count("cita-1") == 2
+    assert 'Ver en la carta<span class="visually-hidden"> la cita sobre el veredicto' in html
+    assert FALSE_QUOTE not in html
+
+
+@pytest.mark.parametrize("source", ["texto", "archivo"])
+def test_letter_is_the_anonymized_text_sent_to_the_model(client: TestClient, source: str) -> None:
+    llm = _fake()
+    if source == "texto":
+        response = client.post("/explicar", data={"texto": LETTER})
+    else:
+        pdf = make_text_pdf([LETTER_LINES])
+        response = client.post("/explicar", files={"archivo": ("c.pdf", pdf, "application/pdf")})
+
+    html = response.text
+    _assert_no_personal_data(html)
+    letter = _letter(html)
+    for label in ("NOMBRE_1", "DNI_1", "MATRICULA_1"):
+        assert f'<span class="letter-marker">{label}</span>' in letter
+    # The text the model received (the classification gets it bare), not the original. That
+    # it is the very same text is proved in `test_pipeline.py`.
+    shown = _letter_as_text(html)
+    assert [c.text_length for c in llm.calls if c.schema is Classification] == [len(shown)]
+    assert "Hecho denunciado: estacionar en zona prohibida." in shown
+
+
+def test_letter_text_is_escaped() -> None:
+    text = 'Aviso <script>alert("x")</script> & [NOMBRE_1] <b>debe</b> pagar 90 euros.'
+
+    view = letter_view(text, ["[NOMBRE_1] <b>debe</b> pagar 90 euros"])
+
+    assert view is not None
+    assert "<script>" not in view.html
+    assert "&lt;script&gt;" in view.html
+    assert "&lt;b&gt;debe&lt;/b&gt;" in view.html
+    assert '<span class="letter-marker">NOMBRE_1</span>' in view.html
+
+
+def test_overlapping_quotes_share_the_marked_stretch() -> None:
+    text = "Puede pagar 45 euros en veinte días naturales desde hoy."
+    whole, part = "Puede pagar 45 euros en veinte días naturales", "45 euros en veinte días"
+
+    view = letter_view(text, [whole, part])
+
+    assert view is not None
+    assert view.anchors == {whole: "cita-1", part: "cita-2"}
+    assert str(view.html) == (
+        '<span class="letter-anchor" id="cita-1"></span>'
+        '<mark class="letter-hit" data-quotes="cita-1">Puede pagar </mark>'
+        '<span class="letter-anchor" id="cita-2"></span>'
+        '<mark class="letter-hit" data-quotes="cita-1 cita-2">45 euros en veinte días</mark>'
+        '<mark class="letter-hit" data-quotes="cita-1"> naturales</mark> desde hoy.'
+    )
+
+
+def test_a_quote_never_cuts_a_marker() -> None:
+    # Marker-aware edges: the mark takes the whole label, never half of it.
+    view = letter_view("Titular: [NOMBRE_12] con DNI [DNI_1].", ["[NOMBRE_12] con DNI"])
+
+    assert view is not None
+    mark = '<mark class="letter-hit" data-quotes="cita-1">'
+    assert f'{mark}<span class="letter-marker">NOMBRE_12</span> con DNI</mark>' in view.html
+
+
+def test_no_letter_view_without_a_located_quote() -> None:
+    assert letter_view("Texto de la carta.", ["Una frase que no está"]) is None
+    assert letter_view("Texto de la carta.", []) is None
+
+
+def test_quotes_of_the_page_in_the_order_shown() -> None:
+    explanation = VerifiedExplanation(
+        verdict=VerifiedVerdict(action=VerdictAction.YES, sentence="Sí.", quote=PAY_QUOTE),
+        what_it_is="Una multa.",
+        options=EXPLANATION.options[:2],
+        amount=EXPLANATION.amount,
+        where=EXPLANATION.where,
+        appeals=EXPLANATION.appeals,
+    )
+
+    assert shown_quotes(explanation) == [
+        PAY_QUOTE,
+        "Importe de la multa: 90 euros",
+        ALLEGATIONS_QUOTE,
+        WHERE_QUOTE,
+        APPEAL_QUOTE,
+    ]
+    assert shown_quotes(_review()) == []
+
+
+def test_no_letter_where_no_quote_is_shown(client: TestClient) -> None:
+    review = EXPLANATION.model_copy(
+        update={"verdict": EXPLANATION.verdict.model_copy(update={"quote": FALSE_QUOTE})}
+    )
+    pages = []
+    _use(FakeLLMClient({Classification: SANCTION, Explanation: review}))
+    pages.append(client.post("/explicar", data={"texto": LETTER}).text)
+    _use(FakeLLMClient({Classification: UNSUPPORTED}))
+    pages.append(client.post("/explicar", data={"texto": UNSUPPORTED_LETTER}).text)
+    _use(FakeLLMClient({}, error=LLMError("refusal")))
+    pages.append(client.post("/explicar", data={"texto": LETTER}).text)
+
+    for html in pages:
+        for absent in ("tu-carta", "carta-dialogo", "Ver en la carta", "letter-marker"):
+            assert absent not in html
+        assert "estacionar en zona prohibida" not in html
+
+
+def test_letter_is_never_logged(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    _fake()
+    caplog.set_level(logging.DEBUG)
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    assert "estacionar en zona prohibida" in _letter_as_text(html)
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    for line in [*LETTER_LINES[5:], "NOMBRE_1", "letter-hit"]:
+        assert line not in logged
+
+
+def test_letter_dialog_is_a_labelled_native_dialog(client: TestClient) -> None:
+    _fake()
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    dialog = html[html.index("<dialog") : html.index("</dialog>")]
+    assert 'aria-labelledby="carta-dialogo-titulo"' in dialog
+    assert 'id="carta-dialogo-titulo"' in dialog
+    assert '<button type="button" class="icon-button" data-letter-close aria-label="Cerrar">' in (
+        dialog
+    )
+    assert "Frase encontrada en tu carta" in dialog
+    # Closed and empty: the text is in the section until the script moves it.
+    assert "<dialog " in html and " open" not in dialog.split(">", 1)[0]
+    assert "carta-texto" not in dialog
+    # Without JavaScript the links lead to the letter, at the end of the result.
+    assert html.index('data-section="aviso"') < html.index('data-section="tu-carta"')
+
+
+def test_result_has_no_inline_styles_or_scripts(client: TestClient) -> None:
+    _fake()
+
+    response = client.post("/explicar", data={"texto": LETTER})
+
+    html = response.text
+    assert " style=" not in html
+    assert not re.search(r"\son[a-z]+=", html)
+    assert not re.search(r"<script(?![^>]*\ssrc=)", html)
+    csp = "Content-Security-Policy"
+    assert response.headers[csp] == SECURITY_HEADERS[csp]
+
+
+def test_letter_script_opens_the_dialog_and_returns_the_focus(client: TestClient) -> None:
+    page = client.get("/").text
+    script = client.get("/static/letter.js")
+
+    assert '<script src="/static/letter.js" defer></script>' in page
+    assert script.status_code == 200
+    js = script.text
+    assert "showModal()" in js
+    # Escape closes a modal dialog natively; every way of closing ends in `close`.
+    assert 'addEventListener(\n    "close"' in js
+    assert "opener.focus()" in js
+    assert "scrollIntoView" in js
+    for forbidden in ("fetch", "XMLHttpRequest", "localStorage", "innerHTML"):
+        assert forbidden not in js
+
+
+def test_letter_panel_styles(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    assert ".letter-dialog::backdrop" in css
+    assert "width: min(560px, 100%);" in css
+    assert ".letter-text {\n  padding: var(--e-6);\n  font-family: var(--fuente-cita);" in css
+    mobile = css[css.index("@media (max-width: 640px) {\n  .site-header-inner") :]
+    assert ".letter-dialog { width: 100%; }" in mobile
 
 
 def test_verdict_head_stays_at_the_top_on_mobile(client: TestClient) -> None:
@@ -941,9 +1167,12 @@ def test_case_01_shows_a_choice_between_equal_options(client: TestClient) -> Non
     assert "Importe Multa: 100,00€" in figures
     assert "Fecha límite: 23/05/2026" in html
     assert "Primera fecha límite" not in html
-    # The access credentials of the letter are never shown.
-    assert "Contraseña" not in html
-    assert "CONTRASENA" not in html
+    # The access credentials of the letter are never quoted; the anonymized letter shows only
+    # their marker.
+    explanation = _explanation(html)
+    assert "Contraseña" not in explanation
+    assert "CONTRASENA" not in explanation
+    assert '<span class="letter-marker">CONTRASENA_1</span>' in _letter(html)
     assert "Recursos" not in html
     _assert_notices(html)
     assert FIXED_NOTICE in html
@@ -967,8 +1196,7 @@ def test_case_02_says_nothing_to_do_and_appeals_are_optional(client: TestClient)
     assert "error informático" in html
     # No amount to pay and no options: the "100€" of page 1 is not a figure of this result.
     assert 'data-section="datos-clave"' not in html
-    result = html[html.index('<article class="explanation">') : html.index("</article>")]
-    assert "100" not in result
+    assert "100" not in _explanation(html)
     assert "Qué puedes hacer" not in html
     # "Un mes" and "dos meses" only as optional appeals.
     optional = _section(html, "recursos")
@@ -1266,7 +1494,9 @@ def test_malicious_pdf_is_rejected_and_the_app_keeps_working(
     caplog.set_level(logging.INFO, logger="carta_clara")
 
     with monkeypatch.context() as patch:
-        patch.setattr("carta_clara.web.app.explain", partial(explain, limits=limits))
+        patch.setattr(
+            "carta_clara.web.app.explain_with_text", partial(explain_with_text, limits=limits)
+        )
         response = client.post(
             "/explicar", files={"archivo": ("c.pdf", make_pdf(), "application/pdf")}
         )
@@ -1287,7 +1517,9 @@ def test_malicious_pdf_is_rejected_and_the_app_keeps_working(
 def test_busy_server(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     llm = _fake()
     limits = IngestLimits(max_pdf_seconds=0.05)
-    monkeypatch.setattr("carta_clara.web.app.explain", partial(explain, limits=limits))
+    monkeypatch.setattr(
+        "carta_clara.web.app.explain_with_text", partial(explain_with_text, limits=limits)
+    )
 
     with _pdf_turn:
         pdf = make_text_pdf([LETTER_LINES])

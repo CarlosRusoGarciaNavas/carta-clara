@@ -9,13 +9,15 @@ import re
 
 import pytest
 from pdf_factory import make_image_pdf, make_text_pdf
+from pydantic import BaseModel
 
 import carta_clara.pipeline as pipeline_module
+from carta_clara.anonymize import assert_clean
 from carta_clara.classify import UNSUPPORTED_BASE
 from carta_clara.ingest import IngestLimits
 from carta_clara.llm import FakeLLMClient, LLMError, ModelTier
 from carta_clara.ner import build_analyzer
-from carta_clara.pipeline import ERROR_MESSAGES, explain
+from carta_clara.pipeline import ERROR_MESSAGES, explain, explain_with_text
 from carta_clara.schemas import (
     AnonymizedDocument,
     Appeal,
@@ -401,3 +403,77 @@ def test_do_nothing_outside_a_complaint_is_removed_and_traced() -> None:
 
 def test_every_error_kind_has_a_message() -> None:
     assert set(ERROR_MESSAGES) == set(PipelineErrorKind)
+
+
+# --- The anonymized text for «Ver en la carta» (#108) ----------------------------------------
+
+
+class _RecordingLLM:
+    """A `FakeLLMClient` that also keeps the text of every call, to compare it in a test."""
+
+    def __init__(self, fake: FakeLLMClient) -> None:
+        self.fake = fake
+        self.texts: list[str] = []
+
+    def model_for(self, tier: ModelTier) -> str:
+        return self.fake.model_for(tier)
+
+    def structured[T: BaseModel](
+        self, *, prompt: str, text: str, schema: type[T], tier: ModelTier
+    ) -> T:
+        self.texts.append(text)
+        return self.fake.structured(prompt=prompt, text=text, schema=schema, tier=tier)
+
+
+@pytest.mark.parametrize("source", ["text", "pdf"])
+def test_text_is_the_one_checked_and_sent_to_the_model(source: str) -> None:
+    llm = _RecordingLLM(FakeLLMClient({Classification: COMPLAINT, Explanation: _explanation()}))
+    letter = COMPLAINT_LETTER if source == "text" else make_text_pdf([COMPLAINT_LETTER.split("\n")])
+
+    result, text = explain_with_text(letter, llm)
+
+    assert isinstance(result, SupportedResult)
+    assert text is not None
+    # The very object the classification received, not a recomputed copy; the extraction
+    # received it inside its input.
+    classified, extracted = llm.texts
+    assert text is classified
+    assert text in extracted
+    assert_clean(text)
+    assert "[NOMBRE_1]" in text
+    assert not [value for value in PERSONAL_DATA if value in text]
+
+
+def test_text_only_for_a_supported_letter() -> None:
+    unsupported = FakeLLMClient({Classification: UNSUPPORTED})
+    failing = FakeLLMClient({}, error=LLMError("refusal"))
+
+    assert explain_with_text(UNSUPPORTED_LETTER, unsupported)[1] is None
+    assert explain_with_text(COMPLAINT_LETTER, failing)[1] is None
+    assert explain_with_text("   ", failing)[1] is None
+
+
+def test_text_is_neither_in_the_result_nor_logged(caplog: pytest.LogCaptureFixture) -> None:
+    responses = {Classification: COMPLAINT, Explanation: _explanation()}
+
+    with caplog.at_level(logging.DEBUG):
+        result, text = explain_with_text(COMPLAINT_LETTER, FakeLLMClient(responses))
+
+    assert text is not None
+    # The result holds its quotes (and the issuer), nothing else of the letter.
+    dumped = result.model_dump_json()
+    assert text not in dumped
+    unquoted = ["Hecho denunciado: estacionar", "Interesado: [NOMBRE_1]", "[MATRICULA_1]"]
+    assert all(line in text for line in unquoted)
+    assert not [line for line in unquoted if line in dumped]
+    # Trace and logs (every logger): no word of the letter, no marker. The trace does count
+    # markers per category ("NOMBRE": 1), so the words of the markers are left out.
+    words = _letter_words(re.sub(r"\[[A-Z]+_\d+\]", " ", text))
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    for output in (result.trace.model_dump_json().lower(), logged.lower()):
+        assert not [word for word in words if word in output]
+        assert "nombre_1" not in output
+    # `explain` gives the same result, without the text.
+    assert explain(COMPLAINT_LETTER, FakeLLMClient(responses)).model_dump(
+        exclude={"trace"}
+    ) == result.model_dump(exclude={"trace"})

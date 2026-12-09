@@ -38,6 +38,10 @@
   --vencido-fondo: #FDECEC;
   --vencido-texto: #8C1D13;
 
+  /* Highlighter for a quote inside the letter («Ver en la carta»): not a verdict colour. */
+  --resalte: #FDE7C2;
+  --resalte-fuerte: #FBD38D;
+
   --fuente-titulo: "Space Grotesk", system-ui, sans-serif;
   --fuente-texto: "Inter", system-ui, sans-serif;
   --fuente-cita: Georgia, "Times New Roman", serif;
@@ -712,6 +716,105 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .deadline span { font-weight: 600; }
 .plain { margin: 0; padding: 0; list-style: none; }
 
+/* --- «Ver en la carta»: the anonymized letter, with the quotes marked (#108) ------------------ */
+.quote-actions { margin: 0 0 var(--e-4); font-size: var(--t-secundario); font-weight: 600; }
+.letter-link { display: inline-block; padding-block: var(--e-1); }
+.letter-text {
+  padding: var(--e-6);
+  font-family: var(--fuente-cita);
+  font-size: var(--t-cita);
+  line-height: 1.8;
+  color: var(--texto-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+.letter-marker {
+  padding: 0 var(--e-1);
+  font-family: var(--fuente-texto);
+  font-size: .8em;
+  color: var(--texto-3);
+  background: var(--revisar-fondo);
+  border-radius: 4px;
+}
+.letter-hit {
+  color: inherit;
+  background: var(--resalte);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--resalte);
+}
+.letter-hit.is-current, .letter-anchor:target + .letter-hit {
+  background: var(--resalte-fuerte);
+  box-shadow: 0 0 0 3px var(--resalte-fuerte);
+}
+.letter-hit.is-current { animation: letter-flash 1.2s .35s ease-out both; }
+.letter-anchor { scroll-margin-top: var(--e-8); }
+.letter-note { margin: var(--e-4) 0 0; font-size: var(--t-secundario); line-height: 1.5; color: var(--texto-3); }
+
+/* The side panel. Only exists with JavaScript (`letter.js` opens it with `showModal`). */
+.letter-dialog {
+  width: min(560px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--tinta);
+  background: var(--blanco);
+  border: 0;
+  box-shadow: -24px 0 48px rgba(15, 27, 45, .18);
+}
+.letter-dialog[open] { animation: letter-slide .35s ease-out both; }
+.letter-dialog::backdrop { background: rgba(15, 27, 45, .28); }
+.letter-dialog-inner { display: flex; flex-direction: column; height: 100%; }
+.letter-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-4);
+  padding: var(--e-5) var(--e-6);
+  border-bottom: 1px solid var(--borde);
+}
+.letter-dialog-title { margin: 0 0 var(--e-1); font-size: var(--t-tarjeta); font-weight: 600; }
+.letter-dialog-about { margin: 0; font-size: var(--t-secundario); color: var(--texto-3); }
+.letter-dialog-about:empty { display: none; }
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  color: var(--tinta);
+  background: var(--blanco);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.icon-button:hover { border-color: var(--borde-campo); }
+.letter-found {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin: 0;
+  padding: var(--e-3) var(--e-6);
+  font-size: var(--t-secundario);
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--acento-suave);
+  border-bottom: 1px solid var(--borde);
+}
+.letter-found svg { flex: none; }
+.letter-found-disc { fill: var(--acento); }
+.letter-found-mark { stroke: var(--blanco); }
+.letter-dialog-body { flex: 1; overflow: auto; padding: var(--e-6); background: var(--fondo); }
+@keyframes letter-slide { from { transform: translateX(40px); opacity: 0; } }
+@keyframes letter-flash { from { background: var(--resalte); } }
+
 /* --- Narrow screens and reduced motion ----------------------------------------------------------- */
 /* Tablets: the two-column blocks of the home page do not fit. */
 @media (max-width: 960px) {
@@ -766,6 +869,10 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   .error-icon { width: 44px; height: 44px; }
   .tips { padding: var(--e-3) var(--e-4); }
   .error-actions .btn { width: 100%; }
+  .letter-text { padding: var(--e-4); font-size: .875rem; }
+  .letter-dialog { width: 100%; }
+  .letter-dialog-head, .letter-found { padding-inline: var(--e-4); }
+  .letter-dialog-body { padding: var(--e-4); }
 }
 
 @media (prefers-reduced-motion: reduce) {

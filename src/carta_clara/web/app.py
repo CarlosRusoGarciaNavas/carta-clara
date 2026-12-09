@@ -12,6 +12,7 @@ import os
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Annotated
@@ -31,8 +32,15 @@ from carta_clara.extract import is_do_nothing
 from carta_clara.ingest import DEFAULT_LIMITS
 from carta_clara.llm import AnthropicClient, LLMClient
 from carta_clara.logs import configure_logging, log_event
-from carta_clara.pipeline import explain
-from carta_clara.schemas import ErrorResult, PipelineErrorKind, Result
+from carta_clara.pipeline import explain_with_text
+from carta_clara.schemas import (
+    ErrorResult,
+    PipelineErrorKind,
+    SupportedResult,
+    VerdictAction,
+    VerifiedExplanation,
+)
+from carta_clara.verify import quote_spans
 from carta_clara.web.protection import (
     BODY_TOO_LARGE,
     MAX_BODY_BYTES,
@@ -156,6 +164,85 @@ def bold_action(description: str) -> Markup:
     return html + Markup(" ") + escape(rest) if rest else html
 
 
+@dataclass(frozen=True)
+class LetterView:
+    """The anonymized letter as shown in «Ver en la carta» (#108), with its quotes marked.
+
+    `anchors` maps each quote that could be located to the id of its place in `html`. Lives
+    only in the context of one response: never stored or logged.
+    """
+
+    html: Markup
+    anchors: dict[str, str]
+
+
+def shown_quotes(explanation: VerifiedExplanation) -> list[str]:
+    """The quotes of the result page, in the order it shows them (`_soportado.html`)."""
+    if explanation.verdict.action is VerdictAction.REVIEW:
+        return []  # The `revisar` view shows nothing from the explanation.
+    quotes = [explanation.verdict.quote] if explanation.verdict.quote else []
+    for value in (explanation.amount, explanation.points):
+        if value is not None:
+            quotes.append(value.quote)
+    for items in (explanation.options, explanation.where, explanation.appeals):
+        quotes.extend(item.quote for item in items)
+    return list(dict.fromkeys(quotes))
+
+
+def _markers_as_labels(text: str) -> Markup:
+    """Escape letter text and show each marker (`[NOMBRE_1]`) as a grey label."""
+    html = Markup()
+    position = 0
+    for marker in MARKER.finditer(text):
+        html += escape(text[position : marker.start()])
+        html += Markup('<span class="letter-marker">{}</span>').format(marker[0][1:-1])
+        position = marker.end()
+    return html + escape(text[position:])
+
+
+def letter_view(text: str, quotes: list[str]) -> LetterView | None:
+    """The letter with every located quote marked, or `None` if none could be located.
+
+    Quotes may overlap (the verdict and an option often cite the same sentence), so the text
+    is cut at every edge of a quote: each piece inside one or more quotes is a `<mark>` that
+    lists them in `data-quotes`, and an empty anchor marks where each quote starts. No edge
+    falls inside a marker.
+    """
+    spans = quote_spans(quotes, text)
+    if not spans:
+        return None
+    anchors = {quote: f"cita-{number}" for number, quote in enumerate(spans, start=1)}
+    markers = [(m.start(), m.end()) for m in MARKER.finditer(text)]
+
+    def outside_markers(position: int, *, forward: bool) -> int:
+        for start, end in markers:
+            if start < position < end:
+                return end if forward else start
+        return position
+
+    located = {
+        anchors[quote]: (
+            outside_markers(start, forward=False),
+            outside_markers(end, forward=True),
+        )
+        for quote, (start, end) in spans.items()
+    }
+    edges = sorted({0, len(text), *(edge for span in located.values() for edge in span)})
+    html = Markup()
+    for start, end in zip(edges, edges[1:], strict=False):
+        for anchor, (begin, _) in located.items():
+            if begin == start:
+                html += Markup('<span class="letter-anchor" id="{}"></span>').format(anchor)
+        inside = [anchor for anchor, (begin, finish) in located.items() if begin <= start < finish]
+        piece = _markers_as_labels(text[start:end])
+        if inside:
+            piece = Markup('<mark class="letter-hit" data-quotes="{}">{}</mark>').format(
+                " ".join(inside), piece
+            )
+        html += piece
+    return LetterView(html=html, anchors=anchors)
+
+
 templates.env.filters["hide_markers"] = hide_markers
 templates.env.filters["bold_action"] = bold_action
 templates.env.tests["do_nothing"] = is_do_nothing
@@ -245,10 +332,13 @@ def explain_letter(
 
     daily: DailyLimiter = request.app.state.daily_limiter
     try:
-        result: Result = explain(source, DailyLimitedLLM(llm, daily))
+        result, anonymized_text = explain_with_text(source, DailyLimitedLLM(llm, daily))
     except DailyLimitReached:
         notice = daily_limit_reached(daily.seconds_to_reset())
         log_event(logger, "request_rejected", status=notice.status)
         return render_notice(request, notice)
     status = ERROR_STATUS[result.error] if isinstance(result, ErrorResult) else 200
-    return _render(request, {"result": result}, status)
+    context: dict[str, object] = {"result": result}
+    if isinstance(result, SupportedResult) and anonymized_text is not None:
+        context["letter"] = letter_view(anonymized_text, shown_quotes(result.explanation))
+    return _render(request, context, status)

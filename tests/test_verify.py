@@ -16,6 +16,7 @@ from carta_clara.verify import (
     figures_in,
     normalize,
     quote_in_text,
+    quote_spans,
     value_in_quote,
     verify,
 )
@@ -746,3 +747,68 @@ def test_long_text_full_of_numbers_is_checked_quickly(word: str) -> None:
     value_in_quote(word.strip(), text)
     quote_in_text(word.strip(), normalize(text))
     assert time.perf_counter() - start < 2
+
+
+# --- Where a quote is, for «Ver en la carta» (#108) -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("quote", "text", "found"),
+    [
+        # Case, accents and whitespace (a line break included) are ignored.
+        (
+            "plazo de VEINTE DIAS",
+            "En el plazo   de veinte\n días naturales.",
+            "plazo   de veinte\n días",
+        ),
+        # A word hyphenated across a line, and a compound split at its hyphen.
+        (
+            "recurso contencioso-administrativo",
+            "un recurso contencioso-\nadministrativo ante",
+            "recurso contencioso-\nadministrativo",
+        ),
+        ('dice "hola"', "él dice «hola» y", "dice «hola»"),
+        ("Notificación", "  NOTIFICACION de denuncia", "NOTIFICACION"),
+        ("[NOMBRE_1] debe pagar", "Sr. [NOMBRE_1] debe pagar 100 €", "[NOMBRE_1] debe pagar"),
+        # Characters that expand when normalized.
+        ("Straße", "die STRASSE hier", "STRASSE"),
+        ("fin", "el ﬁn del texto", "ﬁn"),
+    ],
+)
+def test_quote_spans_map_back_to_the_letter(quote: str, text: str, found: str) -> None:
+    start, end = quote_spans([quote], text)[quote]
+
+    assert text[start:end] == found
+
+
+def test_quote_spans_give_the_occurrence_verification_accepts() -> None:
+    text = "NO se prosiga el procedimiento. Después, se prosiga el procedimiento hoy."
+    quote = "se prosiga el procedimiento"
+
+    start, _ = quote_spans([quote], text)[quote]
+
+    # Not the one right after the negation, which verification rejects.
+    assert start == text.index(quote, 10)
+
+
+def test_quote_spans_leave_out_quotes_that_are_not_there() -> None:
+    text = "Puede pagar 100 € en veinte días."
+
+    spans = quote_spans(["no está", "veinte días", "00 € en"], text)
+
+    assert spans == {"veinte días": (21, 32)}
+
+
+def test_quote_spans_agree_with_verification_on_the_sample_letter() -> None:
+    quotes = [
+        "Podrá abonarla con el 50% de bonificación en el plazo de 20 días naturales",
+        'en el plazo de veinte días naturales en el "Registro del Ayuntamiento"',
+        "SANCIÓN: 100 €",
+        "no figura en la carta",
+    ]
+
+    spans = quote_spans(quotes, SOURCE)
+
+    assert set(spans) == {quote for quote in quotes if quote_in_text(quote, normalize(SOURCE))}
+    for quote, (start, end) in spans.items():
+        assert normalize(SOURCE[start:end]) == normalize(quote)

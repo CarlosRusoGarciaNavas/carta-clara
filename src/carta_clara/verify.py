@@ -12,6 +12,7 @@ null decimals are ignored ("100,00 €" ≡ "100 €"). "45 euros" is the same f
 
 import re
 import unicodedata
+from collections.abc import Iterable
 from typing import Protocol, TypeVar
 
 from carta_clara.schemas import (
@@ -224,8 +225,13 @@ def _contains(text: str, needle: str, *, reject_after_negation: bool) -> bool:
     is not in "ciento veinte euros", nor "100 €" in "1.100 €" or "1 100 €". Null
     decimals can be left out ("100" is in "100,00 €").
     """
+    return _find(text, needle, reject_after_negation=reject_after_negation) != -1
+
+
+def _find(text: str, needle: str, *, reject_after_negation: bool) -> int:
+    """Start of the first occurrence `_contains` accepts, or -1 if there is none."""
     if not needle:
-        return False
+        return -1
     joined = _join_thousands(text)  # same positions as `text`
     inside: set[int] | None = None
     start = text.find(needle)
@@ -239,9 +245,9 @@ def _contains(text: str, needle: str, *, reject_after_negation: bool) -> bool:
             if inside is None:
                 inside = _inside_number_words(joined)
             if start not in inside and end not in inside:
-                return True
+                return start
         start = text.find(needle, start + 1)
-    return False
+    return -1
 
 
 def quote_in_text(quote: str, normalized_source: str) -> bool:
@@ -251,6 +257,67 @@ def quote_in_text(quote: str, normalized_source: str) -> bool:
     directly follow a negation word.
     """
     return _contains(normalized_source, normalize(quote), reject_after_negation=True)
+
+
+def quote_spans(quotes: Iterable[str], source_text: str) -> dict[str, tuple[int, int]]:
+    """Where in `source_text` (not normalized) each quote's accepted occurrence lies.
+
+    For each quote that `quote_in_text` accepts, `(start, end)` such that
+    `source_text[start:end]` normalizes to the quote. A quote that is not accepted, or that
+    cannot be mapped back exactly, is left out: better nothing marked than the wrong stretch.
+    """
+    normalized, origins = _normalize_with_origins(source_text)
+    if normalized != normalize(source_text):
+        return {}
+    spans: dict[str, tuple[int, int]] = {}
+    for quote in quotes:
+        needle = normalize(quote)
+        start = _find(normalized, needle, reject_after_negation=True)
+        if start == -1:
+            continue
+        begin, end = origins[start], origins[start + len(needle) - 1] + 1
+        if normalize(source_text[begin:end]) == needle:
+            spans[quote] = (begin, end)
+    return spans
+
+
+def _normalize_with_origins(text: str) -> tuple[str, list[int]]:
+    """`normalize`, step by step, keeping the position in `text` each character comes from.
+
+    The Unicode steps run per character, so the result can differ from `normalize` in rare
+    compositions: the caller compares both.
+    """
+    chars = [(c, i) for i, char in enumerate(text) for c in unicodedata.normalize("NFKC", char)]
+    chars = [(c, i) for char, i in chars for c in char.translate(_PUNCTUATION_MAP)]
+
+    def drop(pattern: re.Pattern[str], keep_groups: bool) -> None:
+        current = "".join(c for c, _ in chars)
+        dropped: set[int] = set()
+        for match in pattern.finditer(current):
+            if keep_groups:  # keep the letters on both sides, drop what joins them
+                dropped.update(range(match.end(1), match.start(2)))
+            else:
+                dropped.update(range(match.start(), match.end()))
+        chars[:] = [pair for k, pair in enumerate(chars) if k not in dropped]
+
+    drop(_HYPHEN_LINE_BREAK, keep_groups=True)
+    drop(_INTRA_WORD_HYPHEN, keep_groups=False)
+    collapsed: list[tuple[str, int]] = []
+    for char, i in chars:
+        if _WHITESPACE.fullmatch(char):
+            if collapsed and collapsed[-1][0] != " ":
+                collapsed.append((" ", i))
+        else:
+            collapsed.append((char, i))
+    if collapsed and collapsed[-1][0] == " ":
+        collapsed.pop()
+    chars = [
+        (c, i)
+        for char, i in collapsed
+        for c in unicodedata.normalize("NFD", char.casefold())
+        if not unicodedata.combining(c)
+    ]
+    return "".join(c for c, _ in chars), [i for _, i in chars]
 
 
 def value_in_quote(value: str, quote: str) -> bool:

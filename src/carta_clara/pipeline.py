@@ -143,22 +143,38 @@ def explain(
     size limits, detected leak, LLM failure) become an `ErrorResult`; any other exception is a
     bug and propagates.
     """
+    return explain_with_text(source, llm, limits=limits)[0]
+
+
+def explain_with_text(
+    source: str | bytes, llm: LLMClient, *, limits: IngestLimits = DEFAULT_LIMITS
+) -> tuple[Result, str | None]:
+    """Like `explain`, plus the anonymized text the quotes were verified against.
+
+    The text is the very one that passed `assert_clean` and was sent to the model, so the web
+    can show each quote in its context (#108) without anonymizing again. It is returned only
+    for a supported letter, and kept out of the `Result` on purpose: the result's trace is
+    logged and evals save results, and neither may hold letter text.
+    """
     tracer = _Tracer()
     started = time.perf_counter()
+    text: str | None = None
+    result: Result
     try:
-        result = _run(source, llm, limits, tracer)
+        result, text = _run(source, llm, limits, tracer)
     except _StepFailed as failure:
         result = ErrorResult(
             error=failure.kind, message=ERROR_MESSAGES[failure.kind], trace=tracer.trace
         )
     tracer.trace.total_ms = _elapsed_ms(started)
     _log_trace(result)
-    return result
+    return result, text
 
 
 def _run(
     source: str | bytes, llm: LLMClient, limits: IngestLimits, tracer: _Tracer
-) -> SupportedResult | UnsupportedResult:
+) -> tuple[SupportedResult | UnsupportedResult, str | None]:
+    """The steps, plus the anonymized text for a supported letter (see `explain_with_text`)."""
     trace = tracer.trace
     with tracer.step(PipelineStep.INGEST):
         if isinstance(source, str):
@@ -177,11 +193,12 @@ def _run(
     with tracer.step(PipelineStep.CLASSIFY, model=llm.model_for(ModelTier.CLASSIFY)):
         classification = classify(anonymized, llm)
     if not classification.supported:
-        return UnsupportedResult(
+        unsupported = UnsupportedResult(
             classification=classification,
             message=unsupported_message(classification),
             trace=trace,
         )
+        return unsupported, None
 
     with tracer.step(PipelineStep.EXTRACT, model=llm.model_for(ModelTier.EXTRACT)) as record:
         explanation = extract(anonymized, classification, llm)
@@ -199,7 +216,8 @@ def _run(
         record.dropped = [
             DroppedSummary(field=item.field, reason=item.reason) for item in verified.dropped_items
         ]
-    return SupportedResult(classification=classification, explanation=verified, trace=trace)
+    supported = SupportedResult(classification=classification, explanation=verified, trace=trace)
+    return supported, anonymized.text
 
 
 def _log_trace(result: Result) -> None:

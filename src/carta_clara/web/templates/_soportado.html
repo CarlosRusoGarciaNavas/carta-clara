@@ -12,8 +12,12 @@
   <details class="quote">
     <summary>Lo que dice la carta<span class="visually-hidden"> {{ about }}</span></summary>
     <blockquote>«{{ text | hide_markers }}»</blockquote>
-    {#- Slot for «Ver en la carta» (#108): empty, so nothing does nothing. -#}
-    <div class="quote-actions" data-slot="ver-en-la-carta"></div>
+    {#- Only for a quote located in the letter: a link that leads nowhere would do nothing. -#}
+    <div class="quote-actions" data-slot="ver-en-la-carta">
+      {%- if letter and text in letter.anchors -%}
+      <a class="letter-link" href="#{{ letter.anchors[text] }}" data-letter-quote="{{ letter.anchors[text] }}" data-about="Cita {{ about }}">Ver en la carta<span class="visually-hidden"> la cita {{ about }}</span> <span aria-hidden="true">→</span></a>
+      {%- endif -%}
+    </div>
   </details>
 {%- endmacro %}
 {% macro deadline(text) -%}
@@ -157,5 +161,41 @@
   {% endif %}
 
   <p class="fixed-notice" data-section="aviso">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
+
+  {% if letter %}
+  {#- «Ver en la carta» (#108). The anonymized text, never the original. Without JavaScript the
+      links jump here; with it, `letter.js` moves the text into the dialog and back. -#}
+  <section class="result-section letter-section" id="tu-carta" data-section="tu-carta" aria-labelledby="tu-carta-titulo">
+    <div class="section-head">
+      <h2 id="tu-carta-titulo" class="section-title">Tu carta</h2>
+      <p class="section-note">Lo resaltado son las frases citadas arriba: todas están en tu carta.</p>
+    </div>
+    <div class="letter-home" data-letter-home>
+      <div class="letter-text" id="carta-texto">{{ letter.html }}</div>
+    </div>
+    <p class="letter-note">Ves la carta tal como la analizamos: con tus datos personales ya sustituidos.</p>
+  </section>
+  <dialog class="letter-dialog" id="carta-dialogo" aria-labelledby="carta-dialogo-titulo">
+    <div class="letter-dialog-inner">
+      <div class="letter-dialog-head">
+        <div>
+          <h2 id="carta-dialogo-titulo" class="letter-dialog-title">Tu carta</h2>
+          <p class="letter-dialog-about" data-letter-about></p>
+        </div>
+        <button type="button" class="icon-button" data-letter-close aria-label="Cerrar">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="letter-found">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle class="letter-found-disc" cx="12" cy="12" r="10"/><path class="letter-found-mark" d="M7.5 12.2l3 3 6-6.4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Frase encontrada en tu carta
+      </p>
+      <div class="letter-dialog-body">
+        <div data-letter-slot></div>
+        <p class="letter-note">Ves la carta tal como la analizamos: con tus datos personales ya sustituidos.</p>
+      </div>
+    </div>
+  </dialog>
+  {% endif %}
 </article>
 {% endif %}

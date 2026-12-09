@@ -18,7 +18,7 @@ from carta_clara.web.example import (
     example_letter,
     example_result,
 )
-from carta_clara.web.protection import DailyLimiter
+from carta_clara.web.protection import RATE_LIMIT, DailyLimiter
 from carta_clara.web.summary import MARKER
 
 EVALS_DIR = Path(__file__).resolve().parents[1] / "evals"
@@ -88,6 +88,13 @@ def test_example_never_calls_the_model_nor_counts_for_the_limits(client: TestCli
 
     assert llm.calls == []
     assert app.state.daily_limiter.take()
+
+
+def test_example_does_not_use_the_rate_limit(client: TestClient) -> None:
+    for _ in range(RATE_LIMIT + 1):
+        assert client.get("/ejemplo").status_code == 200
+
+    assert client.post("/explicar", data={"texto": ""}).status_code != 429
 
 
 def test_example_works_without_javascript(client: TestClient) -> None:

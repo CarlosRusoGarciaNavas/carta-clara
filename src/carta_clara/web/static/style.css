@@ -595,6 +595,102 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .verdict-revisar { background: var(--revisar-fondo); border-color: var(--revisar); }
 .verdict-revisar h2 { color: var(--revisar-texto); }
 
+/* Verdicts `si` and `no`: head and body look like one card. The head is apart so that on mobile
+   it can stay at the top of the screen (sticky only works within its parent, the article). */
+.verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3) var(--e-4);
+  padding: var(--e-6) var(--e-6) var(--e-3);
+  border: 1px solid;
+  border-bottom: 0;
+  border-radius: var(--r-veredicto) var(--r-veredicto) 0 0;
+}
+.verdict-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t-veredicto);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.verdict-actions:empty, .quote-actions:empty { display: none; }
+.verdict-icon { flex: none; width: 48px; height: 48px; }
+.verdict-icon-disc { fill: currentColor; }
+.verdict-icon-mark { stroke: var(--blanco); }
+.verdict-icon-dot { fill: var(--blanco); }
+.verdict-body {
+  margin-bottom: var(--e-5);
+  padding: var(--e-2) var(--e-6) var(--e-6);
+  border: 1px solid;
+  border-top: 0;
+  border-radius: 0 0 var(--r-veredicto) var(--r-veredicto);
+}
+.verdict-body .verdict-sentence { font-size: 1.25rem; line-height: 1.5; }
+.verdict-head.verdict-si, .verdict-body.verdict-si { color: var(--si-texto); background: var(--si-fondo); border-color: var(--si); }
+.verdict-head.verdict-no, .verdict-body.verdict-no { color: var(--no-texto); background: var(--no-fondo); border-color: var(--no); }
+.verdict-si .verdict-icon { color: var(--si); }
+.verdict-no .verdict-icon { color: var(--no); }
+.verdict-body .verdict-sentence { color: var(--tinta); }
+
+.key-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--e-4);
+  margin-bottom: var(--e-5);
+}
+.key-figures .card { margin: 0; padding: var(--e-5); }
+.key-label {
+  margin: 0 0 var(--e-1);
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+.key-value {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.result-section { margin-bottom: var(--e-5); }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-2) var(--e-4);
+  margin-bottom: var(--e-4);
+}
+.section-title { margin: 0; font-size: var(--t-seccion); font-weight: 700; letter-spacing: -.01em; }
+.section-note { margin: 0; font-size: .9375rem; color: var(--texto-3); }
+
+.option-list, .appeal-list { display: grid; gap: var(--e-4); margin: 0; padding: 0; list-style: none; }
+.option-list + .choice-intro { margin-top: var(--e-4); }
+.result-section .card { margin: 0; }
+.appeal-list + .card { margin-top: var(--e-4); }
+.option-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); }
+.option-number {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-tarjeta);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--texto-3);
+}
+/* "Do nothing" is a choice too, but not an action: same card, dashed border. */
+.option-card-idle { border: 2px dashed var(--borde-fuerte); }
+.option-body > *, .appeal-card > * { margin: 0; }
+.option-body > * + *, .appeal-card > * + * { margin-top: var(--e-3); }
+.option-description { color: var(--texto-2); }
+.option-description strong { color: var(--tinta); }
+.appeal-kind { font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+
 .choice-intro { margin: 0 0 var(--e-2); }
 .options { margin: 0; padding-left: var(--e-5); }
 .option + .option, .plain li + li { margin-top: var(--e-5); }
@@ -633,6 +729,24 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   .card { margin-bottom: var(--e-4); padding: var(--e-4); }
   .waiting-content { padding: var(--e-5) var(--e-4); }
   .waiting .card { padding: var(--e-5); }
+  /* The verdict stays at the top while scrolling: its head only, the rest would cover the page. */
+  .verdict-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    gap: var(--e-3);
+    padding: var(--e-3) var(--e-4);
+    border-bottom: 1px solid;
+  }
+  /* Whatever gets the focus or is scrolled to must not end up under it (WCAG 2.4.11). */
+  html:has(.verdict-head) { scroll-padding-top: 6rem; }
+  .verdict-icon { width: 28px; height: 28px; }
+  .verdict-body { padding: var(--e-4); }
+  .verdict-body .verdict-sentence { font-size: 1.0625rem; }
+  .key-figures { grid-template-columns: minmax(0, 1fr); gap: var(--e-3); }
+  .key-figures .card { padding: var(--e-4); }
+  .key-value { font-size: 1.5rem; }
+  .option-card { gap: var(--e-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {

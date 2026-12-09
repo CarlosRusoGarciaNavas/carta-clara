@@ -133,7 +133,16 @@ EXPLANATION = Explanation(
     not_stated=["La carta no indica si la infracción resta puntos del carné."],
 )
 
-SECTIONS_IN_ORDER = ["veredicto", "que-es", "opciones", "importe", "donde", "recursos", "no-indica"]
+SECTIONS_IN_ORDER = [
+    "veredicto",
+    "datos-clave",
+    "que-es",
+    "opciones",
+    "donde",
+    "recursos",
+    "no-indica",
+    "aviso",
+]
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -441,14 +450,14 @@ def test_supported_letter_from_text(client: TestClient) -> None:
     assert response.status_code == 200
     html = response.text
     assert "<h2>Sí, tienes que hacer algo</h2>" in html
-    assert "Elige una" in html
+    assert "Qué puedes hacer: elige una" in html
     for quote in (PAY_QUOTE, ALLEGATIONS_QUOTE, WHERE_QUOTE, APPEAL_QUOTE):
         assert quote in html
     assert "veinte días naturales" in html
     assert "90 euros" in html
     assert "Opcional" in html
-    assert "Solo si no estás de acuerdo con la resolución. No es una tarea pendiente." in html
-    assert "<span>Plazo:</span> veinte días naturales" in html
+    assert "Solo si no estás de acuerdo con la carta. No es una tarea pendiente." in html
+    assert '<span class="badge deadline">Plazo: veinte días naturales</span>' in html
     assert "resta puntos" in html
     positions = [html.index(f'data-section="{section}"') for section in SECTIONS_IN_ORDER]
     assert positions == sorted(positions)
@@ -495,8 +504,10 @@ def test_quotes_are_native_details() -> None:
     html = _render_explanation(EXPLANATION)
 
     quotes = re.findall(
-        r'<details class="quote">\s*<summary>Lo que dice la carta</summary>\s*'
-        r"<blockquote>«(.+?)»</blockquote>\s*</details>",
+        r'<details class="quote">\s*<summary>Lo que dice la carta'
+        r'<span class="visually-hidden"> [^<]+</span></summary>\s*'
+        r"<blockquote>«(.+?)»</blockquote>\s*"
+        r'<div class="quote-actions" data-slot="ver-en-la-carta"></div>\s*</details>',
         html,
     )
     assert PAY_QUOTE in quotes
@@ -533,7 +544,7 @@ def test_deadline_starting_with_fecha_limite_has_no_plazo_prefix() -> None:
 
     html = _render_explanation(explanation)
 
-    assert '<p class="deadline">Fecha límite: 15 de enero de 2026</p>' in html
+    assert '<span class="badge deadline">Fecha límite: 15 de enero de 2026</span>' in html
     assert "Plazo:" not in html
 
 
@@ -558,6 +569,303 @@ def test_only_the_action_of_an_option_is_bold(description: str, html: str) -> No
         shown = option.model_copy(update={"exclusive": exclusive})
         page = _render_explanation(EXPLANATION.model_copy(update={"options": [shown]}))
         assert f'<p class="option-description">{html}</p>' in page
+
+
+def _section(html: str, name: str) -> str:
+    """The HTML of the block marked `data-section="name"`, up to the next marked block."""
+    start = html.index(f'data-section="{name}"')
+    following = html.find("data-section=", start + 1)
+    return html[start : following if following != -1 else None]
+
+
+def test_each_quote_has_its_own_accessible_name() -> None:
+    explanation = EXPLANATION.model_copy(
+        update={"points": QuotedValue(value="0", quote="Puntos: 0")}
+    )
+
+    html = _render_explanation(explanation)
+
+    names = re.findall(
+        r'<summary>Lo que dice la carta<span class="visually-hidden"> ([^<]+)</span>', html
+    )
+    assert names == [
+        "sobre el veredicto",
+        "sobre el importe",
+        "sobre los puntos",
+        "sobre la opción 1",
+        "sobre la opción 2",
+        "sobre la opción 3",
+        "sobre dónde hacerlo, punto 1",
+        "sobre el recurso 1",
+    ]
+
+
+def test_key_figures_only_when_they_exist_and_with_their_quote() -> None:
+    html = _render_explanation(EXPLANATION)
+
+    figures = _section(html, "datos-clave")
+    assert "Importe de la multa" in figures
+    assert '<p class="key-value">90 euros</p>' in figures
+    assert "Importe de la multa: 90 euros" in figures
+    assert "Puntos del carné" not in figures
+    assert "Primera fecha límite" not in html
+
+    bare = _render_explanation(EXPLANATION.model_copy(update={"amount": None}))
+    assert 'data-section="datos-clave"' not in bare
+
+
+def test_options_are_equal_cards_and_doing_nothing_is_dashed() -> None:
+    do_nothing = Option(
+        description="No hacer nada: la denuncia pasa a ser la sanción.",
+        exclusive=True,
+        quote="La denuncia surtirá efecto de acto resolutorio",
+    )
+    explanation = EXPLANATION.model_copy(update={"options": [*EXPLANATION.options[:2], do_nothing]})
+
+    html = _render_explanation(explanation)
+
+    cards = re.findall(r'<li class="([^"]*option-card[^"]*)">', html)
+    assert cards == ["card option-card"] * 2 + ["card option-card option-card-idle"]
+    idle = html[html.index("option-card-idle") :]
+    assert "<strong>No hacer nada:</strong>" in idle
+    assert "Ninguna es mejor que otra: depende de tu caso." in html
+
+
+def test_a_single_option_is_not_a_choice() -> None:
+    explanation = EXPLANATION.model_copy(update={"options": EXPLANATION.options[:1]})
+
+    html = _render_explanation(explanation)
+
+    assert '<h2 id="opciones-titulo" class="section-title">Qué puedes hacer</h2>' in html
+    assert "elige una" not in html
+
+
+def test_no_verdict_shows_appeals_and_where_as_optional() -> None:
+    explanation = EXPLANATION.model_copy(
+        update={
+            "verdict": Verdict(
+                action=VerdictAction.NO, sentence="No tienes que pagar nada.", quote=PAY_QUOTE
+            ),
+            "options": [],
+            "amount": None,
+        }
+    )
+
+    html = _render_explanation(explanation)
+
+    assert "<h2>No tienes que hacer nada</h2>" in html
+    assert 'class="verdict-head verdict-no"' in html
+    optional = html[html.index('data-section="recursos"') : html.index('data-section="no-indica"')]
+    assert "Si aun así quieres recurrir" in optional
+    assert '<span class="badge">Opcional</span>' in optional
+    assert "Es opcional. Con esta carta no lo necesitas." in optional
+    assert "Plazo: un mes" in optional
+    # Where to do it belongs to the optional appeal, not to a task.
+    assert optional.index("Recurso de reposición") < optional.index("Dónde hacerlo")
+    assert ">Recursos</h2>" not in html
+    assert "Qué puedes hacer" not in html
+
+
+def test_slots_for_later_actions_are_empty() -> None:
+    html = _render_explanation(EXPLANATION)
+
+    assert '<div class="verdict-actions" data-slot="copiar-imprimir"></div>' in html
+    slots = html.count('<div class="quote-actions" data-slot="ver-en-la-carta"></div>')
+    assert slots == html.count("<details") > 0
+    # Nothing that looks usable and does nothing yet.
+    assert "<button" not in html
+    assert "<a " not in html
+    assert "Ver en la carta" not in html
+
+
+def test_verdict_head_stays_at_the_top_on_mobile(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    mobile = css[css.index("@media (max-width: 640px) {\n  .site-header-inner") :]
+    rule = mobile[
+        mobile.index(".verdict-head {") : mobile.index("}", mobile.index(".verdict-head {"))
+    ]
+    assert "position: sticky;" in rule
+    assert "top: 0;" in rule
+    # Nothing focused or scrolled to is left under it.
+    assert "html:has(.verdict-head) { scroll-padding-top:" in mobile
+
+
+def test_dropped_items_and_trace_are_never_shown(client: TestClient) -> None:
+    _fake()
+
+    html = client.post("/explicar", data={"texto": LETTER}).text
+
+    assert FALSE_QUOTE not in html
+    for hidden in ("cita_no_encontrada", "dropped", "trace", "options[2]"):
+        assert hidden not in html
+
+
+# --- Critical cases 01 and 02 (docs/corpus/casos-01-02.md), with fixed explanations ----------
+
+
+def _corpus(case: str) -> str:
+    return (EVALS_DIR / "corpus" / f"{case}.txt").read_text(encoding="utf-8")
+
+
+CASE_01 = Explanation(
+    verdict=Verdict(
+        action=VerdictAction.YES,
+        sentence="Sí: tienes que elegir qué hacer con esta denuncia.",
+        quote="Si NO se formulan ALEGACIONES ni se ABONA el importe de la multa en el plazo "
+        "indicado, la denuncia se tramitará conforme lo establecido en el artículo 95.4 TRLSV",
+    ),
+    what_it_is="La notificación de una denuncia de tráfico del Ayuntamiento de Cheste por exceso "
+    "de velocidad. Con ella empieza el procedimiento sancionador.",
+    options=[
+        Option(
+            description="Pagar con la reducción del 50%. Termina el procedimiento y ya no "
+            "puedes alegar.",
+            deadline_text="20 DÍAS NATURALES",
+            exclusive=True,
+            quote="podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES",
+        ),
+        Option(
+            description="Pagar el importe completo, sin descuento.",
+            deadline_text="Fecha límite: 23/05/2026",
+            exclusive=True,
+            quote="Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026",
+        ),
+        Option(
+            description="Presentar alegaciones o pruebas si no estás de acuerdo. Pierdes el "
+            "descuento.",
+            deadline_text="VEINTE DIAS NATURALES",
+            exclusive=True,
+            quote="puede presentar ALEGACIONES o proponer o aportar las pruebas oportunas en el "
+            "plazo de VEINTE DIAS NATURALES",
+        ),
+        Option(
+            description="Identificar al conductor: obligatorio si no conducías tú. Si no lo "
+            "haces, cometes una infracción muy grave.",
+            deadline_text="20 DÍAS NATURALES",
+            exclusive=True,
+            quote="Si usted no era el conductor del vehículo, deberá en un plazo de 20 DÍAS "
+            "NATURALES, identificar a la persona conductora",
+        ),
+        Option(
+            description="No hacer nada: la denuncia pasa a ser la sanción. Si no pagas, te la "
+            "cobrarán a la fuerza, con recargos e intereses.",
+            exclusive=True,
+            quote="La denuncia surtirá efecto de acto resolutorio del procedimiento",
+        ),
+    ],
+    amount=QuotedValue(value="100,00€", quote="Importe Multa: 100,00€"),
+    points=QuotedValue(value="0", quote="Puntos: 0"),
+    where=[
+        Channel(
+            channel="Sede electrónica del Ayuntamiento de Cheste (para pagar)",
+            quote="A través de internet en la sede electrónica del Ayuntamiento de Cheste",
+        ),
+        Channel(
+            channel="Registro General del Ayuntamiento (para alegar o identificar al conductor)",
+            quote="sito en el Registro General del Ayuntamiento de Cheste",
+        ),
+    ],
+)
+
+CASE_02 = Explanation(
+    verdict=Verdict(
+        action=VerdictAction.NO,
+        sentence="No: el Ayuntamiento archiva la multa porque hubo un error informático al "
+        "grabar la matrícula.",
+        quote="NO se prosiga con el expediente sancionador, procediendo al archivo de las "
+        "actuaciones sin más trámite",
+    ),
+    what_it_is="Una resolución que te da la razón: tras tus alegaciones, el Ayuntamiento de "
+    "Cheste archiva el expediente. Aunque repite los datos de la denuncia, no te pide nada.",
+    appeals=[
+        Appeal(
+            kind="Recurso de reposición (pedir al mismo organismo que revise su decisión)",
+            deadline_text="un mes",
+            optional=True,
+            quote="recurso de reposición potestativo, en el plazo de un mes",
+        ),
+        Appeal(
+            kind="Recurso contencioso-administrativo (ante un juzgado)",
+            deadline_text="dos meses",
+            optional=True,
+            quote="en el plazo de dos meses a contar desde el día siguiente a la recepción de "
+            "la presente notificación",
+        ),
+    ],
+    where=[
+        Channel(
+            channel="Alcaldía del Ayuntamiento (para el recurso de reposición)",
+            quote="ante la Alcaldía de este Ayuntamiento",
+        )
+    ],
+)
+
+
+def test_case_01_shows_a_choice_between_equal_options(client: TestClient) -> None:
+    classification = SANCTION.model_copy(
+        update={"document_type": DocumentType.COMPLAINT, "issuer": "Ayuntamiento de Cheste"}
+    )
+    _use(FakeLLMClient({Classification: classification, Explanation: CASE_01}))
+
+    response = client.post("/explicar", data={"texto": _corpus("caso-01")})
+
+    assert response.status_code == 200
+    html = response.text
+    assert "<h2>Sí, tienes que hacer algo</h2>" in html
+    assert "Qué puedes hacer: elige una" in html
+    # Every option survived verification, each in an equal card; doing nothing is dashed.
+    cards = re.findall(r'<li class="([^"]*option-card[^"]*)">', html)
+    assert cards == ["card option-card"] * 4 + ["card option-card option-card-idle"]
+    assert "<strong>Identificar al conductor:</strong>" in html
+    assert "(para pagar)" in html
+    assert "(para alegar o identificar al conductor)" in html
+    assert "infracción muy grave" in html
+    figures = _section(html, "datos-clave")
+    assert "100,00€" in figures
+    assert "Importe Multa: 100,00€" in figures
+    assert "Fecha límite: 23/05/2026" in html
+    assert "Primera fecha límite" not in html
+    # The access credentials of the letter are never shown.
+    assert "Contraseña" not in html
+    assert "CONTRASENA" not in html
+    assert "Recursos" not in html
+    _assert_notices(html)
+    assert FIXED_NOTICE in html
+
+
+def test_case_02_says_nothing_to_do_and_appeals_are_optional(client: TestClient) -> None:
+    classification = SANCTION.model_copy(
+        update={
+            "document_type": DocumentType.FAVORABLE_RESOLUTION,
+            "issuer": "Ayuntamiento de Cheste",
+        }
+    )
+    _use(FakeLLMClient({Classification: classification, Explanation: CASE_02}))
+
+    response = client.post("/explicar", data={"texto": _corpus("caso-02")})
+
+    assert response.status_code == 200
+    html = response.text
+    assert "<h2>No tienes que hacer nada</h2>" in html
+    assert 'class="verdict-head verdict-no"' in html
+    assert "error informático" in html
+    # No amount to pay and no options: the "100€" of page 1 is not a figure of this result.
+    assert 'data-section="datos-clave"' not in html
+    result = html[html.index('<article class="explanation">') : html.index("</article>")]
+    assert "100" not in result
+    assert "Qué puedes hacer" not in html
+    # "Un mes" and "dos meses" only as optional appeals.
+    optional = _section(html, "recursos")
+    assert "Si aun así quieres recurrir" in optional
+    assert optional.count('<span class="badge">Opcional</span>') == 2
+    assert "Plazo: un mes" in optional
+    assert "Plazo: dos meses" in optional
+    before = html[: html.index('data-section="recursos"')]
+    assert "un mes" not in before
+    assert "dos meses" not in before
+    _assert_notices(html)
+    assert FIXED_NOTICE in html
 
 
 # --- Unsupported ----------------------------------------------------------------------------

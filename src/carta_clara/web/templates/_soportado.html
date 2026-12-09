@@ -22,6 +22,7 @@
 {%- endmacro %}
 {% macro deadline(text) -%}
   {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
+  {#- No countdown when `example` is set: the example letter's dates are invented (ADR 009). -#}
   <span class="badge deadline">{{ text | deadline_label }}</span>
 {%- endmacro %}
 {% macro option_card(option, number) -%}

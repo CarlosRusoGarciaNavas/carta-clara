@@ -417,6 +417,33 @@ textarea + .hint { margin: var(--e-1) 0 0; }
 
 .alert { margin: var(--e-3) 0 0; color: var(--vencido-texto); }
 
+/* Example letter (#69): the link under the form and the banner over its result. */
+.example-link {
+  display: block;
+  margin-top: var(--e-3);
+  padding: var(--e-2);
+  font-size: var(--t-secundario);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.example-link:hover { text-decoration: underline; }
+.example-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  margin: 0 0 var(--e-5);
+  padding: var(--e-3) var(--e-4);
+  font-size: var(--t-secundario);
+  color: var(--tinta);
+  background: var(--acento-suave);
+  border-radius: var(--r-control);
+}
+.example-banner a { font-weight: 600; text-decoration: none; }
+.example-banner a:hover { text-decoration: underline; }
+
 /* --- Waiting screen ---------------------------------------------------------------------------- */
 .waiting-content { display: none; max-width: 640px; margin: 0 auto; padding: var(--e-8) var(--e-5); }
 .waiting.htmx-request .waiting-content { display: block; }

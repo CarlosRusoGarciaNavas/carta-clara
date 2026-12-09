@@ -61,6 +61,8 @@
     <textarea id="texto" name="texto" rows="5" aria-describedby="texto-ayuda"></textarea>
     <p class="hint" id="texto-ayuda">Hasta {{ "{:,}".format(limits.max_text_chars) | replace(",", ".") }} caracteres.</p>
     <button type="submit" class="btn btn-primary"><span class="btn-idle">Explicar mi carta</span><span class="btn-busy">Analizando…</span></button>
+    {# A plain link: works without JavaScript and never calls the model (#69). #}
+    <a class="example-link" href="/ejemplo#resultado">¿No tienes una a mano? Prueba con una carta de ejemplo <span aria-hidden="true">→</span></a>
     <p id="fallo-red" class="alert" role="alert" hidden>No hemos podido conectar con el servicio. Inténtalo de nuevo.</p>
     <p class="privacy-note" id="privacidad">{{ lock() }}<span>Antes de analizarla sustituimos tu nombre, DNI, dirección y matrícula, y comprobamos que no quede ningún DNI ni matrícula reconocible antes de enviar nada. Es automático y puede fallar. No guardamos ni la carta ni la respuesta.</span></p>
   </form>

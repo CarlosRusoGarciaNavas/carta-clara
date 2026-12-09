@@ -1,0 +1,73 @@
+{
+  "classification": {
+    "supported": true,
+    "document_type": "denuncia",
+    "issuer": "AYUNTAMIENTO DE VILLANUEVA DEL EJEMPLO",
+    "letter_kind": null,
+    "confidence": 1.0
+  },
+  "explanation": {
+    "verdict": {
+      "action": "si",
+      "sentence": "Tienes que elegir una de las opciones antes de que acabe su plazo. Si no haces nada, la denuncia pasa a valer como multa definitiva.",
+      "quote": "Si no se formulan alegaciones ni se abona el importe de la multa en el plazo indicado, la denuncia surtirá efecto de acto resolutorio del procedimiento sancionador"
+    },
+    "what_it_is": "La notificación de una denuncia de tráfico del Ayuntamiento de Villanueva del Ejemplo contra el vehículo del que eres titular, por circular a 48 km/h donde el límite es 30 km/h. Con ella empieza el procedimiento y se te propone una multa.",
+    "options": [
+      {
+        "quote": "Plazo de pago: CON DESCUENTO | Fecha límite: 15/03/2027 | Importe total: 50,00 €",
+        "description": "Pagar con descuento (50,00 €). Se termina el procedimiento, pero ya no puedes presentar alegaciones.",
+        "deadline_text": "Fecha límite: 15/03/2027",
+        "exclusive": true
+      },
+      {
+        "quote": "Plazo de pago: SIN DESCUENTO | Fecha límite: 14/04/2027 | Importe total: 100,00 €",
+        "description": "Pagar la multa completa (100,00 €), sin descuento.",
+        "deadline_text": "Fecha límite: 14/04/2027",
+        "exclusive": true
+      },
+      {
+        "quote": "Caso de disconformidad con la denuncia, dispone de un plazo de veinte días naturales, contados desde el día siguiente al de esta notificación, para formular las alegaciones que estime convenientes",
+        "description": "Presentar alegaciones. Si no estás de acuerdo con la denuncia, explica por qué y aporta las pruebas que tengas.",
+        "deadline_text": "veinte días naturales",
+        "exclusive": true
+      },
+      {
+        "quote": "Si no se formulan alegaciones ni se abona el importe de la multa en el plazo indicado, la denuncia surtirá efecto de acto resolutorio del procedimiento sancionador",
+        "description": "No hacer nada. La denuncia pasa a valer como multa definitiva y te la podrán cobrar.",
+        "deadline_text": null,
+        "exclusive": true
+      },
+      {
+        "quote": "Si usted no era el conductor del vehículo en el momento de la infracción, deberá identificarlo en el plazo de veinte días naturales",
+        "description": "Identificar al conductor, solo si no conducías tú. No hacerlo sin causa justificada es una infracción muy grave.",
+        "deadline_text": "veinte días naturales",
+        "exclusive": false
+      }
+    ],
+    "amount": {
+      "value": "100,00 €",
+      "quote": "Importe de la multa: 100,00 €"
+    },
+    "points": {
+      "value": "0",
+      "quote": "Puntos a detraer del permiso de conducción: 0"
+    },
+    "where": [
+      {
+        "channel": "Sede electrónica del Ayuntamiento de Villanueva del Ejemplo (para pagar)",
+        "quote": "El pago puede realizarse en la sede electrónica del Ayuntamiento de Villanueva del Ejemplo"
+      },
+      {
+        "channel": "Cualquier oficina de los bancos colaboradores, con esta carta (para pagar)",
+        "quote": "en cualquier oficina de las entidades bancarias colaboradoras, presentando este documento"
+      },
+      {
+        "channel": "Registro General del Ayuntamiento o su sede electrónica (para alegar o identificar al conductor)",
+        "quote": "Las alegaciones y la identificación del conductor pueden presentarse en el Registro General del Ayuntamiento o en su sede electrónica"
+      }
+    ],
+    "appeals": [],
+    "not_stated": []
+  }
+}

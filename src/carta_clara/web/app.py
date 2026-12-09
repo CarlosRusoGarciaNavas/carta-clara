@@ -41,6 +41,7 @@ from carta_clara.schemas import (
     VerifiedExplanation,
 )
 from carta_clara.verify import quote_spans
+from carta_clara.web.example import example_letter, example_result
 from carta_clara.web.protection import (
     BODY_TOO_LARGE,
     MAX_BODY_BYTES,
@@ -71,6 +72,7 @@ logger = logging.getLogger(__name__)
 _WEB_DIR = Path(__file__).resolve().parent
 
 EXPLAIN_PATH = "/explicar"
+EXAMPLE_PATH = "/ejemplo"
 
 _ACTION = re.compile(r"(.+?(?:[:;]|\.(?=\s+[A-ZÁÉÍÓÚÑ¿¡])))\s+(.+)", re.DOTALL)
 """First clause of a description and the rest. A full stop only ends it before a capital
@@ -312,6 +314,23 @@ def get_llm() -> LLMClient:
 def index(request: Request) -> HTMLResponse:
     """The page with the form and an empty result area."""
     return templates.TemplateResponse(request, "index.html", {})
+
+
+@app.get(EXAMPLE_PATH, response_class=HTMLResponse)
+def example(request: Request) -> HTMLResponse:
+    """The precomputed result of the invented example letter (#69).
+
+    It never calls the model: no LLM client, so it does not count for the daily limit, and
+    the rate limit only guards `EXPLAIN_PATH`. `example` marks the page as an example: it shows
+    the banner and, being invented, its dates get no countdown (ADR 009).
+    """
+    result = example_result()
+    context: dict[str, object] = {
+        "result": result,
+        "letter": letter_view(example_letter(), shown_quotes(result.explanation)),
+        "example": True,
+    }
+    return _render(request, context, 200)
 
 
 @app.post(

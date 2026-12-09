@@ -19,6 +19,9 @@
 
   document.body.addEventListener("htmx:beforeRequest", () => {
     networkError.hidden = true;
+    // A failed request swaps nothing in: the result of the previous letter would come back
+    // under the form, which now holds another letter, and be taken for its result.
+    result.replaceChildren();
     // The waiting screen takes the place of the page, from the top.
     window.scrollTo(0, 0);
   });

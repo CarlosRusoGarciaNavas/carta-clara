@@ -5,6 +5,9 @@
   {% if example %}
   {#- The example letter (#69): its answer is precomputed and its dates are invented. -#}
   <p class="example-banner" role="note"><span><strong>Carta de ejemplo.</strong> Una multa inventada de un ayuntamiento ficticio, para que veas cómo funciona.</span> <a href="/">Explicar mi carta <span aria-hidden="true">→</span></a></p>
+  {% else %}
+  {#- Back to the empty form (#121), with or without JavaScript. The example has its own link. -#}
+  <p class="result-nav"><a class="btn btn-secondary btn-small" href="/"><span aria-hidden="true">←</span> Explicar otra carta</a></p>
   {% endif %}
   {% include "_soportado.html" %}
 {% elif result.status == "no_soportado" %}

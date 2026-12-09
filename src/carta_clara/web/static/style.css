@@ -629,6 +629,8 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .result:focus { outline: none; }
 .result { max-width: var(--ancho-resultado); margin: 0 auto; padding-inline: var(--e-5); }
 .result > :last-child { margin-bottom: var(--e-8); }
+/* «← Explicar otra carta» (#121): above the verdict, on the right as in the mockups. */
+.result-nav { display: flex; justify-content: flex-end; margin: 0 0 var(--e-4); }
 
 .verdict-sentence { margin: 0; font-size: 1.125rem; }
 
@@ -926,7 +928,7 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
    the letter, «Tu carta» or its dialog; every quote open and nothing moving. */
 @media print {
   .site-header, .site-footer, .skip-link, .waiting, main > :not(.result),
-  .verdict-actions, .quote-actions, .btn-calendar, .letter-section, .letter-dialog { display: none !important; }
+  .result-nav, .verdict-actions, .quote-actions, .btn-calendar, .letter-section, .letter-dialog { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
   body, .result { background: var(--blanco); }
   .result { max-width: none; padding: 0; }

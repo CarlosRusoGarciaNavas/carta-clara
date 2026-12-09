@@ -1341,6 +1341,66 @@ def test_htmx_request_returns_fragment(client: TestClient) -> None:
     assert 'data-section="veredicto"' in page.text
 
 
+# --- Previous result and «Explicar otra carta» (#121) -----------------------------------------
+
+BACK_LINK = (
+    '<p class="result-nav"><a class="btn btn-secondary btn-small" href="/">'
+    '<span aria-hidden="true">←</span> Explicar otra carta</a></p>'
+)
+
+
+def test_every_verdict_links_back_to_the_empty_form(client: TestClient) -> None:
+    review = EXPLANATION.model_copy(
+        update={"verdict": EXPLANATION.verdict.model_copy(update={"quote": FALSE_QUOTE})}
+    )
+    no = EXPLANATION.model_copy(
+        update={
+            "verdict": Verdict(
+                action=VerdictAction.NO, sentence="No tienes que pagar nada.", quote=PAY_QUOTE
+            ),
+            "options": [],
+            "amount": None,
+        }
+    )
+    for explanation, headline in (
+        (EXPLANATION, "Sí, tienes que hacer algo"),
+        (no, "No tienes que hacer nada"),
+        (review, "Revisa la carta con calma"),
+    ):
+        _use(FakeLLMClient({Classification: SANCTION, Explanation: explanation}))
+        for headers in ({}, {"HX-Request": "true"}):
+            html = client.post("/explicar", data={"texto": LETTER}, headers=headers).text
+
+            assert f"<h2>{headline}</h2>" in html
+            # Once, before the verdict: the first thing of the result.
+            assert html.count(BACK_LINK) == 1
+            assert html.index(BACK_LINK) < html.index('data-section="veredicto"')
+
+
+def test_example_and_error_cards_have_no_back_link(client: TestClient) -> None:
+    for html in (client.get("/ejemplo").text, _unsupported_page(client), _scanned_page(client)):
+        assert "Explicar otra carta" not in html
+
+
+def test_a_new_request_empties_the_previous_result(client: TestClient) -> None:
+    js = client.get("/static/app.js").text
+
+    start = js.index('"htmx:beforeRequest"')
+    handler = js[start : js.index("});", start)]
+    assert "result.replaceChildren();" in handler
+    # The network notice and the focus on the button after a failure stay as they were.
+    failure = js[js.index('"htmx:afterRequest"') :]
+    assert "networkError.hidden = false;" in failure
+    assert "submit.focus();" in failure
+
+
+def test_back_link_is_not_printed(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+
+    printed = css[css.index("@media print") :]
+    assert ".result-nav" in printed[: printed.index("{ display: none !important; }")]
+
+
 # --- Protection: limits ---------------------------------------------------------------------
 
 

@@ -128,6 +128,11 @@ _DO_NOTHING = re.compile(r"(?:no hacer nada|si no haces nada)\b")
 """Start of a normalized description whose "action" is to do nothing."""
 
 
+def is_do_nothing(description: str) -> bool:
+    """Whether an option's description is "do nothing" (also used by the web to mark it)."""
+    return _DO_NOTHING.match(normalize(description)) is not None
+
+
 def drop_do_nothing_options(
     explanation: Explanation, document_type: DocumentType
 ) -> tuple[Explanation, list[DroppedItem]]:
@@ -141,7 +146,7 @@ def drop_do_nothing_options(
     options: list[Option] = []
     dropped: list[DroppedItem] = []
     for i, option in enumerate(explanation.options):
-        if _DO_NOTHING.match(normalize(option.description)):
+        if is_do_nothing(option.description):
             dropped.append(
                 DroppedItem(
                     field=f"options[{i}]",

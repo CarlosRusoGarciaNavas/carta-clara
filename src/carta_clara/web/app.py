@@ -27,6 +27,7 @@ from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartParser
 
 from carta_clara.env import load_dotenv
+from carta_clara.extract import is_do_nothing
 from carta_clara.ingest import DEFAULT_LIMITS
 from carta_clara.llm import AnthropicClient, LLMClient
 from carta_clara.logs import configure_logging, log_event
@@ -157,6 +158,7 @@ def bold_action(description: str) -> Markup:
 
 templates.env.filters["hide_markers"] = hide_markers
 templates.env.filters["bold_action"] = bold_action
+templates.env.tests["do_nothing"] = is_do_nothing
 
 
 def _render(

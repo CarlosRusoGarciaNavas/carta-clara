@@ -1,115 +1,161 @@
-{#- Fixed order (PRD): verdict → what it is → options → amount/points → where → appeals →
-    not stated. Everything here comes from the verified explanation; dropped items are
-    never shown. -#}
-{% macro deadline(text) -%}
-  {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
-  <p class="deadline">{% if not text.lower().startswith("fecha límite") %}<span>Plazo:</span> {% endif %}{{ text }}</p>
-{%- endmacro %}
-{% macro quote(text) -%}
+{#- Result of a supported letter. `revisar` keeps its own view until #107.
+    Fixed order (PRD, docs/diseno-v2.md): verdict → key figures → what it is → options → where →
+    appeals → not stated → fixed notice. Everything here comes from the verified explanation:
+    dropped items and the trace are never shown, and every figure carries its quote. -#}
+{% set ex = result.explanation %}
+{% set action = ex.verdict.action.value %}
+{% if action == "revisar" %}
+{% include "_resultado_revisar.html" %}
+{% else %}
+{% macro quote(text, about) -%}
+  {#- `about` completes the accessible name: each quote says which item it backs. -#}
   <details class="quote">
-    <summary>Lo que dice la carta</summary>
+    <summary>Lo que dice la carta<span class="visually-hidden"> {{ about }}</span></summary>
     <blockquote>«{{ text | hide_markers }}»</blockquote>
+    {#- Slot for «Ver en la carta» (#108): empty, so nothing does nothing. -#}
+    <div class="quote-actions" data-slot="ver-en-la-carta"></div>
   </details>
 {%- endmacro %}
-{% set ex = result.explanation %}
-{% set headlines = {
-  "si": "Sí, tienes que hacer algo",
-  "no": "No tienes que hacer nada",
-  "revisar": "Revisa la carta: puede haber algo que hacer",
-} %}
+{% macro deadline(text) -%}
+  {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
+  <span class="badge deadline">{% if not text.lower().startswith("fecha límite") %}Plazo: {% endif %}{{ text }}</span>
+{%- endmacro %}
+{% macro option_card(option, number) -%}
+  {#- All options look the same: highlighting one would recommend it. -#}
+  <li class="card option-card{% if option.description is do_nothing %} option-card-idle{% endif %}">
+    <span class="option-number">{{ number }}.</span>
+    <div class="option-body">
+      <p class="option-description">{{ option.description | bold_action }}</p>
+      {% if option.deadline_text %}<p class="tags">{{ deadline(option.deadline_text) }}</p>{% endif %}
+      {{ quote(option.quote, "sobre la opción " ~ number) }}
+    </div>
+  </li>
+{%- endmacro %}
+{% macro where_list(channels) -%}
+  <ul class="plain">
+    {% for channel in channels %}
+    <li><p>{{ channel.channel }}</p>{{ quote(channel.quote, "sobre dónde hacerlo, punto " ~ loop.index) }}</li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+{% macro appeal_list(appeals) -%}
+  <ul class="appeal-list" role="list">
+    {% for appeal in appeals %}
+    <li class="card appeal-card">
+      <p class="appeal-kind">{{ appeal.kind }}</p>
+      <p class="tags"><span class="badge">Opcional</span>{% if appeal.deadline_text %} {{ deadline(appeal.deadline_text) }}{% endif %}</p>
+      {{ quote(appeal.quote, "sobre el recurso " ~ loop.index) }}
+    </li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+{% set headlines = {"si": "Sí, tienes que hacer algo", "no": "No tienes que hacer nada"} %}
 <article class="explanation">
-  <div class="card verdict verdict-{{ ex.verdict.action.value }}" data-section="veredicto">
-    <h2>{{ headlines[ex.verdict.action.value] }}</h2>
+  {#- A direct child of the article, so that on mobile it stays at the top while scrolling. -#}
+  <div class="verdict-head verdict-{{ action }}" data-section="veredicto">
+    {% if action == "si" %}
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" d="M24 13v13" stroke-width="4" stroke-linecap="round"/><circle class="verdict-icon-dot" cx="24" cy="33.5" r="2.6"/></svg>
+    {% else %}
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" d="M15 24.5l6 6 12-13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    {% endif %}
+    <h2>{{ headlines[action] }}</h2>
+    {#- Slot for «Copiar resumen» and «Imprimir» (#68): empty until then. -#}
+    <div class="verdict-actions" data-slot="copiar-imprimir"></div>
+  </div>
+  <div class="verdict-body verdict-{{ action }}">
     <p class="verdict-sentence">{{ ex.verdict.sentence }}</p>
-    {% if ex.verdict.quote %}{{ quote(ex.verdict.quote) }}{% endif %}
+    {% if ex.verdict.quote %}{{ quote(ex.verdict.quote, "sobre el veredicto") }}{% endif %}
   </div>
 
-  <section class="card" data-section="que-es">
-    <h2>Qué es esta carta</h2>
+  {% if ex.amount or ex.points %}
+  <section class="key-figures" aria-label="Datos clave" data-section="datos-clave">
+    {% if ex.amount %}
+    <div class="card key-figure">
+      <p class="key-label">Importe de la multa</p>
+      <p class="key-value">{{ ex.amount.value }}</p>
+      {{ quote(ex.amount.quote, "sobre el importe") }}
+    </div>
+    {% endif %}
+    {% if ex.points %}
+    <div class="card key-figure">
+      <p class="key-label">Puntos del carné</p>
+      <p class="key-value">{{ ex.points.value }}</p>
+      {{ quote(ex.points.quote, "sobre los puntos") }}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card" data-section="que-es" aria-labelledby="que-es-titulo">
+    <h2 id="que-es-titulo">Qué es esta carta</h2>
     <p>{{ ex.what_it_is }}</p>
   </section>
 
   {% set exclusive = ex.options | selectattr("exclusive") | list %}
   {% set others = ex.options | rejectattr("exclusive") | list %}
   {% if ex.options %}
-  <section class="card" data-section="opciones">
-    <h2>Qué puedes hacer</h2>
+  <section class="result-section" data-section="opciones" aria-labelledby="opciones-titulo">
+    <div class="section-head">
+      <h2 id="opciones-titulo" class="section-title">Qué puedes hacer{% if exclusive | length > 1 %}: elige una{% endif %}</h2>
+      {% if exclusive | length > 1 %}<p class="section-note">Ninguna es mejor que otra: depende de tu caso.</p>{% endif %}
+    </div>
+    {#- `role`: Safari drops the list semantics of lists without markers. -#}
     {% if exclusive %}
-      {% if exclusive | length > 1 %}<p class="choice-intro"><strong>Elige una</strong> de estas opciones:</p>{% endif %}
-      <ol class="options">
-        {% for option in exclusive %}
-        <li class="option">
-          <p class="option-description">{{ option.description | bold_action }}</p>
-          {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
-          {{ quote(option.quote) }}
-        </li>
-        {% endfor %}
-      </ol>
+    <ol class="option-list" role="list">
+      {% for option in exclusive %}{{ option_card(option, loop.index) }}{% endfor %}
+    </ol>
     {% endif %}
     {% if others %}
       {% if exclusive %}<p class="choice-intro">Además:</p>{% endif %}
-      <ul class="options">
-        {% for option in others %}
-        <li class="option">
-          <p class="option-description">{{ option.description | bold_action }}</p>
-          {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
-          {{ quote(option.quote) }}
-        </li>
-        {% endfor %}
+      <ul class="option-list" role="list">
+        {% for option in others %}{{ option_card(option, exclusive | length + loop.index) }}{% endfor %}
       </ul>
     {% endif %}
   </section>
   {% endif %}
 
-  {% if ex.amount or ex.points %}
-  <section class="card" data-section="importe">
-    <h2>Importe y puntos</h2>
-    {% if ex.amount %}
-      <p><strong>Importe:</strong> {{ ex.amount.value }}</p>
-      {{ quote(ex.amount.quote) }}
+  {% if action == "no" and ex.appeals %}
+  {#- Nothing to do: appealing is only an option, and where to do it belongs to it. -#}
+  <section class="result-section" data-section="recursos" aria-labelledby="recursos-titulo">
+    <div class="section-head">
+      <h2 id="recursos-titulo" class="section-title">Si aun así quieres recurrir</h2>
+      <p class="section-note">Es opcional. Con esta resolución no lo necesitas.</p>
+    </div>
+    {{ appeal_list(ex.appeals) }}
+    {% if ex.where %}
+    <div class="card" data-section="donde">
+      <h3>Dónde hacerlo</h3>
+      {{ where_list(ex.where) }}
+    </div>
     {% endif %}
-    {% if ex.points %}
-      <p><strong>Puntos:</strong> {{ ex.points.value }}</p>
-      {{ quote(ex.points.quote) }}
+  </section>
+  {% else %}
+    {% if ex.where %}
+    <section class="card" data-section="donde" aria-labelledby="donde-titulo">
+      <h2 id="donde-titulo">Dónde hacerlo</h2>
+      {{ where_list(ex.where) }}
+    </section>
     {% endif %}
-  </section>
-  {% endif %}
-
-  {% if ex.where %}
-  <section class="card" data-section="donde">
-    <h2>Dónde y cómo hacerlo</h2>
-    <ul class="plain">
-      {% for channel in ex.where %}
-      <li><p>{{ channel.channel }}</p>{{ quote(channel.quote) }}</li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
-
-  {% if ex.appeals %}
-  <section class="card" data-section="recursos">
-    <h2>Recursos</h2>
-    <ul class="plain">
-      {% for appeal in ex.appeals %}
-      <li>
-        <p>{{ appeal.kind }}{% if appeal.optional %} <span class="badge">Opcional</span>{% endif %}</p>
-        {% if appeal.optional %}<p class="hint">Solo si no estás de acuerdo con la resolución. No es una tarea pendiente.</p>{% endif %}
-        {% if appeal.deadline_text %}{{ deadline(appeal.deadline_text) }}{% endif %}
-        {{ quote(appeal.quote) }}
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
+    {% if ex.appeals %}
+    <section class="result-section" data-section="recursos" aria-labelledby="recursos-titulo">
+      <div class="section-head">
+        <h2 id="recursos-titulo" class="section-title">Recursos</h2>
+        <p class="section-note">Solo si no estás de acuerdo con la resolución. No es una tarea pendiente.</p>
+      </div>
+      {{ appeal_list(ex.appeals) }}
+    </section>
+    {% endif %}
   {% endif %}
 
   {% if ex.not_stated %}
-  <section class="card" data-section="no-indica">
-    <h2>La carta no indica…</h2>
+  <section class="card" data-section="no-indica" aria-labelledby="no-indica-titulo">
+    <h2 id="no-indica-titulo">La carta no indica…</h2>
     <ul>
       {% for item in ex.not_stated %}<li>{{ item }}</li>{% endfor %}
     </ul>
   </section>
   {% endif %}
 
-  <p class="fixed-notice">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
+  <p class="fixed-notice" data-section="aviso">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
 </article>
+{% endif %}

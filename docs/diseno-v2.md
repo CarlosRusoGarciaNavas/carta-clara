@@ -54,7 +54,7 @@ Todo el texto cumple el contraste WCAG AA (4,5:1) sobre su fondo. No se usan gri
 
 ## Componentes
 - **Botones.** Principal (uno por pantalla, fondo de acento), secundario (borde), enlace y ocupado (con giro y sin atenuar, para que el texto se siga leyendo). Altura mínima 48 px, o 44 px en botones pequeños. Foco visible con un anillo de 3 px.
-- **Etiquetas de plazo.** «Hasta el dd/mm/aaaa» para fechas exactas y el texto de la carta, normalizado a minúsculas, para plazos relativos («20 días naturales»). Cuenta atrás y calendario según el ADR 009.
+- **Etiquetas de plazo.** El plazo se muestra literal, tal como lo escribe la carta (regla 3 de `CLAUDE.md`): sin reescribirlo como «Hasta el dd/mm/aaaa» ni pasarlo a minúsculas («Plazo: VEINTE DIAS NATURALES», «Fecha límite: 23/05/2026»). El resalte de las fechas exactas, con la cuenta atrás y el calendario, llega con la #109 (ADR 009).
 - **Otras etiquetas:** «Obligatorio si …» en ámbar y «Opcional» en gris.
 - **Cita.** Un `<details>` con el resumen «Lo que dice la carta»; dentro, la cita literal en serif con un borde izquierdo y el enlace «Ver en la carta →». Los datos personales sustituidos se ven como etiquetas grises (`NOMBRE_1`).
 - **Tarjeta de opción.** Número, texto de la opción, etiquetas de plazo y cita. Todas con el mismo estilo; «No hacer nada» con borde discontinuo.
@@ -96,7 +96,7 @@ El diseño se adapta a lo que ya devuelve el pipeline (`schemas.py`). No hay cam
 |---|---|
 | Título y texto de cada opción | `Option.description`. No hay un título aparte, así que la tarjeta muestra el texto como cuerpo. Un título corto es otra issue (pipeline). |
 | Etiqueta de plazo | `Option.deadline_text` |
-| «Obligatorio si …» | Solo si el texto de la opción lo dice. No se deduce. |
+| «Obligatorio si …» | No se muestra todavía: necesita un campo del esquema, con su condición en la cita de la opción (#112). No se deduce. |
 | Importe y descuento | `Explanation.amount`. El descuento solo aparece si está en una opción (ver #91). |
 | «Primera fecha límite» | **No se muestra:** no existe como dato y deducirla sería calcular. |
 | Puntos | `Explanation.points` |

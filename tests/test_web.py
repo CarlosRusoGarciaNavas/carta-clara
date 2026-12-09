@@ -456,7 +456,7 @@ def test_supported_letter_from_text(client: TestClient) -> None:
     assert "veinte días naturales" in html
     assert "90 euros" in html
     assert "Opcional" in html
-    assert "Solo si no estás de acuerdo con la resolución. No es una tarea pendiente." in html
+    assert "Solo si no estás de acuerdo con la carta. No es una tarea pendiente." in html
     assert '<span class="badge deadline">Plazo: veinte días naturales</span>' in html
     assert "resta puntos" in html
     positions = [html.index(f'data-section="{section}"') for section in SECTIONS_IN_ORDER]
@@ -658,6 +658,7 @@ def test_no_verdict_shows_appeals_and_where_as_optional() -> None:
     optional = html[html.index('data-section="recursos"') : html.index('data-section="no-indica"')]
     assert "Si aun así quieres recurrir" in optional
     assert '<span class="badge">Opcional</span>' in optional
+    assert "Es opcional. Con esta carta no lo necesitas." in optional
     assert "Plazo: un mes" in optional
     # Where to do it belongs to the optional appeal, not to a task.
     assert optional.index("Recurso de reposición") < optional.index("Dónde hacerlo")

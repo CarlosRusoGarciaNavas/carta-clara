@@ -93,7 +93,7 @@
       {% for appeal in ex.appeals %}
       <li>
         <p>{{ appeal.kind }}{% if appeal.optional %} <span class="badge">Opcional</span>{% endif %}</p>
-        {% if appeal.optional %}<p class="hint">Solo si no estás de acuerdo con la resolución. No es una tarea pendiente.</p>{% endif %}
+        {% if appeal.optional %}<p class="hint">Solo si no estás de acuerdo con la carta. No es una tarea pendiente.</p>{% endif %}
         {% if appeal.deadline_text %}{{ deadline(appeal.deadline_text) }}{% endif %}
         {{ quote(appeal.quote) }}
       </li>

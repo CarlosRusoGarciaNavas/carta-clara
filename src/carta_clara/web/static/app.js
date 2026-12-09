@@ -1,6 +1,17 @@
 // Form behaviour on top of HTMX. It lives in a file because the Content-Security-Policy
 // blocks inline handlers (`hx-on`). Without JavaScript the form still works.
 (() => {
+  // The buttons of an error card are links to a field of the form. Jumping to an anchor does
+  // not always move the focus there: this does, so the next key lands in the field.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[data-focus-field]");
+    const field = link && document.getElementById(link.dataset.focusField);
+    if (!field) return;
+    event.preventDefault();
+    field.focus({ preventScroll: true });
+    (field.closest(".dropzone") ?? field).scrollIntoView({ block: "center" });
+  });
+
   const networkError = document.getElementById("fallo-red");
   const result = document.getElementById("resultado");
   const submit = document.querySelector(".letter-form button[type=submit]");

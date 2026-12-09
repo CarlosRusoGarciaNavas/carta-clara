@@ -1,0 +1,28 @@
+{#- The card of every error and notice (docs/diseno-v2.md, screen 6). It only ever shows fixed
+    texts: nothing of what the user sent. -#}
+{% macro error_card(title, message, tips=[], actions=False, note=None, section=None, error=None) -%}
+<div class="card card-floating error-card" role="alert"
+     {%- if section %} data-section="{{ section }}"{% endif %}
+     {%- if error %} data-error="{{ error }}"{% endif %}>
+  <svg class="error-icon" aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none"><rect class="error-icon-sheet" x="12" y="6" width="28" height="36" rx="4" stroke-width="2"/><path class="error-icon-lines" d="M18 16h16M18 22h16M18 28h10" stroke-width="2" stroke-linecap="round"/><circle class="error-icon-seal" cx="40" cy="40" r="11" stroke-width="2.4"/><path class="error-icon-cross" d="M36 36l8 8M44 36l-8 8" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <h2>{{ title }}</h2>
+  <p class="error-message">{{ message }}</p>
+  {% if tips %}
+  <div class="tips">
+    <p class="tips-title">Prueba así</p>
+    <ul>
+      {% for tip in tips %}<li>{{ tip }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if actions %}
+  {#- Links to the form, which stays on the page above the result: they work without
+      JavaScript. `app.js` also moves the focus to the field. -#}
+  <div class="error-actions">
+    <a class="btn btn-primary" href="#archivo" data-focus-field="archivo">Probar con otro archivo</a>
+    <a class="btn btn-secondary" href="#texto" data-focus-field="texto">Pegar el texto</a>
+  </div>
+  {% endif %}
+  {% if note %}<p class="error-note">{{ note }}</p>{% endif %}
+</div>
+{%- endmacro %}

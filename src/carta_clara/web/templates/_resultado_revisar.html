@@ -1,115 +1,50 @@
-{#- Fixed order (PRD): verdict → what it is → options → amount/points → where → appeals →
-    not stated. Everything here comes from the verified explanation; dropped items are
-    never shown. -#}
-{% macro deadline(text) -%}
-  {#- Shown as the letter says it; "Plazo:" only when the text does not already say what it is. -#}
-  <p class="deadline">{% if not text.lower().startswith("fecha límite") %}<span>Plazo:</span> {% endif %}{{ text }}</p>
-{%- endmacro %}
-{% macro quote(text) -%}
-  <details class="quote">
-    <summary>Lo que dice la carta</summary>
-    <blockquote>«{{ text | hide_markers }}»</blockquote>
-  </details>
-{%- endmacro %}
-{% set ex = result.explanation %}
-{% set headlines = {
-  "si": "Sí, tienes que hacer algo",
-  "no": "No tienes que hacer nada",
-  "revisar": "Revisa la carta: puede haber algo que hacer",
+{#- Verdict `revisar` (docs/diseno-v2.md, screen 5). Nothing here comes from the explanation:
+    only fixed texts and the classification. So nothing dropped by verification, nor a sentence
+    of the model that mentions it, can ever be shown. -#}
+{% set types = {
+  "denuncia": "una denuncia de tráfico",
+  "resolucion_sancionadora": "una resolución sancionadora",
+  "resolucion_estimatoria": "una resolución estimatoria",
+  "requerimiento_identificacion": "un requerimiento para identificar al conductor",
 } %}
+{% set classification = result.classification %}
+{% macro known_icon() -%}
+  <svg class="known-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle class="icon-disc" cx="12" cy="12" r="10"/><path d="M7.5 12.2l3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}
 <article class="explanation">
-  <div class="card verdict verdict-{{ ex.verdict.action.value }}" data-section="veredicto">
-    <h2>{{ headlines[ex.verdict.action.value] }}</h2>
-    <p class="verdict-sentence">{{ ex.verdict.sentence }}</p>
-    {% if ex.verdict.quote %}{{ quote(ex.verdict.quote) }}{% endif %}
+  <div class="verdict-head verdict-revisar" data-section="veredicto">
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><circle class="verdict-icon-mark" cx="22" cy="22" r="7" stroke-width="3.4" fill="none"/><path class="verdict-icon-mark" d="M27 27l6 6" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <h2>Revisa la carta con calma</h2>
+    {#- Slot for «Copiar resumen» and «Imprimir» (#68): empty until then. -#}
+    <div class="verdict-actions" data-slot="copiar-imprimir"></div>
+  </div>
+  <div class="verdict-body verdict-revisar">
+    <p class="verdict-sentence">No hemos podido confirmar con las propias palabras de la carta <strong>qué tienes que hacer ni hasta cuándo</strong>. Preferimos no decirte nada antes que decirte algo equivocado.</p>
   </div>
 
-  <section class="card" data-section="que-es">
-    <h2>Qué es esta carta</h2>
-    <p>{{ ex.what_it_is }}</p>
-  </section>
-
-  {% set exclusive = ex.options | selectattr("exclusive") | list %}
-  {% set others = ex.options | rejectattr("exclusive") | list %}
-  {% if ex.options %}
-  <section class="card" data-section="opciones">
-    <h2>Qué puedes hacer</h2>
-    {% if exclusive %}
-      {% if exclusive | length > 1 %}<p class="choice-intro"><strong>Elige una</strong> de estas opciones:</p>{% endif %}
-      <ol class="options">
-        {% for option in exclusive %}
-        <li class="option">
-          <p class="option-description">{{ option.description | bold_action }}</p>
-          {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
-          {{ quote(option.quote) }}
-        </li>
-        {% endfor %}
-      </ol>
-    {% endif %}
-    {% if others %}
-      {% if exclusive %}<p class="choice-intro">Además:</p>{% endif %}
-      <ul class="options">
-        {% for option in others %}
-        <li class="option">
-          <p class="option-description">{{ option.description | bold_action }}</p>
-          {% if option.deadline_text %}{{ deadline(option.deadline_text) }}{% endif %}
-          {{ quote(option.quote) }}
-        </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  </section>
-  {% endif %}
-
-  {% if ex.amount or ex.points %}
-  <section class="card" data-section="importe">
-    <h2>Importe y puntos</h2>
-    {% if ex.amount %}
-      <p><strong>Importe:</strong> {{ ex.amount.value }}</p>
-      {{ quote(ex.amount.quote) }}
-    {% endif %}
-    {% if ex.points %}
-      <p><strong>Puntos:</strong> {{ ex.points.value }}</p>
-      {{ quote(ex.points.quote) }}
-    {% endif %}
-  </section>
-  {% endif %}
-
-  {% if ex.where %}
-  <section class="card" data-section="donde">
-    <h2>Dónde y cómo hacerlo</h2>
-    <ul class="plain">
-      {% for channel in ex.where %}
-      <li><p>{{ channel.channel }}</p>{{ quote(channel.quote) }}</li>
-      {% endfor %}
+  <section class="card" data-section="sabemos" aria-labelledby="sabemos-titulo">
+    <h2 id="sabemos-titulo">Lo que sí sabemos</h2>
+    <ul class="known-list" role="list">
+      <li>{{ known_icon() }}<span>Es <strong>{{ types[classification.document_type.value] }}</strong>.</span></li>
+      {% if classification.issuer %}
+      <li>{{ known_icon() }}<span>La envía: {{ classification.issuer | hide_markers }}.</span></li>
+      {% endif %}
     </ul>
   </section>
-  {% endif %}
 
-  {% if ex.appeals %}
-  <section class="card" data-section="recursos">
-    <h2>Recursos</h2>
-    <ul class="plain">
-      {% for appeal in ex.appeals %}
-      <li>
-        <p>{{ appeal.kind }}{% if appeal.optional %} <span class="badge">Opcional</span>{% endif %}</p>
-        {% if appeal.optional %}<p class="hint">Solo si no estás de acuerdo con la carta. No es una tarea pendiente.</p>{% endif %}
-        {% if appeal.deadline_text %}{{ deadline(appeal.deadline_text) }}{% endif %}
-        {{ quote(appeal.quote) }}
-      </li>
-      {% endfor %}
-    </ul>
+  <section class="card" data-section="no-confirmado" aria-labelledby="no-confirmado-titulo">
+    <h2 id="no-confirmado-titulo">Lo que no hemos podido confirmar</h2>
+    <p>No hemos encontrado en la carta las frases exactas que confirman qué tienes que hacer, los plazos o los importes. Por eso no te mostramos ninguno.</p>
   </section>
-  {% endif %}
 
-  {% if ex.not_stated %}
-  <section class="card" data-section="no-indica">
-    <h2>La carta no indica…</h2>
-    <ul>
-      {% for item in ex.not_stated %}<li>{{ item }}</li>{% endfor %}
-    </ul>
+  <section class="card" data-section="pasos" aria-labelledby="pasos-titulo">
+    <h2 id="pasos-titulo">Qué te recomendamos</h2>
+    <ol class="review-steps">
+      <li>Busca en la carta las palabras <strong>«plazo»</strong>, <strong>«importe»</strong> y <strong>«recurso»</strong>.</li>
+      <li>Si no lo ves claro, llama al organismo que la envía. Su teléfono suele estar al pie de la carta.</li>
+      <li>No lo dejes para más tarde: las cartas de multas suelen tener plazos cortos.</li>
+    </ol>
   </section>
-  {% endif %}
 
-  <p class="fixed-notice">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
+  <p class="fixed-notice" data-section="aviso">Comprueba siempre las fechas e importes en la carta original. Carta Clara no ofrece asesoramiento legal.</p>
 </article>

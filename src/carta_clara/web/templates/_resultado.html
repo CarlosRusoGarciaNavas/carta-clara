@@ -1,16 +1,16 @@
+{% from "_tarjeta_error.html" import error_card %}
 {% if notice is defined %}
-  <div class="card card-error" role="alert">
-    <h2>{{ notice.title }}</h2>
-    <p>{{ notice.message }}</p>
-  </div>
+  {{ error_card(notice.title, notice.message) }}
 {% elif result.status == "soportado" %}
   {% include "_soportado.html" %}
 {% elif result.status == "no_soportado" %}
-  <div class="card card-unsupported" data-section="no-soportado">
-    <h2>Todavía no podemos explicar esta carta</h2>
-    <p>{{ result.message }}</p>
-    <p>Por ahora solo explicamos cartas de <strong>multas de tráfico</strong> (denuncias, resoluciones y requerimientos para identificar al conductor).</p>
-  </div>
+  {{ error_card(
+    "Todavía no podemos explicar esta carta",
+    result.message,
+    tips=["Por ahora solo explicamos cartas de multas de tráfico: denuncias, resoluciones y requerimientos para identificar al conductor."],
+    actions=True,
+    section="no-soportado",
+  ) }}
 {% else %}
   {% include "_error.html" %}
 {% endif %}

@@ -56,6 +56,15 @@ from carta_clara.web.protection import (
     daily_limit_reached,
     trusted_proxy_hops,
 )
+from carta_clara.web.summary import (
+    DOCUMENT_TYPES,
+    HEADLINES,
+    HIDDEN_DATA,
+    MARKER,
+    deadline_label,
+    options_title,
+    summary_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -63,14 +72,11 @@ _WEB_DIR = Path(__file__).resolve().parent
 
 EXPLAIN_PATH = "/explicar"
 
-MARKER = re.compile(r"\[[A-Z]+_\d+\]")
-"""An anonymization marker (`[NOMBRE_1]`, `[REFERENCIA_2]`) inside a verified quote."""
-
 _ACTION = re.compile(r"(.+?(?:[:;]|\.(?=\s+[A-ZÁÉÍÓÚÑ¿¡])))\s+(.+)", re.DOTALL)
 """First clause of a description and the rest. A full stop only ends it before a capital
 letter, so most abbreviations do not."""
 
-HIDDEN_DATA_HTML = Markup('<span class="hidden-data">(dato personal oculto)</span>')
+HIDDEN_DATA_HTML = Markup('<span class="hidden-data">{}</span>').format(HIDDEN_DATA)
 """What a marker is shown as: the person does not need to know the marker scheme."""
 
 INPUT_ERROR_MESSAGE = "Sube un PDF o pega el texto de la carta (solo una de las dos cosas)."
@@ -245,7 +251,15 @@ def letter_view(text: str, quotes: list[str]) -> LetterView | None:
 
 templates.env.filters["hide_markers"] = hide_markers
 templates.env.filters["bold_action"] = bold_action
+templates.env.filters["deadline_label"] = deadline_label
 templates.env.tests["do_nothing"] = is_do_nothing
+# Shared with the copied summary (`summary.py`), so that both always say the same.
+templates.env.globals.update(
+    headlines=HEADLINES,
+    document_types=DOCUMENT_TYPES,
+    options_title=options_title,
+    summary_text=summary_text,
+)
 
 
 def _render(

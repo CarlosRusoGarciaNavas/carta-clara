@@ -15,9 +15,23 @@
   const networkError = document.getElementById("fallo-red");
   const result = document.getElementById("resultado");
   const submit = document.querySelector(".letter-form button[type=submit]");
-  if (!networkError || !result || !submit) return;
+  const slowNotice = document.getElementById("espera-larga");
+  if (!networkError || !result || !submit || !slowNotice) return;
+
+  // A notice when the answer takes longer than usual (#119). Writing text into an empty status
+  // region is announced reliably; a change made only with CSS is not. Timed, not real progress.
+  const SLOW_AFTER_MS = 20000;
+  let slowTimer;
+  const resetSlowNotice = () => {
+    clearTimeout(slowTimer);
+    slowNotice.textContent = "";
+  };
 
   document.body.addEventListener("htmx:beforeRequest", () => {
+    resetSlowNotice();
+    slowTimer = setTimeout(() => {
+      slowNotice.textContent = slowNotice.dataset.message;
+    }, SLOW_AFTER_MS);
     networkError.hidden = true;
     // A failed request swaps nothing in: the result of the previous letter would come back
     // under the form, which now holds another letter, and be taken for its result.
@@ -33,6 +47,7 @@
   });
   // No answer, or one without a view. The form is back: focus the button, next to the message.
   document.body.addEventListener("htmx:afterRequest", (event) => {
+    resetSlowNotice();
     if (event.detail.successful) return;
     networkError.hidden = false;
     submit.focus();

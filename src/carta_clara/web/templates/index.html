@@ -9,12 +9,15 @@
 {# HTMX adds `htmx-request` here during the request: the stylesheet then shows the content and
    hides what follows, so this goes first. Without JavaScript it is never shown. The status
    region itself is always rendered: screen readers announce what appears inside it.
-   The steps advance by time, not by real progress (ADR 008): their text must not claim any. #}
+   The steps advance by time, not by real progress (ADR 008): their text must not claim any.
+   `#espera-larga` is always rendered empty: `app.js` writes its message after a while (#119),
+   so it is announced then and not before. Neither how long is left nor which step is running. #}
 <div id="cargando" class="waiting" role="status">
   <div class="waiting-content">
     <div class="card card-floating">
       <h2>Analizando tu carta</h2>
       <p class="waiting-time">Suele tardar unos 10 segundos.</p>
+      <p id="espera-larga" class="waiting-slow" role="status" data-message="Está tardando más de lo habitual. Seguimos esperando la respuesta."></p>
       <div class="waiting-bar" aria-hidden="true"></div>
       <p class="hint">Estos son los pasos. El avance es orientativo.</p>
       <ol class="waiting-steps" role="list">

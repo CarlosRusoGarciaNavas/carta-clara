@@ -50,6 +50,11 @@ REVIEW_SENTENCE = (
     "No hemos podido confirmar con las propias palabras de la carta qué tienes que hacer ni "
     "hasta cuándo. Preferimos no decirte nada antes que decirte algo equivocado."
 )
+NOT_CONFIRMED_TITLE = "Lo que no hemos podido confirmar"
+NOT_CONFIRMED = (
+    "No hemos encontrado en la carta las frases exactas que confirman qué tienes que hacer, "
+    "los plazos o los importes. Por eso no te mostramos ninguno."
+)
 REVIEW_STEPS = (
     "Busca en la carta las palabras «plazo», «importe» y «recurso».",
     "Si no lo ves claro, llama al organismo que la envía. Su teléfono suele estar al pie de la "
@@ -110,6 +115,7 @@ def _review(classification: Classification) -> list[str]:
     lines.append(f"- Es {DOCUMENT_TYPES[classification.document_type]}.")
     if classification.issuer:
         lines.append(f"- La envía: {plain_markers(classification.issuer)}.")
+    lines += ["", NOT_CONFIRMED_TITLE, NOT_CONFIRMED]
     lines += ["", "Qué te recomendamos"]
     lines += [f"{number}. {step}" for number, step in enumerate(REVIEW_STEPS, start=1)]
     return lines

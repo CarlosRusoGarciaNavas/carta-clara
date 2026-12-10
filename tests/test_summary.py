@@ -16,7 +16,13 @@ from carta_clara.schemas import (
     VerifiedExplanation,
     VerifiedVerdict,
 )
-from carta_clara.web.summary import FIXED_NOTICE, deadline_label, summary_text
+from carta_clara.web.summary import (
+    FIXED_NOTICE,
+    NOT_CONFIRMED,
+    NOT_CONFIRMED_TITLE,
+    deadline_label,
+    summary_text,
+)
 
 PAY = "podrá ABONARLA con el 50% de bonificación en el plazo de 20 DÍAS NATURALES"
 FULL = "Plazo de pago: SIN DESCUENTO | Fecha límite: 23/05/2026"
@@ -230,6 +236,9 @@ def test_review_copies_only_fixed_texts_and_the_classification() -> None:
         text
     )
     assert "1. Busca en la carta las palabras «plazo», «importe» y «recurso»." in text
+    # What could not be confirmed, between what is known and the steps, as on the page.
+    assert f"\n\n{NOT_CONFIRMED_TITLE}\n{NOT_CONFIRMED}\n\nQué te recomendamos\n" in text
+    assert text.index("Lo que sí sabemos") < text.index(NOT_CONFIRMED_TITLE)
     assert text.endswith(FIXED_NOTICE)
     # Nothing from the explanation: not its sentence, figures, options or quotes.
     for hidden in (

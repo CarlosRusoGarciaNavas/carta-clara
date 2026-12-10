@@ -20,7 +20,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, File, Form, Request, Response, UploadFile
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
@@ -63,6 +63,8 @@ from carta_clara.web.summary import (
     HEADLINES,
     HIDDEN_DATA,
     MARKER,
+    NOT_CONFIRMED,
+    NOT_CONFIRMED_TITLE,
     deadline_label,
     options_title,
     plain_markers,
@@ -263,6 +265,8 @@ templates.env.tests["do_nothing"] = is_do_nothing
 templates.env.globals.update(
     headlines=HEADLINES,
     document_types=DOCUMENT_TYPES,
+    not_confirmed=NOT_CONFIRMED,
+    not_confirmed_title=NOT_CONFIRMED_TITLE,
     options_title=options_title,
     summary_text=summary_text,
 )
@@ -318,6 +322,12 @@ def get_llm() -> LLMClient:
 def index(request: Request) -> HTMLResponse:
     """The page with the form and an empty result area."""
     return templates.TemplateResponse(request, "index.html", {})
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> RedirectResponse:
+    """The logo, for clients that ask for `/favicon.ico` instead of reading the page's icon."""
+    return RedirectResponse("/static/favicon.svg", status_code=301)
 
 
 @app.get(EXAMPLE_PATH, response_class=HTMLResponse)

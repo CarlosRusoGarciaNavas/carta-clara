@@ -322,14 +322,37 @@ def test_file_input_works_without_javascript(client: TestClient) -> None:
     assert all(alert.endswith(" hidden>") for alert in alerts)
 
 
-def test_form_buttons_of_error_cards_only_move_the_focus(client: TestClient) -> None:
+def test_form_buttons_of_error_cards_move_the_focus_and_open_the_file_picker(
+    client: TestClient,
+) -> None:
     script = client.get("/static/app.js").text
 
     assert "a[data-focus-field]" in script
     handler = script[script.index('addEventListener("click"') :]
-    handler = handler[: handler.index("});")]
+    handler = handler[: handler.index("\n  });")]
     assert ".focus(" in handler
-    assert not re.search(r"fetch|XMLHttpRequest|htmx|[sS]ubmit|\.click\(", handler)
+    assert not re.search(r"fetch|XMLHttpRequest|htmx|[sS]ubmit", handler)
+    # «Probar con otro archivo» opens the picker (#111), and only for the file field: the only
+    # `click` is the fallback of `showPicker`, never on a button of the form.
+    picker = handler[handler.index('if (field.type !== "file") return;') :]
+    assert "field.showPicker()" in picker
+    assert re.findall(r"\.click\(\)", handler) == [".click()"]
+    assert "field.click();" in picker
+    assert "catch" in picker
+
+
+def test_favicon_is_the_logo_served_by_the_app(client: TestClient) -> None:
+    html = client.get("/").text
+    icon = client.get("/static/favicon.svg")
+    legacy = client.get("/favicon.ico", follow_redirects=False)
+
+    assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">' in html
+    assert icon.status_code == 200
+    assert icon.headers["Content-Type"].startswith("image/svg+xml")
+    assert "<script" not in icon.text and "style=" not in icon.text
+    # Browsers that still ask for it get the logo, not a 404 in the console.
+    assert legacy.status_code == 301
+    assert legacy.headers["Location"] == "/static/favicon.svg"
 
 
 def test_dropzone_script_neither_reads_nor_sends_the_file(client: TestClient) -> None:
@@ -2002,6 +2025,8 @@ def test_copied_summary_of_review_is_what_the_review_view_shows() -> None:
     text = _summary(html)
     assert text.startswith("Revisa la carta con calma")
     assert "Es una resolución sancionadora." in text
+    assert "Lo que no hemos podido confirmar" in text
+    assert "No hemos encontrado en la carta las frases exactas" in text
     _assert_summary_is_on_screen(html)
 
 
@@ -2080,6 +2105,37 @@ def test_print_stylesheet_shows_only_the_verified_explanation(client: TestClient
     assert "animation: none !important; transition: none !important;" in rule
     assert ".verdict-head { position: static; }" in rule
     assert "details.quote::details-content" in rule
+    # Room on the sides: with none, the right border of the verdict fell off the page (#111).
+    assert ".result { max-width: none; padding: 0 var(--e-1); }" in rule
+    # One colour all round: a 1px border came out in a different shade on each side, and head
+    # and body overlap so that no notch shows where they meet.
+    assert ".verdict-head { border-width: 3px 3px 0; }" in rule
+    assert ".verdict-body { margin-top: -3px; border-width: 0 3px 3px; }" in rule
+
+
+def _rule(css: str, selector: str) -> str:
+    """The body of the first top-level rule for exactly `selector`."""
+    start = css.index(f"\n{selector} {{") + 1
+    return css[start : css.index("}", start)]
+
+
+@pytest.mark.parametrize("selector", [".hidden-data", ".letter-marker"])
+def test_hidden_data_looks_like_a_label(client: TestClient, selector: str) -> None:
+    """Grey text on a light grey fill, with a border: the fill alone barely shows on white."""
+    rule = _rule(client.get("/static/style.css").text, selector)
+
+    assert "color: var(--texto-3);" in rule
+    assert "background: var(--revisar-fondo);" in rule
+    assert "border: 1px solid var(--borde-fuerte);" in rule
+    assert "border-radius: 4px;" in rule
+    assert "padding: 0 var(--e-1);" in rule
+
+
+def test_deadline_badge_has_no_margin_of_its_own(client: TestClient) -> None:
+    """Next to «Opcional» in an appeal, a bottom margin made it shorter and out of line."""
+    css = client.get("/static/style.css").text
+
+    assert not re.search(r"(^|[\s,])\.deadline\s*[,{]", css)
 
 
 def test_on_mobile_the_fixed_bar_has_one_share_button(client: TestClient) -> None:

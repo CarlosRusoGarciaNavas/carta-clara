@@ -24,7 +24,31 @@ Un asistente de IA genérico puede explicar una carta, pero no garantiza que los
 
 ## Demo
 
-![Demo de Carta Clara con tres cartas: una multa con cinco opciones y sus plazos, una resolución con el veredicto "No tienes que hacer nada" y un recibo del IBI que aún no está soportado](docs/demo/demo.gif)
+### La interfaz
+
+![Página de inicio de Carta Clara: el título «¿Tienes que hacer algo con esta carta?» y el formulario para subir el PDF o pegar el texto, con el enlace a una carta de ejemplo](docs/demo/inicio.png)
+
+| Tienes que hacer algo | No tienes que hacer nada |
+|---|---|
+| ![Resultado «Sí, tienes que hacer algo»: el importe de la multa y tres opciones para elegir, cada una con su plazo; la que tiene fecha límite muestra los días que quedan y el botón «Añadir al calendario»](docs/demo/resultado-si.png) | ![Resultado «No tienes que hacer nada»: el recurso de reposición aparece como opcional, con su plazo, y después dónde hacerlo](docs/demo/resultado-no.png) |
+
+![Tarjeta «Todavía no podemos explicar esta carta» ante un recibo del IBI, con los botones «Probar con otro archivo» y «Pegar el texto»](docs/demo/no-soportada.png)
+
+<img src="docs/demo/movil-resultado-si.png" width="300" alt="El resultado «Sí, tienes que hacer algo» en un móvil: el veredicto arriba, con el botón de compartir, y debajo el importe y las opciones">
+
+- **Primero, el veredicto**, en su color: sí, no o revisa la carta.
+- **Cada dato, con su cita:** «Lo que dice la carta» despliega la frase literal, y «Ver en la carta» la señala en el texto anonimizado.
+- **Plazos tal como los dice la carta.** Solo cuando dan una fecha exacta, el navegador añade los días que quedan y un archivo de calendario ([ADR 009](docs/adr/009-cuenta-atras-fechas-exactas.md)).
+- **Copiar, compartir o imprimir** solo la explicación verificada, nunca la carta.
+- **Funciona sin JavaScript** y sin recursos de terceros. Se usa con teclado y el contraste cumple WCAG AA.
+
+El diseño está en [docs/diseno-v2.md](docs/diseno-v2.md) y el [ADR 008](docs/adr/008-interfaz-v2.md). Las capturas usan cartas inventadas y un cliente de LLM falso con respuestas fijas, así que no son respuestas del modelo.
+
+### En vídeo (interfaz de la v1)
+
+El vídeo es de la interfaz anterior. Se regrabará con la nueva en la [#135](https://github.com/CarlosRusoGarciaNavas/carta-clara/issues/135).
+
+![Demo de Carta Clara con la interfaz de la v1 y tres cartas: una multa con cinco opciones y sus plazos, una resolución con el veredicto "No tienes que hacer nada" y un recibo del IBI que aún no está soportado](docs/demo/demo.gif)
 
 1. **Una multa de tráfico:** hay que elegir entre varias opciones, cada una con su cita y, si lo tiene, su plazo.
 2. **La resolución que la archiva:** no hay que hacer nada. Los recursos aparecen como opcionales, no como tareas.

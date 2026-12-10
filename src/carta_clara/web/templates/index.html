@@ -40,7 +40,7 @@
 
   {# `#resultado`: without JavaScript, the new page opens at the result, not at the top. #}
   <form class="letter-form card card-floating" action="/explicar#resultado" method="post" enctype="multipart/form-data"
-        hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado"
+        hx-post="/explicar" hx-encoding="multipart/form-data" hx-target="#resultado" hx-swap="innerHTML transition:true"
         hx-indicator="#cargando" hx-disabled-elt="find button[type=submit]">
     <h2>Explica mi carta</h2>
     {# Without JavaScript, the native input is visible and shows the chosen file. `dropzone.js`

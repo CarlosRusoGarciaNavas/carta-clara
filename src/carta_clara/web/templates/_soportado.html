@@ -66,9 +66,9 @@
   {#- A direct child of the article, so that on mobile it stays at the top while scrolling. -#}
   <div class="verdict-head verdict-{{ action }}" data-section="veredicto">
     {% if action == "si" %}
-    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" d="M24 13v13" stroke-width="4" stroke-linecap="round"/><circle class="verdict-icon-dot" cx="24" cy="33.5" r="2.6"/></svg>
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" pathLength="1" d="M24 13v13" stroke-width="4" stroke-linecap="round"/><circle class="verdict-icon-dot" cx="24" cy="33.5" r="2.6"/></svg>
     {% else %}
-    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" d="M15 24.5l6 6 12-13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><path class="verdict-icon-mark" pathLength="1" d="M15 24.5l6 6 12-13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     {% endif %}
     <h2>{{ headlines[ex.verdict.action] }}</h2>
     {#- «Copiar resumen» and «Imprimir» (#68): created by `share.js`, so without JavaScript there

@@ -457,6 +457,15 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .waiting h2 { font-size: var(--t-seccion); font-weight: 700; letter-spacing: -.01em; }
 .waiting-time { margin: 0 0 var(--e-5); color: var(--texto-3); }
 .waiting-note { margin: 0; font-size: var(--t-secundario); color: var(--texto-3); text-align: center; }
+/* Filled by `app.js` after a while (#119). Not animated: it also appears with reduced motion. */
+.waiting-slow {
+  margin: 0 0 var(--e-5);
+  padding: var(--e-3) var(--e-4);
+  color: var(--tinta);
+  background: var(--acento-suave);
+  border-radius: var(--r-control);
+}
+.waiting-slow:empty { display: none; }
 
 .waiting-bar {
   height: 6px;

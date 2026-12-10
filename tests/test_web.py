@@ -256,6 +256,56 @@ def test_reduced_motion_removes_every_animation(client: TestClient) -> None:
     assert ".waiting-bar { display: none; }" in reduced
 
 
+SLOW_NOTICE = "Está tardando más de lo habitual. Seguimos esperando la respuesta."
+
+
+def test_slow_notice_starts_empty_in_the_waiting_screen(client: TestClient) -> None:
+    """Empty until the script fills it: nothing is shown or announced ahead of time (#119)."""
+    html = client.get("/").text
+    waiting = html[html.index('<div id="cargando"') : html.index('<div class="wrap hero">')]
+
+    notice = re.search(r'<p id="espera-larga"[^>]*>(.*?)</p>', waiting)
+    assert notice is not None
+    assert notice.group(1) == ""
+    assert 'class="waiting-slow"' in notice.group(0)
+    assert 'role="status"' in notice.group(0)
+    assert f'data-message="{SLOW_NOTICE}"' in notice.group(0)
+    assert "style=" not in notice.group(0)
+    # Timed, not real progress (ADR 008): it promises no time and names no step.
+    assert not re.search(r"paso|segundo|minuto|\d", SLOW_NOTICE, re.IGNORECASE)
+
+
+def test_slow_notice_is_timed_and_reset_on_every_request(client: TestClient) -> None:
+    js = client.get("/static/app.js").text
+
+    assert "const SLOW_AFTER_MS = 20000;" in js
+    reset = js[js.index("const resetSlowNotice") :]
+    reset = reset[: reset.index("};")]
+    assert "clearTimeout(slowTimer);" in reset
+    assert 'slowNotice.textContent = "";' in reset
+
+    start = js.index('"htmx:beforeRequest"')
+    before = js[start : js.index("});", start)]
+    assert before.index("resetSlowNotice();") < before.index("setTimeout(")
+    assert "slowNotice.textContent = slowNotice.dataset.message;" in before
+    assert "SLOW_AFTER_MS" in before
+
+    # Success or failure, the notice never outlives its request.
+    after = js[js.index('"htmx:afterRequest"') :]
+    assert after.index("resetSlowNotice();") < after.index("if (event.detail.successful) return;")
+
+
+def test_slow_notice_needs_no_animation(client: TestClient) -> None:
+    """Reduced motion removes every animation: the notice must appear without one."""
+    css = client.get("/static/style.css").text
+    rule = css[css.index(".waiting-slow {") :]
+    rule = rule[: rule.index("}")]
+
+    assert "animation" not in rule
+    assert "transition" not in rule
+    assert ".waiting-slow:empty { display: none; }" in css
+
+
 def test_file_input_works_without_javascript(client: TestClient) -> None:
     """Only the script hides the native input; what needs the script starts hidden."""
     html = client.get("/").text

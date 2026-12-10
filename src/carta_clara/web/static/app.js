@@ -13,7 +13,9 @@
   });
 
   // «De la carta a la respuesta» (#110): its animation waits until the figure is on screen, or it
-  // would play below the fold, unseen. Without the script it simply plays on load.
+  // would play below the fold, unseen. Without the script, or without `IntersectionObserver`, it
+  // is never paused: it plays on load. A low threshold, so that a figure taller than the screen
+  // still starts.
   const figure = document.querySelector(".example-figure");
   if (figure && "IntersectionObserver" in window) {
     figure.classList.add("is-paused");
@@ -23,7 +25,7 @@
         figure.classList.remove("is-paused");
         observer.disconnect();
       },
-      { threshold: 0.3 },
+      { threshold: 0.1 },
     );
     observer.observe(figure);
   }

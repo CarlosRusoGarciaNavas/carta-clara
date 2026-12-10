@@ -2377,7 +2377,13 @@ def test_example_figure_animation_waits_until_it_is_seen(client: TestClient) -> 
     assert ".example-figure.is-paused * { animation-play-state: paused; }" in css
     assert 'figure.classList.add("is-paused");' in js
     assert 'figure.classList.remove("is-paused");' in js
-    assert '"IntersectionObserver" in window' in js
+    # Paused only where it can be resumed: without the observer it plays on load.
+    guarded = js[js.index('if (figure && "IntersectionObserver" in window) {') :]
+    guarded = guarded[: guarded.index("observer.observe(figure);")]
+    assert 'figure.classList.add("is-paused");' in guarded
+    assert js.count('"is-paused"') == 2
+    # Low threshold: a figure taller than the screen still reaches it.
+    assert "{ threshold: 0.1 }" in guarded
     assert "observer.disconnect();" in js
 
     assert ".example-letter, .example-answer > * { animation: card-in var(--d-entrada)" in css

@@ -2,7 +2,9 @@
 // blocks inline handlers (`hx-on`). Without JavaScript the form still works.
 (() => {
   // The buttons of an error card are links to a field of the form. Jumping to an anchor does
-  // not always move the focus there: this does, so the next key lands in the field.
+  // not always move the focus there: this does, so the next key lands in the field. For the
+  // file field it also opens the file picker, which «Probar con otro archivo» promises (#111):
+  // still inside the click, or the browser refuses to open it.
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[data-focus-field]");
     const field = link && document.getElementById(link.dataset.focusField);
@@ -10,6 +12,13 @@
     event.preventDefault();
     field.focus({ preventScroll: true });
     (field.closest(".dropzone") ?? field).scrollIntoView({ block: "center" });
+    if (field.type !== "file") return;
+    try {
+      if (field.showPicker) field.showPicker();
+      else field.click();
+    } catch {
+      // Refused by the browser: the field has the focus, one more key opens it.
+    }
   });
 
   // «De la carta a la respuesta» (#110): its animation waits until the figure is on screen, or it

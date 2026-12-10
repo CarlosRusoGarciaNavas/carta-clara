@@ -307,12 +307,15 @@ main { flex: 1; width: 100%; }
   border-left: 3px solid var(--borde-fuerte);
   overflow-wrap: anywhere;
 }
+/* A replaced personal datum, as a grey label. The fill alone is barely visible on white
+   (1.13:1): the border is what makes it a label, also when printed (no shadows there). */
 .hidden-data {
   padding: 0 var(--e-1);
   font-family: var(--fuente-texto);
   font-size: .85em;
   color: var(--texto-3);
   background: var(--revisar-fondo);
+  border: 1px solid var(--borde-fuerte);
   border-radius: 4px;
 }
 
@@ -797,13 +800,12 @@ body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .site-nav { display
 /* An exact date (ADR 009, #109): the deadline as the letter says it, then what `deadlines.js`
    adds. Wraps on narrow screens, so the button goes to the next line. */
 .deadline-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
-.deadline-group .deadline { margin: 0; }
 .btn-calendar { gap: var(--e-2); }
 
 .choice-intro { margin: 0 0 var(--e-2); }
 .options { margin: 0; padding-left: var(--e-5); }
 .option + .option, .plain li + li { margin-top: var(--e-5); }
-.option-description, .deadline, .plain p { margin: 0 0 var(--e-1); }
+.option-description, .plain p { margin: 0 0 var(--e-1); }
 .deadline span { font-weight: 600; }
 .plain { margin: 0; padding: 0; list-style: none; }
 
@@ -822,12 +824,14 @@ body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .site-nav { display
   border: 1px solid var(--borde);
   border-radius: 6px;
 }
+/* Same label as `.hidden-data`. */
 .letter-marker {
   padding: 0 var(--e-1);
   font-family: var(--fuente-texto);
   font-size: .8em;
   color: var(--texto-3);
   background: var(--revisar-fondo);
+  border: 1px solid var(--borde-fuerte);
   border-radius: 4px;
 }
 .letter-hit {
@@ -988,8 +992,14 @@ body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .site-nav { display
   .result-nav, .verdict-actions, .quote-actions, .btn-calendar, .letter-section, .letter-dialog { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
   body, .result { background: var(--blanco); }
-  .result { max-width: none; padding: 0; }
+  /* Not 0: the right border of a box as wide as the page would fall off it. */
+  .result { max-width: none; padding: 0 var(--e-1); }
   .verdict-head { position: static; }
+  /* 1px is thinner than a dot of the print preview: blended with the paper, each side came out
+     in a different shade. At 3px the verdict has its one colour all round, also in a reduced
+     preview. The body overlaps the head by as much, or a white notch shows where they meet. */
+  .verdict-head { border-width: 3px 3px 0; }
+  .verdict-body { margin-top: -3px; border-width: 0 3px 3px; }
   .card, .verdict-body { break-inside: avoid; }
   /* Where the browser lets CSS open a `<details>`; `share.js` opens them all before printing. */
   details.quote::details-content { content-visibility: visible; }

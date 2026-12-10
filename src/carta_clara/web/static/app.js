@@ -12,6 +12,22 @@
     (field.closest(".dropzone") ?? field).scrollIntoView({ block: "center" });
   });
 
+  // «De la carta a la respuesta» (#110): its animation waits until the figure is on screen, or it
+  // would play below the fold, unseen. Without the script it simply plays on load.
+  const figure = document.querySelector(".example-figure");
+  if (figure && "IntersectionObserver" in window) {
+    figure.classList.add("is-paused");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        figure.classList.remove("is-paused");
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(figure);
+  }
+
   const networkError = document.getElementById("fallo-red");
   const result = document.getElementById("resultado");
   const submit = document.querySelector(".letter-form button[type=submit]");
@@ -39,7 +55,8 @@
     // The waiting screen takes the place of the page, from the top.
     window.scrollTo(0, 0);
   });
-  // Not `afterSwap`: HTMX swaps the answer in before it removes the waiting screen.
+  // Not `afterSwap`: HTMX swaps the answer in before it removes the waiting screen. The
+  // stylesheet keeps that screen until now (`htmx-settling`), so the form never flashes (#110).
   // `focus` alone may centre a long result and leave the verdict above the screen.
   document.body.addEventListener("htmx:afterSettle", () => {
     result.focus({ preventScroll: true });

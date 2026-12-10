@@ -2214,3 +2214,207 @@ def test_calendar_button_is_not_printed(client: TestClient) -> None:
 
     printed = css[css.index("@media print") :]
     assert ".btn-calendar" in printed[: printed.index("}")]
+
+
+# --- Motion (#110) ----------------------------------------------------------------------------
+
+MAX_ANIMATION_MS = 1200
+
+
+def _css_vars(css: str) -> dict[str, str]:
+    root = css[css.index(":root {") :]
+    root = root[: root.index("\n}")]
+    return dict(re.findall(r"(--[\w-]+):\s*([^;]+);", root))
+
+
+def _ms(value: str, variables: dict[str, str]) -> float:
+    """A time as the stylesheet writes it: `400ms`, `.35s`, `var(--d-…)` or `calc(N * var(…))`."""
+    value = re.sub(r"var\((--[\w-]+)\)", lambda m: variables[m.group(1)], value.strip())
+    factor = 1.0
+    if calc := re.fullmatch(r"calc\((\d+(?:\.\d+)?) \* (.+)\)", value):
+        factor, value = float(calc.group(1)), calc.group(2)
+    number, unit = re.fullmatch(r"(\d*\.?\d+)(ms|s)", value).groups()  # type: ignore[union-attr]
+    return factor * float(number) * (1 if unit == "ms" else 1000)
+
+
+def _rules(css: str) -> list[tuple[str, str]]:
+    """Innermost rules as (selector, declarations); media blocks are flattened."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    return [(s.strip(), d) for s, d in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+
+
+def test_no_one_off_animation_lasts_more_than_1_2_s(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    variables = _css_vars(css)
+
+    checked = 0
+    for selector, declarations in _rules(css):
+        # The waiting screen moves for as long as the wait lasts («Continuo» in the table).
+        if selector.startswith(".waiting"):
+            continue
+        for shorthand in re.findall(r"animation:\s*([^;]+);", declarations):
+            for animation in shorthand.split(","):
+                if "infinite" in animation or animation.strip().startswith("none"):
+                    continue
+                duration = re.sub(r"^[\w-]+\s+", "", animation.strip()).split()[0]
+                assert _ms(duration, variables) <= MAX_ANIMATION_MS, animation
+                checked += 1
+    assert checked >= 7
+
+
+def test_verdict_text_is_never_animated(client: TestClient) -> None:
+    """Only the icon moves: reading the verdict is never delayed."""
+    css = client.get("/static/style.css").text
+
+    for selector, declarations in _rules(css):
+        if re.search(r"verdict-(head|body|sentence)", selector) and "verdict-icon" not in selector:
+            assert "animation" not in declarations, selector
+            assert "transition" not in declarations, selector
+
+
+def test_verdict_icon_is_drawn_within_its_time(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    variables = _css_vars(css)
+
+    assert _ms(variables["--d-trazo"], variables) == 500
+    assert (
+        ".verdict-icon-mark { stroke-dasharray: 1; animation: verdict-draw var(--d-trazo) "
+        "ease-out both; }" in css
+    )
+    assert "@keyframes verdict-draw { from { stroke-dashoffset: 1;" in css
+    # The dot of «sí» appears as the stroke ends (500 - 150 ms) and is done with it.
+    assert (
+        ".verdict-icon-dot { animation: fade-in var(--d-rapida) "
+        "calc(var(--d-trazo) - var(--d-rapida)) both; }" in css
+    )
+
+
+@pytest.mark.parametrize(
+    ("verdict", "marks"),
+    [(VerdictAction.YES, 1), (VerdictAction.NO, 1), (VerdictAction.REVIEW, 2)],
+)
+def test_every_verdict_icon_mark_has_a_unit_path_length(verdict: VerdictAction, marks: int) -> None:
+    """`pathLength` is an SVG attribute, not an inline style: the CSP stays as it is."""
+    if verdict is VerdictAction.REVIEW:
+        html = _render_explanation(_review())
+    else:
+        explanation = EXPLANATION.model_copy(
+            update={"verdict": EXPLANATION.verdict.model_copy(update={"action": verdict})}
+        )
+        html = _render_explanation(explanation)
+
+    icon = html[html.index('<svg class="verdict-icon"') :]
+    icon = icon[: icon.index("</svg>")]
+    assert icon.count('class="verdict-icon-mark" pathLength="1"') == marks
+    assert icon.count("verdict-icon-mark") == marks
+    assert "style=" not in icon
+
+
+def test_option_cards_come_in_cascade_with_nth_child(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    variables = _css_vars(css)
+
+    assert ".option-card { animation: card-in var(--d-entrada) ease-out both; }" in css
+    assert "@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }" in css
+    assert _ms("var(--d-entrada)", variables) == 400
+    assert _ms("var(--d-cascada)", variables) == 80
+    delays = dict(
+        re.findall(r"\.option-list > :nth-child\(([\dn+]+)\) \{ animation-delay: ([^;]+);", css)
+    )
+    assert list(delays) == ["2", "3", "4", "n+5"]
+    assert [_ms(d, variables) for d in delays.values()] == [80, 160, 240, 320]
+    # Capped: however many options, the last one is in place well before 1.2 s.
+    assert _ms(delays["n+5"], variables) + _ms("var(--d-entrada)", variables) <= MAX_ANIMATION_MS
+
+    html = _render_explanation(EXPLANATION)
+    options = html[html.index('data-section="opciones"') :]
+    assert re.search(r'<ol class="option-list" role="list">\s*<li class="card option-card', options)
+
+
+def test_form_fades_into_the_result_with_view_transitions(client: TestClient) -> None:
+    html = client.get("/").text
+    css = client.get("/static/style.css").text
+    form = re.search(r'<form class="letter-form[^>]*>', html)
+
+    assert form is not None
+    assert 'hx-swap="innerHTML transition:true"' in form.group(0)
+    # Without JavaScript, still a plain form.
+    assert 'action="/explicar#resultado" method="post"' in form.group(0)
+    assert (
+        "::view-transition-old(root), ::view-transition-new(root) "
+        "{ animation-duration: var(--d-fundido); }" in css
+    )
+    assert _ms("var(--d-fundido)", _css_vars(css)) == 250
+
+
+def test_waiting_screen_stays_until_the_result_has_settled(client: TestClient) -> None:
+    """HTMX drops `htmx-request` ~20 ms before `afterSettle`, when `app.js` scrolls to the
+    result: the waiting screen must cover that gap, or the form flashes."""
+    css = client.get("/static/style.css").text
+    js = client.get("/static/app.js").text
+    swapping = "body:has(#resultado.htmx-swapping, #resultado.htmx-settling)"
+
+    assert f"{swapping} .waiting-content {{ display: block; }}" in css
+    hidden = css[css.index(f"{swapping} .waiting ~ :not(.result),") :]
+    hidden = hidden[: hidden.index("}")]
+    assert f"{swapping} .waiting ~ .result > *," in hidden
+    assert f"{swapping} .site-nav {{ display: none;" in hidden
+    # Apart from the `htmx-request` rules: a browser without `:has()` drops only these.
+    assert ".waiting.htmx-request .waiting-content { display: block; }" in css
+    settle = js[js.index('"htmx:afterSettle"') :]
+    assert "result.scrollIntoView();" in settle[: settle.index("\n  });")]
+
+
+def test_example_figure_animation_waits_until_it_is_seen(client: TestClient) -> None:
+    html = client.get("/").text
+    css = client.get("/static/style.css").text
+    js = client.get("/static/app.js").text
+    variables = _css_vars(css)
+
+    # Only the script pauses it: without JavaScript it plays on load.
+    assert "is-paused" not in html
+    assert '<figure class="example-figure">' in html
+    assert ".example-figure.is-paused * { animation-play-state: paused; }" in css
+    assert 'figure.classList.add("is-paused");' in js
+    assert 'figure.classList.remove("is-paused");' in js
+    assert '"IntersectionObserver" in window' in js
+    assert "observer.disconnect();" in js
+
+    assert ".example-letter, .example-answer > * { animation: card-in var(--d-entrada)" in css
+    sweep = re.search(r"animation: mark-sweep (\S+) (\S+) ease-out both;", css)
+    assert sweep is not None
+    assert _ms(sweep.group(1), variables) + _ms(sweep.group(2), variables) <= MAX_ANIMATION_MS
+    delays = re.findall(
+        r"\.example-answer > :nth-child\([\dn+]+\) \{ animation-delay: (\S+); \}", css
+    )
+    assert len(delays) == 4
+    assert max(_ms(d, variables) for d in delays) + 400 <= MAX_ANIMATION_MS
+
+
+def test_dropzone_and_letter_panel_follow_the_motion_table(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    variables = _css_vars(css)
+
+    dropzone = css[css.index(".dropzone {") :]
+    dropzone = dropzone[: dropzone.index("}")]
+    assert "transition: background-color var(--d-rapida);" in dropzone
+    assert _ms("var(--d-rapida)", variables) == 150
+    assert ".dropzone:hover, .dropzone-over { background: var(--acento-suave); }" in css
+    assert ".dropzone-over { border-style: solid; }" in css
+    assert ".letter-dialog[open] { animation: letter-slide .35s ease-out both; }" in css
+    assert ".letter-hit.is-current { animation: letter-flash 1.2s .35s ease-out both; }" in css
+
+
+def test_reduced_motion_also_stops_view_transitions(client: TestClient) -> None:
+    css = client.get("/static/style.css").text
+    reduced = css[css.index("@media (prefers-reduced-motion: reduce)") :]
+    reduced = reduced[: reduced.index("\n}")]
+
+    assert (
+        "*, *::before, *::after { animation: none !important; transition: none !important; }"
+        in reduced
+    )
+    assert (
+        "::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) "
+        "{ animation: none !important; }" in reduced
+    )

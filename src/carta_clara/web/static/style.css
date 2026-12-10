@@ -74,7 +74,12 @@
 
   --sombra-flotante: 0 1px 2px rgba(15, 27, 45, .04), 0 12px 32px rgba(15, 27, 45, .08);
 
+  /* No one-off animation lasts more than 1.2 s (#110). */
   --d-rapida: 150ms;
+  --d-fundido: 250ms;
+  --d-entrada: 400ms;
+  --d-trazo: 500ms;
+  --d-cascada: 80ms;
   --d-giro: 900ms;
   --d-pulso: 1500ms;
 }
@@ -452,6 +457,15 @@ textarea + .hint { margin: var(--e-1) 0 0; }
 .waiting.htmx-request ~ :not(.result), .waiting.htmx-request ~ .result > * { display: none; }
 /* On its own: a browser without `:has()` ignores the whole rule. */
 body:has(.waiting.htmx-request) .site-nav { display: none; }
+/* HTMX removes `htmx-request` before the answer settles (20 ms later), and `app.js` only scrolls
+   to the result then: for a moment the form would show at the top. With View Transitions the fade
+   would even start from the form. HTMX marks the target `htmx-swapping` before the swap (and
+   before the transition) and `htmx-settling` until `htmx:afterSettle`, in the same task as the
+   scroll: until then the waiting screen stays. Apart, so that without `:has()` only this goes. */
+body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .waiting-content { display: block; }
+body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .waiting ~ :not(.result),
+body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .waiting ~ .result > *,
+body:has(#resultado.htmx-swapping, #resultado.htmx-settling) .site-nav { display: none; }
 
 .waiting .card { padding: var(--e-6); }
 .waiting h2 { font-size: var(--t-seccion); font-weight: 700; letter-spacing: -.01em; }
@@ -603,6 +617,20 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 }
 .example-note { font-size: var(--t-secundario); color: var(--texto-3); }
 
+/* The letter comes in, its sentences are highlighted and the answer follows: done in 1.1 s.
+   `app.js` holds it with `is-paused` until the figure is on screen; without it, it plays on load. */
+.example-letter, .example-answer > * { animation: card-in var(--d-entrada) ease-out both; }
+.example-letter mark {
+  background: linear-gradient(var(--acento-suave), var(--acento-suave)) no-repeat left / 100% 100%;
+  animation: mark-sweep 600ms 300ms ease-out both;
+}
+.example-answer > :nth-child(1) { animation-delay: 400ms; }
+.example-answer > :nth-child(2) { animation-delay: 500ms; }
+.example-answer > :nth-child(3) { animation-delay: 600ms; }
+.example-answer > :nth-child(n+4) { animation-delay: 700ms; }
+.example-figure.is-paused * { animation-play-state: paused; }
+@keyframes mark-sweep { from { background-size: 0% 100%; } }
+
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-5); }
 .steps .card { margin: 0; padding: var(--e-5); }
 .steps p { margin: 0; font-size: 1rem; color: var(--texto-2); }
@@ -674,6 +702,12 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 .verdict-icon-disc { fill: currentColor; }
 .verdict-icon-mark { stroke: var(--blanco); }
 .verdict-icon-dot { fill: var(--blanco); }
+/* The mark is drawn (`pathLength="1"` in the templates). Only the icon moves: the verdict text is
+   there from the start. Without animation the dash offset is 0 and the mark is whole. */
+.verdict-icon-mark { stroke-dasharray: 1; animation: verdict-draw var(--d-trazo) ease-out both; }
+.verdict-icon-dot { animation: fade-in var(--d-rapida) calc(var(--d-trazo) - var(--d-rapida)) both; }
+@keyframes verdict-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
 .verdict-body {
   margin-bottom: var(--e-5);
   padding: var(--e-2) var(--e-6) var(--e-6);
@@ -746,6 +780,14 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 }
 /* "Do nothing" is a choice too, but not an action: same card, dashed border. */
 .option-card-idle { border: 2px dashed var(--borde-fuerte); }
+/* They come in one after another. Delays with `:nth-child` (no inline styles under the CSP),
+   capped from the fifth on: the last one is in place within 720 ms. */
+.option-card { animation: card-in var(--d-entrada) ease-out both; }
+.option-list > :nth-child(2) { animation-delay: var(--d-cascada); }
+.option-list > :nth-child(3) { animation-delay: calc(2 * var(--d-cascada)); }
+.option-list > :nth-child(4) { animation-delay: calc(3 * var(--d-cascada)); }
+.option-list > :nth-child(n+5) { animation-delay: calc(4 * var(--d-cascada)); }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
 .option-body > *, .appeal-card > * { margin: 0; }
 .option-body > * + *, .appeal-card > * + * { margin-top: var(--e-3); }
 .option-description { color: var(--texto-2); }
@@ -864,6 +906,10 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
 @keyframes letter-slide { from { transform: translateX(40px); opacity: 0; } }
 @keyframes letter-flash { from { background: var(--resalte); } }
 
+/* --- Form → result ------------------------------------------------------------------------------ */
+/* A fade from the waiting screen to the result (`transition:true` in the form's `hx-swap`). */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--d-fundido); }
+
 /* --- Narrow screens and reduced motion ----------------------------------------------------------- */
 /* Tablets: the two-column blocks of the home page do not fit. */
 @media (max-width: 960px) {
@@ -931,6 +977,8 @@ body:has(.waiting.htmx-request) .site-nav { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* Without movement it would look like real progress. */
   .waiting-bar { display: none; }
+  /* `*` does not match the View Transitions pseudo-elements. */
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Printing the result (#68): only the verified explanation. No page chrome, buttons, links to

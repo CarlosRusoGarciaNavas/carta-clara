@@ -107,11 +107,12 @@ El diseño se adapta a lo que ya devuelve el pipeline (`schemas.py`). No hay cam
 ## Movimiento
 | Dónde | Efecto | Duración |
 |---|---|---|
-| Formulario → resultado | Fundido con View Transitions | 250 ms |
+| Formulario → resultado | Fundido con View Transitions, desde la pantalla de espera: se mantiene hasta que el resultado está en su sitio, para que no asome el formulario | 250 ms |
 | Tarjetas de opción | Entrada en cascada: suben 12 px y aparecen | 400 ms, +80 ms por tarjeta (`:nth-child`) |
 | Icono del veredicto | Trazo dibujado | 500 ms |
 | Analizando | Paso activo con giro; los siguientes con pulso suave | Continuo |
 | Ver en la carta | Entra desde la derecha y resalta la frase | 350 ms + 1,2 s |
 | Zona de arrastre | Borde sólido y fondo más intenso al arrastrar encima | 150 ms |
+| Inicio, «De la carta a la respuesta» | La carta aparece, sus frases se resaltan con un barrido y entra el resultado en cascada. Empieza cuando la figura se ve en pantalla | 400 ms + barrido de 600 ms; termina en 1,1 s |
 
-Con `prefers-reduced-motion: reduce`, todo se muestra sin animación.
+Ninguna animación puntual dura más de 1,2 s, y el texto del veredicto nunca se anima. Con `prefers-reduced-motion: reduce`, todo se muestra sin animación.

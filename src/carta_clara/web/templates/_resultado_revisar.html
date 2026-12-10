@@ -7,7 +7,7 @@
 {%- endmacro %}
 <article class="explanation">
   <div class="verdict-head verdict-revisar" data-section="veredicto">
-    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><circle class="verdict-icon-mark" cx="22" cy="22" r="7" stroke-width="3.4" fill="none"/><path class="verdict-icon-mark" d="M27 27l6 6" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <svg class="verdict-icon" aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><circle class="verdict-icon-disc" cx="24" cy="24" r="22"/><circle class="verdict-icon-mark" pathLength="1" cx="22" cy="22" r="7" stroke-width="3.4" fill="none"/><path class="verdict-icon-mark" pathLength="1" d="M27 27l6 6" stroke-width="3.4" stroke-linecap="round"/></svg>
     <h2>{{ headlines[result.explanation.verdict.action] }}</h2>
     {#- «Copiar resumen» and «Imprimir» (#68): created by `share.js`. -#}
     <div class="verdict-actions" data-slot="copiar-imprimir"></div>

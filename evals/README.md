@@ -70,7 +70,7 @@ El esquema es `GoldCase`, en `src/carta_clara/schemas.py`. No se admiten campos 
 | `not_stated_must_not[]` | lista de textos (por defecto vacía) | Datos que la carta **sí** da, con las palabras de la carta (`puntos`): ninguna frase de "la carta no indica…" puede nombrarlos. |
 | `pii[]` | lista | Datos personales de la carta: `category`, `marker` y, **solo en las sintéticas** (donde es obligatorio), `value`: el identificador ficticio tal como aparece. En las demás `value` está prohibido, para que nunca entre un dato real. Incluye los datos del organismo que las reglas también anonimizan. |
 
-Categorías de `pii`: `DNI`, `NIE`, `IBAN`, `EMAIL`, `TELEFONO`, `MATRICULA`, `EXPEDIENTE`, `CSV`, `CP`, `USUARIO`, `CONTRASENA`, `REFERENCIA` (referencias de la carta de pago), `NOMBRE` y `DIRECCION`.
+Categorías de `pii`: `DNI`, `NIE`, `IBAN`, `EMAIL`, `TELEFONO`, `MATRICULA`, `EXPEDIENTE`, `CSV`, `CP`, `USUARIO`, `CONTRASENA`, `REFERENCIA` (referencias de la carta de pago), `NOMBRE`, `DIRECCION` y, para los detalles que identifican un caso real, `AGENTE` (número de agente), `DECRETO`, `RESOLUCION` (números de decreto y de resolución) y `MODELO` (modelo del vehículo).
 
 Todas las citas, plazos, fechas e importes deben aparecer literalmente en `corpus/<id>.txt` (comprobación de `verify.quote_in_text`).
 

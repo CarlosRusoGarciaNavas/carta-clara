@@ -37,3 +37,6 @@ pii:
   - {category: EXPEDIENTE, marker: "[EXPEDIENTE_2]"}
   - {category: MATRICULA, marker: "[MATRICULA_1]"}
   - {category: DNI, marker: "[DNI_1]"}
+  # Detalles que identifican el caso real (no son datos personales).
+  - {category: AGENTE, marker: "[AGENTE_1]"}
+  - {category: RESOLUCION, marker: "[RESOLUCION_1]"}

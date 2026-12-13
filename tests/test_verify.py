@@ -393,7 +393,7 @@ def test_what_it_is_with_a_figure_not_in_the_letter_is_replaced_and_verdict_revi
         "sentence": "No tienes que hacer nada.",
         "quote": "NO se prosiga con el expediente sancionador",
     }
-    what_it_is = "Resolución que archiva una multa de 200 € del 15/11/2025."
+    what_it_is = "Resolución que archiva una multa de 200 € del 08/11/2025."
 
     result = verify(_explanation(verdict=verdict, what_it_is=what_it_is), SOURCE_FAVORABLE)
 

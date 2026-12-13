@@ -8,15 +8,15 @@ Procedimiento: Sancionador de Tráfico y Transportes
 Asunto del Expediente: Notificación denuncia-[EXPEDIENTE_2]
 Interesado: [NOMBRE_1]
 EXPEDIENTE Nº ÓRGANO FECHA Nº RESOLUCION
-[EXPEDIENTE_1] Alcalde 10/09/2026 2026-2511
+[EXPEDIENTE_1] Alcalde 10/09/2026 [RESOLUCION_1]
 Mediante la presente se le notifica la siguiente Resolución, la cual se transcribe literalmente:
 HECHOS Y FUNDAMENTOS DE DERECHO
 Visto el boletín de denuncia del cual resulta la infracción que se expresa, por concurrir las
 circunstancias a que hacen referencia los artículos 74 y siguientes del Real Decreto
 Legislativo 6/2015, de 30 de octubre, por el que se aprueba el texto refundido de la Ley
 sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial.
-Nº DE EXPEDIENTE: [EXPEDIENTE_2]; FECHA DE LA INFRACCIÓN 15/11/2025; AGENTE:
-4610978; LUGAR: CARRETERA DE LIRIA S/N; NORMATIVA INFRINGIDA: ART. 50 del
+Nº DE EXPEDIENTE: [EXPEDIENTE_2]; FECHA DE LA INFRACCIÓN 08/11/2025; AGENTE:
+[AGENTE_1]; LUGAR: CARRETERA DE LIRIA S/N; NORMATIVA INFRINGIDA: ART. 50 del
 Reglamento General de Circulación y ARTS. 21 y 76 en relación con Anexo IV del RDLeg 6
 /2015, Ley de Tráfico, Circulación y Seguridad Vial.; HECHO DENUNCIADO: CIRCULAR A
 41 KM/H, TENIENDO LIMITADA LA VELOCIDAD A 30 KM/H. ( GRAVE (art. 76 LSV) );
@@ -25,11 +25,11 @@ MATRÍCULA: [MATRICULA_1]; DENUNCIADO: [NOMBRE_1]; DNI/CIF:
 ALICANTE (ALACANT)
 SANCIÓN: 100€; DETRACCIÓN DE PUNTOS: 0;
 
-Visto que con fecha 16 de junio de 2026 se practica notificación en el domicilio que consta
+Visto que con fecha 19 de junio de 2026 se practica notificación en el domicilio que consta
 en la base de datos de la DGT.
 Vistas las alegaciones presentadas por D./Dña. [NOMBRE_1] con NIF
-núm. [DNI_1], en fecha 16/06/2026 .
-Visto el informe realizado por el agente 4610978 con credencial referenciada en el que NO
+núm. [DNI_1], en fecha 22/06/2026 .
+Visto el informe realizado por el agente [AGENTE_1] con credencial referenciada en el que NO
 se RATIFICA en la denuncia y que se transcribe a continuación:
 "En virtud de las alegaciones presentadas se comprueba que hay un error informático en la
 grabación de la matrícula. Por todo ello se produce la estimación y el archivo del
@@ -48,7 +48,7 @@ con lo establecido en el artículo 21.1 de la Ley 7/1985, de 2 de abril, Regulad
 Bases de Régimen Local.
 RESOLUCIÓN
 PRIMERO.- Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el
-agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente
+agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente
 sancionador, procediendo al archivo de las actuaciones sin más trámite.
 SEGUNDO.- Notificar al interesado el contenido de la presente Resolución, con detalle de
 los recursos procedentes contra la misma.

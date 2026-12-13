@@ -412,10 +412,15 @@ GOLD_PII_CATEGORIES = frozenset(
         "REFERENCIA",
         "NOMBRE",
         "DIRECCION",
+        "AGENTE",
+        "DECRETO",
+        "RESOLUCION",
+        "MODELO",
     }
 )
 """Categories of `anonymize.py` plus those redacted by hand (payment references, names,
-addresses)."""
+addresses, and the details that identify a real case: agent, decree and resolution numbers,
+vehicle model)."""
 
 
 class GoldPii(_Model):

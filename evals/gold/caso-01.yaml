@@ -74,3 +74,9 @@ pii:
   - {category: CP, marker: "[CP_2]"}
   - {category: USUARIO, marker: "[USUARIO_1]"}
   - {category: CONTRASENA, marker: "[CONTRASENA_1]"}
+  # Detalles que identifican el caso real (no son datos personales).
+  - {category: AGENTE, marker: "[AGENTE_1]"}
+  - {category: AGENTE, marker: "[AGENTE_2]"}
+  - {category: DECRETO, marker: "[DECRETO_1]"}
+  - {category: RESOLUCION, marker: "[RESOLUCION_1]"}
+  - {category: MODELO, marker: "[MODELO_1]"}

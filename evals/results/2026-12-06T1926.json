@@ -527,7 +527,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: te dan la razón y se archiva la denuncia sin más trámite.",
-                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución de tu expediente de tráfico por circular a 41 km/h donde el límite era 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula. Por eso se te da la razón y se archiva el expediente. La sanción y los puntos del principio son los de la denuncia y ya no se aplican.",
               "options": [],
@@ -646,7 +646,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: te dan la razón y se archiva el expediente de la multa.",
-                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula, así que la multa no sigue adelante y el expediente se archiva. La sanción y los puntos del principio son los de la denuncia y ya no se aplican.",
               "options": [],
@@ -765,7 +765,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: te dan la razón y se archiva la multa.",
-                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución de tu expediente de multa de tráfico por circular a 41 km/h en un tramo limitado a 30 km/h. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula, así que la multa se anula y el expediente se archiva. El importe que aparece al principio es el de la denuncia y ya no se aplica.",
               "options": [],

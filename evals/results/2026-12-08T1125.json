@@ -529,7 +529,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: el Ayuntamiento te da la razón y archiva el expediente de la multa.",
-                "quote": "PRIMERO.- Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "PRIMERO.- Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia de velocidad. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático en la grabación de la matrícula, así que el expediente se archiva. El importe y los puntos que aparecen al principio son los de la denuncia y ya no se aplican.",
               "options": [],
@@ -655,7 +655,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: el Ayuntamiento te da la razón y archiva el expediente de la multa.",
-                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución del Ayuntamiento sobre una denuncia de velocidad. Tras tus alegaciones, el agente comprobó que hubo un error informático al grabar la matrícula y no mantiene la denuncia, así que el expediente se archiva. La sanción y los puntos que aparecen al principio son los de la denuncia y ya no se aplican.",
               "options": [],
@@ -776,7 +776,7 @@
               "verdict": {
                 "action": "no",
                 "sentence": "No tienes que hacer nada: el Ayuntamiento te da la razón y archiva el expediente de la multa.",
-                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente 4610978 en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
+                "quote": "Estimar lo solicitado por el interesado, de conformidad a la NO ratificación el agente [AGENTE_1] en su respectivo informe, y por tanto que NO se prosiga con el expediente sancionador, procediendo al archivo de las actuaciones sin más trámite."
               },
               "what_it_is": "Es la resolución del Ayuntamiento sobre una multa de tráfico por exceso de velocidad. Tras tus alegaciones, el agente no mantiene la denuncia porque hubo un error informático al grabar la matrícula. Por eso se archiva el expediente y la multa y los puntos que aparecen al principio ya no se aplican.",
               "options": [],

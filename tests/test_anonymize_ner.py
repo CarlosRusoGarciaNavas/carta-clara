@@ -80,7 +80,7 @@ PUBLIC_TEXTS = [
     "AYUNTAMIENTO DE CHESTE",
     "Ayuntamiento de Cheste",
     "El Alcalde resolverá el procedimiento.",
-    "Resolución de Alcaldía 2025-4777",
+    "Resolución de Alcaldía 2025-1234",
     "Fdo.: El Alcalde",
     "Sr. Alcalde-Presidente",
     "Policía Local de Cheste",

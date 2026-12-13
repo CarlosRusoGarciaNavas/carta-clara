@@ -172,6 +172,7 @@ Con Claude Code y un [método de trabajo](docs/metodo-de-trabajo.md) de siete fa
 - La anonimización puede fallar, sobre todo con nombres o direcciones escritos de forma poco habitual. El control final solo busca identificadores con formato reconocible, como un DNI o una matrícula.
 - Solo admite sanciones de tráfico en castellano, como PDF con texto o texto pegado. No lee fotos ni documentos escaneados.
 - Muestra los plazos como los expresa la carta; no calcula la fecha límite.
+- Una cifra puede aparecer en la frase del veredicto o en «Qué es esta carta» sin una cita propia. El código comprueba que la cifra está en la carta, pero no que corresponda al dato que se menciona ([#54](https://github.com/CarlosRusoGarciaNavas/carta-clara/issues/54)).
 
 **De la investigación previa** ([Descubrimiento](docs/00-descubrimiento.md))
 - El problema se validó directamente con una sola persona, el autor del proyecto, así que puede haber sesgo.
